@@ -181,6 +181,14 @@
         border: none !important;
         padding: 0 !important;
       }
+      body.printing-judge-sheet > *:not(#judgeSheetPrintArea) {
+        display: none !important;
+      }
+      body.printing-judge-sheet #judgeSheetPrintArea {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
     }
   </style>
 </head>
@@ -358,7 +366,7 @@
         <div id="tieAlertBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-amber-950 flex items-start gap-3">
           <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl mt-0.5"></i>
           <div class="text-xs sm:text-sm">
-            <div class="font-bold">동점자가 발생했습니다!</div>
+            <div class="font-bold">심사위원 협의가 필요한 완전 동점자가 발생했습니다!</div>
             <p id="tieAlertDetail" class="mt-0.5 text-amber-800 whitespace-pre-line"></p>
           </div>
         </div>
@@ -370,7 +378,7 @@
               <i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>참가자별 실시간 합산 및 최종 순위표
             </h3>
             <div class="text-xs text-slate-500 no-print">
-              * 참가자 행을 터치하면 <strong>심사위원별 7개 항목 세부 점수</strong>를 비교할 수 있습니다.
+              * 동점자 자동 처리: <strong>① 발표력(50) → ② PPT 구성(40) → ③ 심사위원 협의</strong> · 행 클릭 시 세부 항목 비교
             </div>
           </div>
 
@@ -685,6 +693,9 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== 심사위원 개별 채점표 A4 인쇄 전용 영역 ==================== -->
+  <div id="judgeSheetPrintArea" class="hidden p-4 bg-white text-slate-900"></div>
 
   <!-- ==================== 애플리케이션 스크립트 ==================== -->
   <script>
@@ -1267,15 +1278,33 @@
       function getParticipantJudgeScore(scoresObj, pNum) {
         const pScores = (scoresObj && scoresObj[pNum]) || {};
         let sum = 0;
+        let presSum = 0; // 발표력 (c1, c2, c3 / 50점)
+        let pptSum = 0;  // PPT 구성 (c4, c5, c6 / 40점)
+        let attSum = 0;  // 태도 (c7 / 10점)
         let filledCount = 0;
+
         RUBRIC_ITEMS.forEach(function (item) {
           const v = pScores[item.id];
           if (typeof v === 'number' && item.validScores.indexOf(v) !== -1) {
             sum += v;
+            if (item.id === 'c1' || item.id === 'c2' || item.id === 'c3') {
+              presSum += v;
+            } else if (item.id === 'c4' || item.id === 'c5' || item.id === 'c6') {
+              pptSum += v;
+            } else if (item.id === 'c7') {
+              attSum += v;
+            }
             filledCount++;
           }
         });
-        return { sum: sum, isComplete: filledCount === RUBRIC_ITEMS.length };
+
+        return {
+          sum: sum,
+          presSum: presSum,
+          pptSum: pptSum,
+          attSum: attSum,
+          isComplete: filledCount === RUBRIC_ITEMS.length
+        };
       }
 
       function renderJudgeView() {
@@ -1662,6 +1691,126 @@
         return AWARD_TIERS.find(function (t) { return rank <= t.rankMax; }) || null;
       }
 
+      // 동점자 처리 기준(① 발표력 → ② PPT 구성 → ③ 심사위원 협의)을 적용한 공통 순위 산출 함수
+      function computeRankedResults() {
+        const pCount = state.config.participantCount;
+        const results = [];
+
+        for (let p = 1; p <= pCount; p++) {
+          const jTotals = {};
+          let grandTotal = 0;
+          let presTotal = 0;
+          let pptTotal = 0;
+          let attTotal = 0;
+          let submittedJudgesCount = 0;
+
+          for (let i = 1; i <= 4; i++) {
+            const j = state.judges[i];
+            if (j.submitted) {
+              const sObj = getParticipantJudgeScore(j.scores, p);
+              jTotals[i] = sObj.sum;
+              grandTotal += sObj.sum;
+              presTotal += sObj.presSum;
+              pptTotal += sObj.pptSum;
+              attTotal += sObj.attSum;
+              submittedJudgesCount++;
+            } else {
+              jTotals[i] = null;
+            }
+          }
+
+          results.push({
+            num: p,
+            name: getParticipantDisplayName(p),
+            jTotals: jTotals,
+            grandTotal: grandTotal,
+            presTotal: presTotal,
+            pptTotal: pptTotal,
+            attTotal: attTotal,
+            submittedJudgesCount: submittedJudgesCount,
+            avgScore: submittedJudgesCount > 0 ? (grandTotal / submittedJudgesCount).toFixed(2) : '-',
+            rank: '-',
+            hasSameGrandTotal: false,
+            isUnresolvedTie: false,
+            tieNote: ''
+          });
+        }
+
+        // 정렬 순서: 총점 → ① 발표력 → ② PPT 구성 → 발표번호
+        results.sort(function (a, b) {
+          if (a.submittedJudgesCount === 0 && b.submittedJudgesCount > 0) return 1;
+          if (b.submittedJudgesCount === 0 && a.submittedJudgesCount > 0) return -1;
+          if (b.grandTotal !== a.grandTotal) return b.grandTotal - a.grandTotal;
+          if (b.presTotal !== a.presTotal) return b.presTotal - a.presTotal;
+          if (b.pptTotal !== a.pptTotal) return b.pptTotal - a.pptTotal;
+          return a.num - b.num;
+        });
+
+        // 총점 동점 그룹 수 파악
+        const totalCountMap = {};
+        results.forEach(function (r) {
+          if (r.submittedJudgesCount > 0) {
+            totalCountMap[r.grandTotal] = (totalCountMap[r.grandTotal] || 0) + 1;
+          }
+        });
+
+        // 순위 부여 및 완전 동점(심사위원 협의 대상) 판별
+        const unresolvedTieGroups = {};
+        for (let idx = 0; idx < results.length; idx++) {
+          const cur = results[idx];
+          if (cur.submittedJudgesCount === 0) {
+            cur.rank = '-';
+            continue;
+          }
+
+          cur.hasSameGrandTotal = totalCountMap[cur.grandTotal] > 1;
+
+          if (idx > 0) {
+            const prev = results[idx - 1];
+            if (
+              prev.submittedJudgesCount > 0 &&
+              cur.grandTotal === prev.grandTotal &&
+              cur.presTotal === prev.presTotal &&
+              cur.pptTotal === prev.pptTotal
+            ) {
+              // 총점·발표력·PPT 구성이 모두 같으면 공동 순위 부여 (③ 심사위원 협의 필요)
+              cur.rank = prev.rank;
+              cur.isUnresolvedTie = true;
+              prev.isUnresolvedTie = true;
+              const tieKey = cur.grandTotal + '_' + cur.presTotal + '_' + cur.pptTotal;
+              if (!unresolvedTieGroups[tieKey]) {
+                unresolvedTieGroups[tieKey] = {
+                  grandTotal: cur.grandTotal,
+                  presTotal: cur.presTotal,
+                  pptTotal: cur.pptTotal,
+                  members: [prev]
+                };
+              }
+              unresolvedTieGroups[tieKey].members.push(cur);
+            } else {
+              cur.rank = idx + 1;
+            }
+          } else {
+            cur.rank = 1;
+          }
+        }
+
+        // 동점 처리 비고 문구 생성
+        results.forEach(function (r) {
+          if (r.submittedJudgesCount === 0) return;
+          if (r.isUnresolvedTie) {
+            r.tieNote = '심사위원 협의 필요 (발표력 ' + r.presTotal + ' · PPT ' + r.pptTotal + ')';
+          } else if (r.hasSameGrandTotal) {
+            r.tieNote = '동점기준 적용 (발표력 ' + r.presTotal + ' · PPT ' + r.pptTotal + ')';
+          }
+        });
+
+        return {
+          results: results,
+          unresolvedTieGroups: Object.values(unresolvedTieGroups)
+        };
+      }
+
       function renderAdminRankingView() {
         const pCount = state.config.participantCount;
         const statusGrid = document.getElementById('adminJudgeStatusGrid');
@@ -1708,6 +1857,14 @@
               (j.submitted
                 ? '<button type="button" data-unlock-id="' + i + '" class="btn-unlock-judge text-rose-600 hover:underline font-bold">잠금 해제</button>'
                 : '<span></span>') +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-1.5 pt-1 no-print">' +
+              '<button type="button" data-export-judge-id="' + i + '" class="btn-export-judge-xls px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition flex items-center justify-center gap-1" title="A4 가로 1장 맞춤 엑셀(.xls) 다운로드">' +
+                '<i class="fa-solid fa-file-excel"></i><span>채점표 엑셀</span>' +
+              '</button>' +
+              '<button type="button" data-print-judge-id="' + i + '" class="btn-print-judge-a4 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition flex items-center justify-center gap-1" title="자필 서명용 채점표 A4 바로 인쇄">' +
+                '<i class="fa-solid fa-print"></i><span>A4 인쇄</span>' +
+              '</button>' +
             '</div>';
           statusGrid.appendChild(card);
 
@@ -1732,62 +1889,34 @@
           });
         });
 
-        const results = [];
-        for (let p = 1; p <= pCount; p++) {
-          const jTotals = {};
-          let grandTotal = 0;
-          let submittedJudgesCount = 0;
-
-          for (let i = 1; i <= 4; i++) {
-            const j = state.judges[i];
-            if (j.submitted) {
-              const s = getParticipantJudgeScore(j.scores, p).sum;
-              jTotals[i] = s;
-              grandTotal += s;
-              submittedJudgesCount++;
-            } else {
-              jTotals[i] = null;
-            }
-          }
-
-          results.push({
-            num: p,
-            name: getParticipantDisplayName(p),
-            jTotals: jTotals,
-            grandTotal: grandTotal,
-            submittedJudgesCount: submittedJudgesCount,
-            avgScore: submittedJudgesCount > 0 ? (grandTotal / submittedJudgesCount).toFixed(2) : '-',
-            rank: '-'
+        document.querySelectorAll('.btn-export-judge-xls').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const jId = Number(btn.getAttribute('data-export-judge-id'));
+            exportJudgeSheetExcel(jId);
           });
-        }
-
-        results.sort(function (a, b) {
-          if (b.grandTotal !== a.grandTotal) return b.grandTotal - a.grandTotal;
-          return a.num - b.num;
         });
 
-        const tieScores = new Set();
-        for (let idx = 0; idx < results.length; idx++) {
-          if (results[idx].submittedJudgesCount === 0) {
-            results[idx].rank = '-';
-          } else if (idx > 0 && results[idx].grandTotal === results[idx - 1].grandTotal) {
-            results[idx].rank = results[idx - 1].rank;
-            tieScores.add(results[idx].grandTotal);
-          } else {
-            results[idx].rank = idx + 1;
-          }
-        }
+        document.querySelectorAll('.btn-print-judge-a4').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const jId = Number(btn.getAttribute('data-print-judge-id'));
+            printJudgeSheetA4(jId);
+          });
+        });
+
+        const computedData = computeRankedResults();
+        const results = computedData.results;
+        const unresolvedTieGroups = computedData.unresolvedTieGroups;
 
         const tieBanner = document.getElementById('tieAlertBanner');
-        if (tieScores.size > 0) {
-          const tieLines = Array.from(tieScores).map(function (sc) {
-            const names = results
-              .filter(function (r) { return r.grandTotal === sc; })
+        if (unresolvedTieGroups.length > 0) {
+          const tieLines = unresolvedTieGroups.map(function (grp) {
+            const names = grp.members
               .map(function (r) { return getParticipantHeaderLabel(r.num); })
               .join(', ');
-            return '• 합산 ' + sc + '점 동점: ' + names;
+            return '• 총점 ' + grp.grandTotal + '점 (발표력 ' + grp.presTotal + ' · PPT ' + grp.pptTotal + ' 모두 동일): ' + names;
           });
-          document.getElementById('tieAlertDetail').textContent = tieLines.join('\n');
+          document.getElementById('tieAlertDetail').textContent =
+            tieLines.join('\n') + '\n→ ③ 심사위원 협의를 통해 최종 순위를 결정해 주세요.';
           tieBanner.classList.remove('hidden');
         } else {
           tieBanner.classList.add('hidden');
@@ -1798,15 +1927,25 @@
 
         results.forEach(function (row) {
           const award = getAwardTier(row.rank);
-          const isTied = row.rank !== '-' && tieScores.has(row.grandTotal);
           const tr = document.createElement('tr');
           tr.className = (row.rank === 1 ? 'bg-amber-50/50 font-semibold' : 'hover:bg-blue-50/30') + ' cursor-pointer transition';
           tr.title = '클릭하여 심사위원별 7개 항목 세부 점수를 비교합니다';
 
+          let rankSubBadge = '';
+          if (row.isUnresolvedTie) {
+            rankSubBadge = '<span class="block text-[10px] text-rose-600 font-bold">(협의필요)</span>';
+          } else if (row.hasSameGrandTotal) {
+            rankSubBadge = '<span class="block text-[10px] text-blue-600 font-bold">(동점처리)</span>';
+          }
+
+          const tieSubScoreHtml = (row.hasSameGrandTotal && row.submittedJudgesCount > 0)
+            ? '<span class="block text-[10px] font-semibold text-slate-500 mt-0.5">발표 ' + row.presTotal + ' · PPT ' + row.pptTotal + '</span>'
+            : '';
+
           tr.innerHTML =
             '<td class="py-3 px-2 border border-slate-200 font-black text-base ' + (row.rank === 1 ? 'text-amber-600' : 'text-slate-900') + '">' +
               (row.rank !== '-' ? row.rank + '위' : '-') +
-              (isTied ? '<span class="block text-[10px] text-rose-600 font-bold">(동점)</span>' : '') +
+              rankSubBadge +
             '</td>' +
             '<td class="py-3 px-2 border border-slate-200">' +
               (award
@@ -1821,6 +1960,7 @@
             '<td class="py-3 px-2 border border-slate-200 font-bold ' + (row.jTotals[4] !== null ? 'text-slate-800' : 'text-slate-300') + '">' + (row.jTotals[4] !== null ? row.jTotals[4] : '미전송') + '</td>' +
             '<td class="py-3 px-2 border border-slate-200 font-black text-base text-blue-800 bg-blue-50/40">' +
               (row.submittedJudgesCount > 0 ? row.grandTotal + '점' : '-') +
+              tieSubScoreHtml +
             '</td>' +
             '<td class="py-3 px-2 border border-slate-200 font-bold text-slate-700 bg-slate-50">' +
               (row.avgScore !== '-' ? row.avgScore + '점' : '-') +
@@ -2041,59 +2181,32 @@
       }
 
       function exportResultsCSV() {
-        const pCount = state.config.participantCount;
         const rows = [[
           '순위', '시상구분', '상품권(매)', '발표번호', '참가자(학번·성명)',
           getJudgeShortName(1), getJudgeShortName(2), getJudgeShortName(3), getJudgeShortName(4),
-          '합산총점(400)', '평균(100)'
+          '합산총점(400)', '평균(100)', '발표력합산(200)', 'PPT구성합산(160)', '동점처리비고'
         ]];
 
-        const computed = [];
-        for (let p = 1; p <= pCount; p++) {
-          let total = 0;
-          let cnt = 0;
-          const jVals = [];
-          for (let i = 1; i <= 4; i++) {
-            if (state.judges[i].submitted) {
-              const s = getParticipantJudgeScore(state.judges[i].scores, p).sum;
-              jVals.push(s);
-              total += s;
-              cnt++;
-            } else {
-              jVals.push('');
-            }
-          }
-          computed.push({
-            num: p,
-            name: getParticipantDisplayName(p),
-            jVals: jVals,
-            total: total,
-            cnt: cnt,
-            avg: cnt > 0 ? (total / cnt).toFixed(2) : '',
-            _rank: ''
-          });
-        }
+        const computed = computeRankedResults().results;
 
-        computed.sort(function (a, b) {
-          return b.total - a.total || a.num - b.num;
-        });
-
-        computed.forEach(function (r, idx) {
-          const rank = r.cnt === 0 ? '' : (idx > 0 && r.total === computed[idx - 1].total ? computed[idx - 1]._rank : idx + 1);
-          r._rank = rank;
-          const award = getAwardTier(rank);
+        computed.forEach(function (r) {
+          const rankVal = r.rank !== '-' ? r.rank : '';
+          const award = getAwardTier(r.rank);
           rows.push([
-            rank,
+            rankVal,
             award ? award.label : '',
             award ? award.vouchers : 0,
             r.num,
             r.name,
-            r.jVals[0],
-            r.jVals[1],
-            r.jVals[2],
-            r.jVals[3],
-            r.cnt > 0 ? r.total : '',
-            r.avg
+            r.jTotals[1] !== null ? r.jTotals[1] : '',
+            r.jTotals[2] !== null ? r.jTotals[2] : '',
+            r.jTotals[3] !== null ? r.jTotals[3] : '',
+            r.jTotals[4] !== null ? r.jTotals[4] : '',
+            r.submittedJudgesCount > 0 ? r.grandTotal : '',
+            r.avgScore !== '-' ? r.avgScore : '',
+            r.submittedJudgesCount > 0 ? r.presTotal : '',
+            r.submittedJudgesCount > 0 ? r.pptTotal : '',
+            r.tieNote || ''
           ]);
         });
 
@@ -2110,6 +2223,194 @@
         a.download = '2026학년도_1학년_프레젠테이션_발표대회_심사결과.csv';
         a.click();
         URL.revokeObjectURL(url);
+      }
+
+      // ==================== 12-1. 심사위원별 개별 채점표 엑셀(.xls) 다운로드 및 A4 인쇄 ====================
+      // [붙임 2] 공식 채점표 양식 기반 테이블 HTML 생성 (엑셀 다운로드 및 브라우저 A4 인쇄 공용)
+      function buildJudgeSheetMarkup(judgeId) {
+        const j = state.judges[judgeId];
+        const pCount = state.config.participantCount;
+        const judgeShort = getJudgeShortName(judgeId);
+        const totalCols = 3 + pCount;
+
+        // 참가자 번호/성명 헤더 열 생성
+        let participantHeaders = '';
+        for (let p = 1; p <= pCount; p++) {
+          const pObj = state.config.participants[p - 1];
+          const pName = pObj && pObj.name ? pObj.name.trim() : '';
+          participantHeaders +=
+            '<th style="border:1px solid #334155; background:#f1f5f9; padding:5px 3px; text-align:center; font-weight:700; font-size:9pt; min-width:34px; mso-number-format:\'\\@\';">' +
+              '<div>' + p + '</div>' +
+              (pName ? '<div style="font-size:7.5pt; font-weight:600; color:#1e3a8a; margin-top:2px;">' + escapeHtml(pName) + '</div>' : '') +
+            '</th>';
+        }
+
+        // 7개 평가항목 행 생성 (셀 병합 포함)
+        let bodyRows = '';
+        RUBRIC_ITEMS.forEach(function (item) {
+          bodyRows += '<tr>';
+          if (item.group) {
+            bodyRows +=
+              '<td rowspan="' + item.groupRowSpan + '" style="border:1px solid #334155; background:#f8fafc; padding:6px 4px; text-align:center; font-weight:700; font-size:9pt; white-space:pre-line; vertical-align:middle; width:68px;">' +
+                escapeHtml(item.group) +
+              '</td>';
+          }
+          bodyRows +=
+            '<td style="border:1px solid #334155; background:#f8fafc; padding:6px 4px; text-align:center; font-weight:700; font-size:9pt; vertical-align:middle; width:36px;">' +
+              item.maxScore +
+            '</td>';
+          bodyRows +=
+            '<td style="border:1px solid #334155; background:#ffffff; padding:6px 8px; text-align:left; font-size:8.5pt; vertical-align:middle; width:175px;">' +
+              '<div style="font-weight:700; color:#0f172a;">' + escapeHtml(item.title) + '</div>' +
+              '<div style="font-size:7.5pt; color:#475569; margin-top:2px;">(' + escapeHtml(item.validScores.join(', ')) + ')</div>' +
+            '</td>';
+
+          for (let p = 1; p <= pCount; p++) {
+            const val = j && j.scores && j.scores[p] ? j.scores[p][item.id] : undefined;
+            const displayVal = typeof val === 'number' ? String(val) : '';
+            bodyRows +=
+              '<td style="border:1px solid #334155; background:#ffffff; padding:6px 3px; text-align:center; font-weight:700; font-size:10pt; vertical-align:middle; color:#1d4ed8;">' +
+                displayVal +
+              '</td>';
+          }
+          bodyRows += '</tr>';
+        });
+
+        // 최하단 합계(100점) 행 생성
+        let totalCells = '';
+        for (let p = 1; p <= pCount; p++) {
+          const res = j ? getParticipantJudgeScore(j.scores, p) : { sum: 0 };
+          totalCells +=
+            '<td style="border:1.5px solid #1e3a8a; background:#eff6ff; padding:7px 3px; text-align:center; font-weight:800; font-size:10.5pt; color:#1e3a8a; vertical-align:middle;">' +
+              (res.sum > 0 ? String(res.sum) : '') +
+            '</td>';
+        }
+
+        const totalRow =
+          '<tr>' +
+            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9pt; vertical-align:middle;">합계<br/>(100)</td>' +
+            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9pt; vertical-align:middle;">100</td>' +
+            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 8px; text-align:center; font-weight:800; font-size:9.5pt; vertical-align:middle;">총 점</td>' +
+            totalCells +
+          '</tr>';
+
+        return (
+          '<table style="width:100%; border-collapse:collapse; font-family:\'Malgun Gothic\',\'Pretendard\',sans-serif;">' +
+            '<tr>' +
+              '<td colspan="' + totalCols + '" style="text-align:center; font-size:16pt; font-weight:800; padding:8px 0 4px 0; color:#0f172a; border:none;">' +
+                '2026학년도 1학년 프레젠테이션 발표대회 채점표' +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td colspan="' + Math.max(3, Math.floor(totalCols / 2)) + '" style="text-align:left; font-size:9.5pt; color:#334155; padding:6px 2px 10px 2px; border:none; vertical-align:bottom;">' +
+                '일시: 2026. 12. 18.(금) 1~3교시 &nbsp;|&nbsp; 장소: 성실관 1층 마이스터룸' +
+              '</td>' +
+              '<td colspan="' + (totalCols - Math.max(3, Math.floor(totalCols / 2))) + '" style="text-align:right; font-size:11pt; font-weight:700; color:#0f172a; padding:6px 4px 10px 4px; border:none; vertical-align:bottom;">' +
+                '심사위원 : &nbsp;' + escapeHtml(judgeShort) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)' +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9.5pt;">평가항목</th>' +
+              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9.5pt;">배점</th>' +
+              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 8px; text-align:center; font-weight:800; font-size:9.5pt;">세부 평가 내용</th>' +
+              participantHeaders +
+            '</tr>' +
+            bodyRows +
+            totalRow +
+            '<tr>' +
+              '<td colspan="' + totalCols + '" style="text-align:left; font-size:8.5pt; color:#475569; padding:8px 2px 2px 2px; border:none;">' +
+                '※ 본 채점표는 전자 심사 시스템에서 입력된 결과를 출력한 공식 증빙 서류이며, 위 심사위원 자필 서명으로 채점 결과를 확인합니다.' +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td colspan="' + totalCols + '" style="text-align:right; font-size:10pt; font-weight:700; color:#0f172a; padding:6px 4px 0 4px; border:none;">' +
+                '한국의료마이스터고등학교 학년부' +
+              '</td>' +
+            '</tr>' +
+          '</table>'
+        );
+      }
+
+      // 개별 심사위원 채점표를 A4 가로 1페이지 맞춤 설정이 내장된 엑셀(.xls) 파일로 다운로드
+      function exportJudgeSheetExcel(judgeId) {
+        try {
+          const sheetName = ('심사위원' + judgeId + '_' + getJudgeShortName(judgeId)).replace(/[\\\/?*\[\]:]/g, '').slice(0, 30);
+          const tableHtml = buildJudgeSheetMarkup(judgeId);
+
+          const excelDoc =
+            '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+            'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+            'xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head>' +
+              '<meta charset="UTF-8" />' +
+              '<style>' +
+                '@page { size: A4 landscape; margin: 0.45in 0.35in 0.45in 0.35in; mso-header-margin: 0.2in; mso-footer-margin: 0.2in; mso-page-orientation: landscape; }' +
+                'body { font-family: "Malgun Gothic", sans-serif; }' +
+              '</style>' +
+              '<!--[if gte mso 9]><xml>' +
+                '<x:ExcelWorkbook>' +
+                  '<x:ExcelWorksheets>' +
+                    '<x:ExcelWorksheet>' +
+                      '<x:Name>' + escapeHtml(sheetName) + '</x:Name>' +
+                      '<x:WorksheetOptions>' +
+                        '<x:FitToPage/>' +
+                        '<x:Print>' +
+                          '<x:ValidPrinterInfo/>' +
+                          '<x:PaperSizeIndex>9</x:PaperSizeIndex>' +
+                          '<x:FitWidth>1</x:FitWidth>' +
+                          '<x:FitHeight>1</x:FitHeight>' +
+                          '<x:HorizontalResolution>600</x:HorizontalResolution>' +
+                          '<x:VerticalResolution>600</x:VerticalResolution>' +
+                        '</x:Print>' +
+                        '<x:Selected/>' +
+                        '<x:ProtectContents>False</x:ProtectContents>' +
+                        '<x:ProtectObjects>False</x:ProtectObjects>' +
+                        '<x:ProtectScenarios>False</x:ProtectScenarios>' +
+                      '</x:WorksheetOptions>' +
+                      '<x:PageSetup>' +
+                        '<x:Layout x:Orientation="Landscape"/>' +
+                        '<x:PageMargins x:Bottom="0.45" x:Left="0.35" x:Right="0.35" x:Top="0.45"/>' +
+                      '</x:PageSetup>' +
+                    '</x:ExcelWorksheet>' +
+                  '</x:ExcelWorksheets>' +
+                '</x:ExcelWorkbook>' +
+              '</xml><![endif]-->' +
+            '</head>' +
+            '<body>' + tableHtml + '</body>' +
+            '</html>';
+
+          const blob = new Blob(['\uFEFF' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = '2026학년도_발표대회_채점표_심사위원' + judgeId + '_' + getJudgeShortName(judgeId).replace(/\s+/g, '') + '.xls';
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          showDialog('다운로드 오류', '채점표 엑셀 파일을 생성하는 중 오류가 발생했습니다.', 'error');
+        }
+      }
+
+      // 개별 심사위원 채점표를 브라우저에서 바로 A4 가로 출력 (자필 서명용)
+      function printJudgeSheetA4(judgeId) {
+        try {
+          const printArea = document.getElementById('judgeSheetPrintArea');
+          printArea.innerHTML = buildJudgeSheetMarkup(judgeId);
+          document.body.classList.add('printing-judge-sheet');
+
+          const cleanup = function () {
+            document.body.classList.remove('printing-judge-sheet');
+            printArea.innerHTML = '';
+            window.removeEventListener('afterprint', cleanup);
+          };
+          window.addEventListener('afterprint', cleanup);
+
+          window.print();
+          setTimeout(cleanup, 1500);
+        } catch (err) {
+          document.body.classList.remove('printing-judge-sheet');
+          showDialog('인쇄 오류', '채점표 인쇄를 실행하는 중 오류가 발생했습니다.', 'error');
+        }
       }
 
       // ==================== 13. 커스텀 모달 다이얼로그 ====================
