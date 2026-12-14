@@ -428,6 +428,74 @@
         </div>
       </div>
 
+      <!-- 관리자 탭 1: 실시간 집계 및 순위표 -->
+      <div id="adminTabRanking" class="space-y-5">
+        <!-- 심사위원 1~4 제출 현황 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+              <i class="fa-solid fa-clipboard-check text-blue-800 mr-1.5"></i>심사위원 1~4 제출 현황
+            </h3>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" id="btnAdminRefresh" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
+                <i class="fa-solid fa-rotate mr-1"></i>지금 새로고침
+              </button>
+              <button type="button" id="btnExportCsv" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                <i class="fa-solid fa-file-csv mr-1"></i>엑셀(CSV) 다운로드
+              </button>
+              <button type="button" id="btnPrintResult" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm">
+                <i class="fa-solid fa-print mr-1"></i>결과표 인쇄
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="adminJudgeStatusGrid"></div>
+        </div>
+
+        <!-- 완전 동점자(심사위원 협의 대상) 알림 배너 -->
+        <div id="tieAlertBanner" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+          <div class="text-xs sm:text-sm text-amber-950">
+            <div class="font-extrabold text-amber-900">심사위원 협의가 필요한 완전 동점자가 발생했습니다.</div>
+            <div id="tieAlertDetail" class="mt-1 whitespace-pre-line font-medium"></div>
+          </div>
+        </div>
+
+        <!-- 참가자별 실시간 합산 및 최종 순위표 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-area">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+              <i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>참가자별 실시간 합산 및 최종 순위표
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-500">
+              * 동점자 자동 처리: ① 발표력(50) → ② PPT 구성(40) → ③ 심사위원 협의 · 행 클릭 시 세부 항목 비교
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white font-bold">
+                  <th class="py-3 px-2 border border-slate-700 w-16">순위</th>
+                  <th class="py-3 px-2 border border-slate-700 w-32">시상 구분</th>
+                  <th class="py-3 px-2 border border-slate-700 w-14">번호</th>
+                  <th class="py-3 px-3 border border-slate-700 text-left min-w-[130px]">참가자 (학번·성명)</th>
+                  <th id="thJudge1" class="py-3 px-2 border border-slate-700 w-24">심사위원 1<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                  <th id="thJudge2" class="py-3 px-2 border border-slate-700 w-24">심사위원 2<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                  <th id="thJudge3" class="py-3 px-2 border border-slate-700 w-24">심사위원 3<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                  <th id="thJudge4" class="py-3 px-2 border border-slate-700 w-24">심사위원 4<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                  <th class="py-3 px-2 border border-slate-700 w-24 bg-blue-900">합산 총점<br/><span class="text-[10px] font-normal text-blue-200">(400점)</span></th>
+                  <th class="py-3 px-2 border border-slate-700 w-20 bg-slate-800">평균<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                </tr>
+              </thead>
+              <tbody id="adminRankingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- 관리자 탭 1-2: 발표 순번 추첨 (랜덤 셔플 & 시네마 카운트다운) -->
       <div id="adminTabDraw" class="hidden space-y-5 no-print">
         <div class="bg-slate-900 text-white rounded-2xl shadow-lg border border-slate-800 p-5 space-y-4" id="drawStageWrapper">
@@ -547,6 +615,18 @@
               </button>
               <button type="button" id="btnJumpToDrawFromSettings" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-sm transition">
                 <i class="fa-solid fa-shuffle mr-1"></i>발표 순번 추첨
+              </button>
+            </div>
+          </div>
+
+          <!-- 엑셀·메모장 명단 일괄 붙여넣기 -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="bulkPasteTextarea" class="text-xs font-bold text-blue-900">
+                <i class="fa-solid fa-paste mr-1"></i>명단 일괄 붙여넣기 (엑셀이나 메모장에서 한 줄에 1명씩 복사해 붙여넣기)
+              </label>
+              <button type="button" id="btnApplyBulkPaste" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">
+                일괄 채우기 적용
               </button>
             </div>
             <textarea id="bulkPasteTextarea" rows="3" placeholder="예시:&#10;10101 김민준&#10;10102 이서연&#10;10205 박지훈"
@@ -911,7 +991,7 @@
         },
         config: {
           participantCount: 18,
-          judgeNames: { 1: '', 2: '', 3: '', 4: '' },
+          judgeNames: { 1: '한영학', 2: '김지혜', 3: '유재영', 4: '김민엽' },
           participants: Array.from({ length: MAX_PARTICIPANTS }, function (_, idx) {
             return { num: idx + 1, name: '' };
           })
@@ -1374,6 +1454,21 @@
           if (state.role === 'judge') return;
           fetchStateFromFirebase();
         }, 4000);
+      }
+
+      // ==================== 5. 화면 전환 및 PIN 인증 ====================
+      function returnHome() {
+        state.role = 'home';
+        state.currentJudgeId = null;
+        const vj = document.getElementById('viewJudge');
+        vj.classList.add('hidden');
+        vj.classList.remove('judge-fullscreen-layout');
+        document.getElementById('viewAdmin').classList.add('hidden');
+        document.getElementById('globalHeader').classList.remove('hidden');
+        document.getElementById('mainContainer').classList.remove('hidden');
+        document.getElementById('viewHome').classList.remove('hidden');
+        document.getElementById('btnGoHome').classList.add('hidden');
+        renderHomeJudgeButtons();
       }
 
       function refreshCurrentView() {
@@ -2254,6 +2349,201 @@
             id: jId,
             signature: createDemoSignatureDataUrl(getJudgeShortName(jId) + ' (테스트)'),
             submitted: true,
+            submittedAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            resetToken: resetToken,
+            scores: scores
+          };
+          await persistJudgeToCloud(jId);
+        }
+
+        renderAdminRankingView();
+        switchAdminTab('ranking');
+        showDialog('테스트 점수 생성 완료', '4명의 심사위원 모의 채점 점수가 생성되어 실시간 순위표에 반영되었습니다.', 'success');
+      }
+
+      function promptResetScoresOnly() {
+        showConfirmDialog(
+          '전체 점수 초기화 (명단 보존)',
+          '심사위원 1~4의 모든 채점 점수, 자필 서명, 제출 잠금 상태만 초기화합니다.\n(등록된 심사위원 성함과 참가 학생 명단은 그대로 유지됩니다.)\n\n계속 진행하시겠습니까?',
+          async function () {
+            const resetToken = 'reset_' + Date.now();
+            for (let jId = 1; jId <= 4; jId++) {
+              state.judges[jId] = {
+                id: jId,
+                signature: '',
+                submitted: false,
+                submittedAt: null,
+                resetToken: resetToken,
+                scores: {}
+              };
+              await persistJudgeToCloud(jId);
+            }
+            renderAdminRankingView();
+            showDialog('초기화 완료', '모든 점수와 서명이 초기화되었습니다. 본 대회를 시작할 수 있습니다.', 'success');
+          }
+        );
+      }
+
+      function exportResultsCSV() {
+        const computedData = computeRankedResults();
+        const results = computedData.results;
+
+        const headers = [
+          '순위',
+          '시상구분',
+          '상품권(매)',
+          '발표번호',
+          '참가자명',
+          getJudgeShortName(1) + '(100)',
+          getJudgeShortName(2) + '(100)',
+          getJudgeShortName(3) + '(100)',
+          getJudgeShortName(4) + '(100)',
+          '합산총점(400)',
+          '평균(100)',
+          '발표력합산(200)',
+          'PPT구성합산(160)',
+          '동점처리비고'
+        ];
+
+        const rows = [headers.join(',')];
+        results.forEach(function (r) {
+          const award = getAwardTier(r.rank);
+          const line = [
+            r.rank !== '-' ? r.rank + '위' : '-',
+            award ? award.label : '-',
+            award ? award.vouchers : 0,
+            r.num,
+            '"' + String(r.name).replace(/"/g, '""') + '"',
+            r.jTotals[1] !== null ? r.jTotals[1] : '',
+            r.jTotals[2] !== null ? r.jTotals[2] : '',
+            r.jTotals[3] !== null ? r.jTotals[3] : '',
+            r.jTotals[4] !== null ? r.jTotals[4] : '',
+            r.submittedJudgesCount > 0 ? r.grandTotal : '',
+            r.avgScore !== '-' ? r.avgScore : '',
+            r.submittedJudgesCount > 0 ? r.presTotal : '',
+            r.submittedJudgesCount > 0 ? r.pptTotal : '',
+            '"' + String(r.tieNote || '').replace(/"/g, '""') + '"'
+          ];
+          rows.push(line.join(','));
+        });
+
+        const csvContent = '\uFEFF' + rows.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '2026_프레젠테이션_발표대회_집계결과.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // 심사위원 개별 공식 채점표 HTML 생성 (A4 가로 1장 맞춤 엑셀 & 인쇄 공용)
+      function buildJudgeSheetTableHtml(judgeId) {
+        const j = state.judges[judgeId];
+        const pCount = state.config.participantCount;
+        const judgeName = getJudgeShortName(judgeId);
+
+        let headerCols = '';
+        for (let p = 1; p <= pCount; p++) {
+          const pObj = state.config.participants[p - 1];
+          const pName = (pObj && pObj.name && pObj.name.trim()) ? pObj.name.trim() : '';
+          headerCols += '<th style="border:1px solid #334155;background:#f1f5f9;padding:4px 2px;font-size:10pt;font-weight:bold;text-align:center;min-width:34px;">' +
+            p + (pName ? '<br/><span style="font-size:8pt;font-weight:normal;">' + escapeHtml(pName) + '</span>' : '') + '</th>';
+        }
+
+        let bodyRows = '';
+        RUBRIC_ITEMS.forEach(function (item) {
+          bodyRows += '<tr>';
+          if (item.group) {
+            bodyRows += '<td rowspan="' + item.groupRowSpan + '" style="border:1px solid #334155;background:#f8fafc;padding:4px;font-size:9.5pt;font-weight:bold;text-align:center;white-space:pre-line;">' +
+              escapeHtml(item.group) + '</td>';
+          }
+          bodyRows += '<td style="border:1px solid #334155;background:#f8fafc;padding:4px;font-size:9.5pt;font-weight:bold;text-align:center;">' + item.maxScore + '</td>';
+          bodyRows += '<td style="border:1px solid #334155;padding:4px 6px;font-size:9pt;text-align:left;"><b>' + escapeHtml(item.title) + '</b><br/><span style="font-size:8pt;color:#475569;">(' + escapeHtml(item.desc) + ')</span></td>';
+
+          for (let p = 1; p <= pCount; p++) {
+            const val = j.scores && j.scores[p] && j.scores[p][item.id];
+            bodyRows += '<td style="border:1px solid #334155;padding:4px 2px;font-size:10pt;font-weight:bold;text-align:center;">' + (typeof val === 'number' ? val : '') + '</td>';
+          }
+          bodyRows += '</tr>';
+        });
+
+        let totalCols = '';
+        for (let p = 1; p <= pCount; p++) {
+          const res = getParticipantJudgeScore(j.scores, p);
+          totalCols += '<td style="border:1px solid #334155;background:#e2e8f0;padding:5px 2px;font-size:10.5pt;font-weight:bold;text-align:center;">' + (res.sum > 0 ? res.sum : '') + '</td>';
+        }
+
+        bodyRows += '<tr>' +
+          '<td style="border:1px solid #334155;background:#e2e8f0;padding:5px;font-size:9.5pt;font-weight:bold;text-align:center;">합계(100)</td>' +
+          '<td style="border:1px solid #334155;background:#e2e8f0;padding:5px;font-size:9.5pt;font-weight:bold;text-align:center;">100</td>' +
+          '<td style="border:1px solid #334155;background:#e2e8f0;padding:5px 6px;font-size:9.5pt;font-weight:bold;text-align:center;">총점</td>' +
+          totalCols +
+          '</tr>';
+
+        return (
+          '<div style="width:100%;font-family:\'Malgun Gothic\',sans-serif;">' +
+            '<h2 style="text-align:center;font-size:16pt;font-weight:900;margin:0 0 6px 0;">2026학년도 1학년 프레젠테이션 발표대회 채점표</h2>' +
+            '<div style="text-align:right;font-size:11pt;font-weight:bold;margin:0 0 10px 0;">심사위원 : ' + escapeHtml(judgeName) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</div>' +
+            '<table style="width:100%;border-collapse:collapse;border:2px solid #0f172a;">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px 4px;font-size:9.5pt;font-weight:bold;width:64px;">평가항목</th>' +
+                  '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px 4px;font-size:9.5pt;font-weight:bold;width:36px;">배점</th>' +
+                  '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px 6px;font-size:9.5pt;font-weight:bold;width:185px;">세부 평가 내용</th>' +
+                  headerCols +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + bodyRows + '</tbody>' +
+            '</table>' +
+            '<div style="margin-top:8px;font-size:8.5pt;color:#475569;">※ 한국의료마이스터고등학교 학년부 · 2026. 12. 18.(금) 성실관 1층 마이스터룸 (실시간 심사시스템 출력본)</div>' +
+          '</div>'
+        );
+      }
+
+      function exportJudgeSheetExcel(judgeId) {
+        const judgeName = getJudgeShortName(judgeId);
+        const tableHtml = buildJudgeSheetTableHtml(judgeId);
+
+        const excelDoc =
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="UTF-8" />' +
+          '<!--[if gte mso 9]><xml>' +
+          '<x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
+          '<x:Name>채점표_' + escapeHtml(judgeName) + '</x:Name>' +
+          '<x:WorksheetOptions>' +
+          '<x:PageSetup><x:Layout x:Orientation="Landscape"/><x:PageMargins x:Bottom="0.4" x:Left="0.3" x:Right="0.3" x:Top="0.4"/></x:PageSetup>' +
+          '<x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>1</x:FitHeight><x:ValidPrinterInfo/></x:Print>' +
+          '</x:WorksheetOptions>' +
+          '</x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>' +
+          '</xml><![endif]-->' +
+          '<style>@page { size: A4 landscape; margin: 10mm; }</style>' +
+          '</head><body>' + tableHtml + '</body></html>';
+
+        const blob = new Blob(['\uFEFF' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '2026_발표대회_채점표_' + judgeName + '.xls';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function printJudgeSheetA4(judgeId) {
+        const printArea = document.getElementById('judgeSheetPrintArea');
+        printArea.innerHTML = buildJudgeSheetTableHtml(judgeId);
+        document.body.classList.add('printing-judge-sheet');
+        window.print();
+        setTimeout(function () {
+          document.body.classList.remove('printing-judge-sheet');
+          printArea.innerHTML = '';
+        }, 300);
+      }
+
       // ==================== 12-2. 발표 순번 랜덤 추첨 (시네마/레이더 카운트다운 & 효과음) ====================
       let sharedAudioCtx = null;
 
