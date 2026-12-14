@@ -119,6 +119,18 @@
       transform: scale(1.04);
     }
 
+    /* 미입력 항목 빨간색 펄스 강조 */
+    .missing-pulse {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+      animation: missingPulseAnim 1.1s ease-in-out infinite;
+    }
+    @keyframes missingPulseAnim {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.08); }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
@@ -171,20 +183,14 @@
     <!-- ==================== 1. 초기화면 (로비) ==================== -->
     <section id="viewHome" class="max-w-5xl mx-auto">
       <!-- 상단 안내 배너 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold mb-2 border border-blue-200">
-            2026. 12. 18.(금) 1~3교시 · 성실관 1층 마이스터룸
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">『My Dream &amp; Career Roadmap』 발표대회</h2>
-          <p class="text-slate-600 text-xs sm:text-sm mt-1">
-            심사위원별 개별 PIN으로 독립 채점하며, 최종 전송 시 담당자 집계실에서 실시간 순위가 자동 산출됩니다.
-          </p>
-        </div>
-        <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 text-xs text-blue-950 shrink-0">
-          <div class="font-bold text-blue-800 mb-0.5"><i class="fa-solid fa-tablet-screen-button mr-1"></i>갤럭시탭 앱처럼 쓰기</div>
-          <p class="text-[11px] text-blue-900">브라우저 메뉴(⋮) → <strong>[홈 화면에 추가]</strong> 또는 상단 <strong>[전체화면]</strong> 클릭</p>
-        </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold mb-2 border border-blue-200">
+          2026. 12. 18.(금) 1~3교시 · 성실관 1층 마이스터룸
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">『My Dream &amp; Career Roadmap』 발표대회</h2>
+        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+          심사위원별 개별 PIN으로 독립 채점하며, 최종 전송 시 담당자 집계실에서 실시간 순위가 자동 산출됩니다.
+        </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -270,7 +276,7 @@
       <div id="judgeParticipantList" class="space-y-3"></div>
 
       <!-- 하단 자필 서명 패드 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
@@ -282,8 +288,13 @@
             <i class="fa-solid fa-eraser mr-1"></i>서명 지우기
           </button>
         </div>
-        <div class="border-2 border-slate-300 rounded-xl bg-slate-50 overflow-hidden max-w-md">
-          <canvas id="judgeSigCanvas" width="440" height="150" class="signature-canvas w-full h-36 cursor-crosshair block"></canvas>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="border-2 border-slate-300 rounded-xl bg-slate-50 overflow-hidden w-full max-w-md">
+            <canvas id="judgeSigCanvas" width="440" height="150" class="signature-canvas w-full h-36 cursor-crosshair block"></canvas>
+          </div>
+          <button type="button" id="btnSubmitJudgeScoresBottom" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
+          </button>
         </div>
       </div>
     </section>
@@ -357,7 +368,7 @@
               <i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>참가자별 실시간 합산 및 최종 순위표
             </h3>
             <span class="text-[11px] font-semibold text-slate-500">
-              * 동점자 자동 처리: ① 합산 총점 → ② 발표력(50) → ③ PPT 구성(40) → ④ 심사위원 협의
+              * 동점자 처리: ① 발표력(50) → ② 주제·내용구성(40) → ③ 심사위원 협의 · 행 클릭 시 7개 세부 항목 보기
             </span>
           </div>
 
@@ -507,19 +518,19 @@
           <i class="fa-solid fa-key"></i>
         </div>
         <div>
-          <h4 id="judgePinModalTitle" class="text-lg font-extrabold text-slate-900">심사위원 본인 확인</h4>
-          <p class="text-xs text-slate-500">배정받은 4자리 PIN을 입력하세요.</p>
+  <!-- ==================== 모달: 참가자 7개 세부 항목 상세 보기 ==================== -->
+  <div id="detailScoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <span class="text-xs font-bold text-blue-700">세부 채점 내역 (7개 항목)</span>
+          <h4 id="detailModalTitle" class="text-lg font-extrabold text-slate-900">참가자 상세 점수</h4>
         </div>
+        <button type="button" id="btnCloseDetailModal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="space-y-3">
-        <input type="password" id="judgePinInput" maxlength="8" inputmode="numeric" placeholder="PIN 4자리"
-          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-700 text-center text-lg font-bold tracking-widest" />
-        <p id="judgePinError" class="text-xs text-rose-600 font-bold text-center hidden">비밀번호가 일치하지 않습니다.</p>
-      </div>
-      <div class="mt-5 flex justify-end gap-2">
-        <button type="button" id="btnCancelJudgePin" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">취소</button>
-        <button type="button" id="btnConfirmJudgePin" class="px-5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold shadow">입장하기</button>
-      </div>
+      <div id="detailModalBody" class="overflow-y-auto flex-1"></div>
     </div>
   </div>
 
@@ -568,11 +579,143 @@
       const ADMIN_PIN = '0010';
       const MAX_PARTICIPANTS = 30;
 
-      const SCORE_CRITERIA = [
-        { key: 'pres', label: '발표력', max: 50, options: [50, 45, 40, 35, 30] },
-        { key: 'ppt', label: 'PPT 구성', max: 40, options: [40, 36, 32, 28, 24] },
-        { key: 'coach', label: '사전 코칭(지도)', max: 10, options: [10, 8, 6, 4, 2] }
+      // 계획서 「Ⅴ 심사 기준」 3개 영역 · 7개 세부 항목 (총 100점)
+      const SCORE_DOMAINS = [
+        {
+          id: 'pres',
+          label: '발표력',
+          shortLabel: '발표력',
+          max: 50,
+          badgeCls: 'bg-blue-100 text-blue-900 border-blue-200',
+          headerCls: 'bg-blue-50/80 border-blue-200 text-blue-950',
+          items: [
+            {
+              key: 'p1',
+              label: '발표내용숙지',
+              sub: '20점',
+              max: 20,
+              desc: '작품의 내용을 잘 숙지하고 표현하고 있는가?',
+              options: [
+                { grade: '최상', score: 20 },
+                { grade: '상', score: 18 },
+                { grade: '중', score: 16 },
+                { grade: '하', score: 14 },
+                { grade: '미흡', score: 12 }
+              ]
+            },
+            {
+              key: 'p2',
+              label: '자신감',
+              sub: '20점 · 목소리, 톤',
+              max: 20,
+              desc: '자신있는 목소리와 톤으로 발표하였는가?',
+              options: [
+                { grade: '최상', score: 20 },
+                { grade: '상', score: 18 },
+                { grade: '중', score: 16 },
+                { grade: '하', score: 14 },
+                { grade: '미흡', score: 12 }
+              ]
+            },
+            {
+              key: 'p3',
+              label: '표현력',
+              sub: '10점 · Eye contact, 몸짓, 동작',
+              max: 10,
+              desc: '청중들과 교감하며 소통하였으며, 적절한 몸짓을 더하였는가?',
+              options: [
+                { grade: '최상', score: 10 },
+                { grade: '상', score: 9 },
+                { grade: '중', score: 8 },
+                { grade: '하', score: 7 },
+                { grade: '미흡', score: 6 }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'content',
+          label: '주제 선정 및 내용구성',
+          shortLabel: '주제·구성',
+          max: 40,
+          badgeCls: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+          headerCls: 'bg-indigo-50/80 border-indigo-200 text-indigo-950',
+          items: [
+            {
+              key: 'c1',
+              label: '주제선정',
+              sub: '20점',
+              max: 20,
+              desc: 'PPT 디자인이 잘 되어있고, 적당한 어휘와 방법으로 내용을 잘 전달하였는가?',
+              options: [
+                { grade: '최상', score: 20 },
+                { grade: '상', score: 18 },
+                { grade: '중', score: 16 },
+                { grade: '하', score: 14 },
+                { grade: '미흡', score: 12 }
+              ]
+            },
+            {
+              key: 'c2',
+              label: '내용구성',
+              sub: '10점',
+              max: 10,
+              desc: 'PPT의 내용이 주제와 부합되어 잘 구성되었는가?',
+              options: [
+                { grade: '최상', score: 10 },
+                { grade: '상', score: 9 },
+                { grade: '중', score: 8 },
+                { grade: '하', score: 7 },
+                { grade: '미흡', score: 6 }
+              ]
+            },
+            {
+              key: 'c3',
+              label: '도구활용도',
+              sub: '10점 · 그래프, 동영상, 신뢰성 있는 Data 등',
+              max: 10,
+              desc: '주제에 대한 이해를 돕기 위한 이미지나 동영상 등을 사용하였는가?',
+              options: [
+                { grade: '최상', score: 10 },
+                { grade: '상', score: 9 },
+                { grade: '중', score: 8 },
+                { grade: '하', score: 7 },
+                { grade: '미흡', score: 6 }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'attitude',
+          label: '태도',
+          shortLabel: '태도',
+          max: 10,
+          badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+          headerCls: 'bg-emerald-50/80 border-emerald-200 text-emerald-950',
+          items: [
+            {
+              key: 'a1',
+              label: '복장, 시간 준수, 진정성',
+              sub: '10점',
+              max: 10,
+              desc: '교복을 단정히 입었는가? / 발표 시간이 과부족하지 않았는가? / 발표에 진정성이 있는가?(장난배제)',
+              options: [
+                { grade: '최상', score: 10 },
+                { grade: '상', score: 9 },
+                { grade: '중', score: 8 },
+                { grade: '하', score: 7 },
+                { grade: '미흡', score: 6 }
+              ]
+            }
+          ]
+        }
       ];
+
+      const ALL_CRITERIA = SCORE_DOMAINS.reduce(function (acc, d) {
+        return acc.concat(d.items.map(function (it) {
+          return Object.assign({ domainId: d.id, domainLabel: d.label, domainMax: d.max }, it);
+        }));
+      }, []);
 
       // 정원 20% 이내 · 총 17명 · 60매
       const AWARD_TIERS = [
@@ -918,13 +1061,31 @@
 
       // ==================== 8. 심사위원 채점 뷰 & 서명 패드 ====================
       function getJudgeParticipantScore(judge, pNum) {
-        const sc = (judge.scores && judge.scores[pNum]) || {};
-        const pres = typeof sc.pres === 'number' ? sc.pres : null;
-        const ppt = typeof sc.ppt === 'number' ? sc.ppt : null;
-        const coach = typeof sc.coach === 'number' ? sc.coach : null;
-        const isComplete = pres !== null && ppt !== null && coach !== null;
-        const sum = (pres || 0) + (ppt || 0) + (coach || 0);
-        return { pres: pres, ppt: ppt, coach: coach, sum: sum, isComplete: isComplete };
+        const sc = (judge && judge.scores && judge.scores[pNum]) || {};
+        const vals = {};
+        let filledCount = 0;
+
+        ALL_CRITERIA.forEach(function (item) {
+          const v = typeof sc[item.key] === 'number' ? sc[item.key] : null;
+          vals[item.key] = v;
+          if (v !== null) filledCount++;
+        });
+
+        const presSum = (vals.p1 || 0) + (vals.p2 || 0) + (vals.p3 || 0);
+        const contentSum = (vals.c1 || 0) + (vals.c2 || 0) + (vals.c3 || 0);
+        const attSum = (vals.a1 || 0);
+        const sum = presSum + contentSum + attSum;
+        const isComplete = filledCount === ALL_CRITERIA.length;
+
+        return {
+          vals: vals,
+          presSum: presSum,
+          contentSum: contentSum,
+          attSum: attSum,
+          sum: sum,
+          filledCount: filledCount,
+          isComplete: isComplete
+        };
       }
 
       function renderJudgeView() {
@@ -936,16 +1097,22 @@
         document.getElementById('judgeHeaderBadge').textContent = j.name + ' 심사위원 (' + j.num + '번)';
         document.getElementById('judgeSubmittedPill').classList.toggle('hidden', !j.submitted);
 
-        const btnSubmit = document.getElementById('btnSubmitJudgeScores');
-        if (j.submitted) {
-          btnSubmit.disabled = true;
-          btnSubmit.className = 'px-4 py-2 rounded-xl bg-slate-400 text-white font-bold text-xs sm:text-sm cursor-not-allowed flex items-center gap-1.5';
-          btnSubmit.innerHTML = '<i class="fa-solid fa-lock"></i><span>전송 완료됨</span>';
-        } else {
-          btnSubmit.disabled = false;
-          btnSubmit.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5';
-          btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>';
-        }
+        const submitBtns = [
+          document.getElementById('btnSubmitJudgeScores'),
+          document.getElementById('btnSubmitJudgeScoresBottom')
+        ];
+        submitBtns.forEach(function (btn) {
+          if (!btn) return;
+          if (j.submitted) {
+            btn.disabled = true;
+            btn.className = 'px-4 py-2.5 rounded-xl bg-slate-400 text-white font-bold text-xs sm:text-sm cursor-not-allowed flex items-center gap-1.5';
+            btn.innerHTML = '<i class="fa-solid fa-lock"></i><span>전송 완료됨</span>';
+          } else {
+            btn.disabled = false;
+            btn.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5';
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>';
+          }
+        });
 
         const listEl = document.getElementById('judgeParticipantList');
         listEl.innerHTML = '';
@@ -956,44 +1123,71 @@
           if (sc.isComplete) doneCount++;
 
           const card = document.createElement('div');
-          card.className = 'bg-white rounded-2xl shadow-sm border-2 ' + (sc.isComplete ? 'border-emerald-300' : 'border-slate-200') + ' p-4';
+          card.className = 'bg-white rounded-2xl shadow-sm border-2 ' + (sc.isComplete ? 'border-emerald-300' : 'border-slate-200') + ' p-4 sm:p-5 space-y-4';
 
-          let criteriaHtml = '';
-          SCORE_CRITERIA.forEach(function (crit) {
-            const curVal = sc[crit.key];
-            let btnsHtml = '';
-            crit.options.forEach(function (opt) {
-              const selected = curVal === opt;
-              const btnCls = selected
-                ? 'bg-blue-800 text-white border-blue-800 shadow-sm'
-                : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200';
-              btnsHtml += '<button type="button" data-p="' + pNum + '" data-k="' + crit.key + '" data-v="' + opt + '" ' +
-                (j.submitted ? 'disabled ' : '') +
-                'class="judge-score-btn py-2.5 rounded-xl border-2 font-black text-sm sm:text-base transition active:scale-95 ' + btnCls + (j.submitted ? ' opacity-70 cursor-not-allowed' : '') + '">' +
-                opt + '</button>';
+          let domainsHtml = '';
+          SCORE_DOMAINS.forEach(function (dom) {
+            const domScore = dom.id === 'pres' ? sc.presSum : (dom.id === 'content' ? sc.contentSum : sc.attSum);
+            let itemsHtml = '';
+
+            dom.items.forEach(function (item) {
+              const curVal = sc.vals[item.key];
+              let btnsHtml = '';
+              item.options.forEach(function (opt) {
+                const selected = curVal === opt.score;
+                const btnCls = selected
+                  ? 'bg-blue-800 text-white border-blue-800 shadow-sm'
+                  : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-200';
+                btnsHtml +=
+                  '<button type="button" data-p="' + pNum + '" data-k="' + item.key + '" data-v="' + opt.score + '" ' +
+                  (j.submitted ? 'disabled ' : '') +
+                  'class="judge-score-btn py-2 px-1 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center leading-tight ' + btnCls + (j.submitted ? ' opacity-70 cursor-not-allowed' : '') + '">' +
+                    '<span class="text-[10px] font-bold ' + (selected ? 'text-blue-200' : 'text-slate-400') + '">' + opt.grade + '</span>' +
+                    '<span class="text-sm sm:text-base font-black mt-0.5">' + opt.score + '</span>' +
+                  '</button>';
+              });
+
+              itemsHtml +=
+                '<div id="critBox_' + pNum + '_' + item.key + '" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
+                    '<div class="font-extrabold text-xs sm:text-sm text-slate-900">' +
+                      item.label + ' <span class="text-[11px] font-semibold text-slate-500">(' + item.sub + ')</span>' +
+                    '</div>' +
+                    '<span class="text-xs font-extrabold ' + (curVal !== null ? 'text-blue-800' : 'text-slate-400') + '">' +
+                      (curVal !== null ? curVal + '점' : '미선택') +
+                    '</span>' +
+                  '</div>' +
+                  '<p class="text-[11px] sm:text-xs text-slate-600 mb-2.5 leading-snug">' + item.desc + '</p>' +
+                  '<div class="grid grid-cols-5 gap-1.5 sm:gap-2">' + btnsHtml + '</div>' +
+                '</div>';
             });
 
-            criteriaHtml +=
-              '<div class="space-y-1.5">' +
-                '<div class="flex items-center justify-between text-xs font-bold text-slate-700">' +
-                  '<span>' + crit.label + ' <span class="text-slate-400">(' + crit.max + '점)</span></span>' +
-                  '<span class="text-blue-800 font-extrabold">' + (curVal !== null ? curVal + '점' : '미선택') + '</span>' +
+            domainsHtml +=
+              '<div class="space-y-2">' +
+                '<div class="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs font-extrabold ' + dom.headerCls + '">' +
+                  '<span>' + dom.label + ' (' + dom.max + '점)</span>' +
+                  '<span>소계 ' + domScore + ' / ' + dom.max + '</span>' +
                 '</div>' +
-                '<div class="grid grid-cols-5 gap-1.5">' + btnsHtml + '</div>' +
+                '<div class="grid grid-cols-1 ' + (dom.items.length > 1 ? 'lg:grid-cols-3' : '') + ' gap-2.5">' + itemsHtml + '</div>' +
               '</div>';
           });
 
           card.innerHTML =
-            '<div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">' +
-              '<div class="flex items-center gap-2">' +
-                '<span class="w-7 h-7 rounded-lg bg-blue-900 text-white font-black text-xs flex items-center justify-center">' + pNum + '</span>' +
-                '<span class="font-extrabold text-slate-900 text-sm sm:text-base">' + escapeHtml(p.name) + '</span>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center shadow-xs">' + pNum + '</span>' +
+                '<span class="font-extrabold text-slate-900 text-base sm:text-lg">' + escapeHtml(p.name) + '</span>' +
               '</div>' +
-              '<div class="px-3 py-1 rounded-xl font-black text-sm ' + (sc.isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') + '">' +
-                '합계 ' + (sc.sum > 0 ? sc.sum : '-') + ' / 100' +
+              '<div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold">' +
+                '<span class="px-2.5 py-1 rounded-lg border bg-blue-50 text-blue-900 border-blue-200">발표력 ' + sc.presSum + '/50</span>' +
+                '<span class="px-2.5 py-1 rounded-lg border bg-indigo-50 text-indigo-900 border-indigo-200">주제·구성 ' + sc.contentSum + '/40</span>' +
+                '<span class="px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200">태도 ' + sc.attSum + '/10</span>' +
+                '<span class="px-3 py-1 rounded-xl font-black text-xs sm:text-sm ' + (sc.isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') + '">' +
+                  '총점 ' + (sc.filledCount > 0 ? sc.sum : '-') + ' / 100' +
+                '</span>' +
               '</div>' +
             '</div>' +
-            '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' + criteriaHtml + '</div>';
+            '<div class="space-y-3">' + domainsHtml + '</div>';
 
           listEl.appendChild(card);
         });
@@ -1097,17 +1291,45 @@
         const j = getJudgeById(uiState.currentJudgeId);
         if (!j || j.submitted) return;
 
-        const missing = [];
-        appData.participants.forEach(function (p, idx) {
-          const sc = getJudgeParticipantScore(j, idx + 1);
-          if (!sc.isComplete) missing.push((idx + 1) + '번 ' + p.name);
+        // 이전 빨간 펄스 제거
+        document.querySelectorAll('.missing-pulse').forEach(function (el) {
+          el.classList.remove('missing-pulse');
         });
 
-        if (missing.length > 0) {
-          showDialog('미입력 참가자 발견', '모든 참가자의 점수를 입력해야 전송할 수 있습니다.\n\n미완료: ' + missing.slice(0, 6).join(', ') + (missing.length > 6 ? ' 외 ' + (missing.length - 6) + '명' : ''), 'warning');
+        const missingItems = [];
+        let firstMissingEl = null;
+
+        appData.participants.forEach(function (p, idx) {
+          const pNum = idx + 1;
+          const sc = getJudgeParticipantScore(j, pNum);
+          ALL_CRITERIA.forEach(function (item) {
+            if (sc.vals[item.key] === null) {
+              missingItems.push(pNum + '번 ' + p.name + ' - ' + item.label);
+              const box = document.getElementById('critBox_' + pNum + '_' + item.key);
+              if (box) {
+                box.classList.add('missing-pulse');
+                if (!firstMissingEl) firstMissingEl = box;
+              }
+            }
+          });
+        });
+
+        if (missingItems.length > 0) {
+          if (firstMissingEl) {
+            firstMissingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showDialog(
+            '미입력 항목 발견 (' + missingItems.length + '건)',
+            '빨간색으로 표시된 미입력 항목을 모두 채점해 주세요.\n\n• ' +
+              missingItems.slice(0, 5).join('\n• ') +
+              (missingItems.length > 5 ? '\n외 ' + (missingItems.length - 5) + '건' : ''),
+            'warning'
+          );
           return;
         }
         if (!j.signature) {
+          const sigEl = document.getElementById('judgeSigCanvas');
+          if (sigEl) sigEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           showDialog('자필 서명 필요', '페이지 하단의 서명란에 자필 서명을 입력한 뒤 전송해 주세요.', 'warning');
           return;
         }
@@ -1128,7 +1350,8 @@
           const jScores = {};
           let grandTotal = 0;
           let presTotal = 0;
-          let pptTotal = 0;
+          let contentTotal = 0;
+          let attTotal = 0;
           let submittedCount = 0;
 
           appData.judges.forEach(function (j) {
@@ -1136,8 +1359,9 @@
               const sc = getJudgeParticipantScore(j, pNum);
               jScores[j.id] = sc.sum;
               grandTotal += sc.sum;
-              presTotal += (sc.pres || 0);
-              pptTotal += (sc.ppt || 0);
+              presTotal += sc.presSum;
+              contentTotal += sc.contentSum;
+              attTotal += sc.attSum;
               submittedCount++;
             } else {
               jScores[j.id] = null;
@@ -1150,7 +1374,8 @@
             jScores: jScores,
             grandTotal: grandTotal,
             presTotal: presTotal,
-            pptTotal: pptTotal,
+            contentTotal: contentTotal,
+            attTotal: attTotal,
             submittedCount: submittedCount,
             avg: submittedCount > 0 ? (grandTotal / submittedCount).toFixed(2) : '-',
             rank: '-',
@@ -1165,7 +1390,7 @@
           if (b.submittedCount === 0 && a.submittedCount > 0) return -1;
           if (b.grandTotal !== a.grandTotal) return b.grandTotal - a.grandTotal;
           if (b.presTotal !== a.presTotal) return b.presTotal - a.presTotal;
-          if (b.pptTotal !== a.pptTotal) return b.pptTotal - a.pptTotal;
+          if (b.contentTotal !== a.contentTotal) return b.contentTotal - a.contentTotal;
           return a.num - b.num;
         });
 
@@ -1186,14 +1411,14 @@
               prev.submittedCount > 0 &&
               cur.grandTotal === prev.grandTotal &&
               cur.presTotal === prev.presTotal &&
-              cur.pptTotal === prev.pptTotal
+              cur.contentTotal === prev.contentTotal
             ) {
               cur.rank = prev.rank;
               cur.isUnresolvedTie = true;
               prev.isUnresolvedTie = true;
-              const k = cur.grandTotal + '_' + cur.presTotal + '_' + cur.pptTotal;
+              const k = cur.grandTotal + '_' + cur.presTotal + '_' + cur.contentTotal;
               if (!unresolvedGroups[k]) {
-                unresolvedGroups[k] = { grandTotal: cur.grandTotal, presTotal: cur.presTotal, pptTotal: cur.pptTotal, members: [prev] };
+                unresolvedGroups[k] = { grandTotal: cur.grandTotal, presTotal: cur.presTotal, contentTotal: cur.contentTotal, members: [prev] };
               }
               unresolvedGroups[k].members.push(cur);
             } else {
@@ -1206,8 +1431,8 @@
 
         rows.forEach(function (r) {
           if (r.submittedCount === 0) return;
-          if (r.isUnresolvedTie) r.tieNote = '협의필요 (발표 ' + r.presTotal + ' · PPT ' + r.pptTotal + ')';
-          else if (r.hasSameTotal) r.tieNote = '동점처리 (발표 ' + r.presTotal + ' · PPT ' + r.pptTotal + ')';
+          if (r.isUnresolvedTie) r.tieNote = '협의필요 (발표 ' + r.presTotal + ' · 주제·구성 ' + r.contentTotal + ')';
+          else if (r.hasSameTotal) r.tieNote = '동점처리 (발표 ' + r.presTotal + ' · 주제·구성 ' + r.contentTotal + ')';
         });
 
         return { rows: rows, unresolvedGroups: Object.values(unresolvedGroups) };
@@ -1285,7 +1510,7 @@
         const tieBanner = document.getElementById('tieAlertBanner');
         if (unresolvedGroups.length > 0) {
           const lines = unresolvedGroups.map(function (g) {
-            return '• 총점 ' + g.grandTotal + '점 (발표력 ' + g.presTotal + ' · PPT ' + g.pptTotal + ' 동일): ' +
+            return '• 총점 ' + g.grandTotal + '점 (발표력 ' + g.presTotal + ' · 주제·구성 ' + g.contentTotal + ' 동일): ' +
               g.members.map(function (m) { return m.num + '번 ' + m.name; }).join(', ');
           });
           document.getElementById('tieAlertDetail').textContent = lines.join('\n') + '\n→ 심사위원 협의를 통해 최종 순위를 결정해 주세요.';
@@ -1304,11 +1529,12 @@
           else if (r.hasSameTotal) rankSub = '<span class="block text-[10px] text-blue-600 font-bold">(동점처리)</span>';
 
           const subScore = (r.hasSameTotal && r.submittedCount > 0)
-            ? '<span class="block text-[10px] font-semibold text-slate-500 mt-0.5">발표 ' + r.presTotal + ' · PPT ' + r.pptTotal + '</span>'
+            ? '<span class="block text-[10px] font-semibold text-slate-500 mt-0.5">발표 ' + r.presTotal + ' · 구성 ' + r.contentTotal + '</span>'
             : '';
 
           const tr = document.createElement('tr');
-          tr.className = r.rank === 1 ? 'bg-amber-50/50 font-semibold' : 'hover:bg-blue-50/30';
+          tr.className = (r.rank === 1 ? 'bg-amber-50/50 font-semibold' : 'hover:bg-blue-50/40') + ' cursor-pointer transition';
+          tr.title = '클릭하여 7개 세부 항목별 점수 보기';
           tr.innerHTML =
             '<td class="py-3 px-2 border border-slate-200 font-black text-base ' + (r.rank === 1 ? 'text-amber-600' : 'text-slate-900') + '">' +
               (r.rank !== '-' ? r.rank + '위' : '-') + rankSub +
@@ -1328,57 +1554,124 @@
             '<td class="py-3 px-2 border border-slate-200 font-bold text-slate-700 bg-slate-50">' +
               (r.avg !== '-' ? r.avg + '점' : '-') +
             '</td>';
+          tr.addEventListener('click', function () {
+            openDetailScoreModal(r.num, r.name);
+          });
           tbody.appendChild(tr);
         });
       }
 
-      // 개별 채점표 HTML 생성 (A4 가로 1장 맞춤 엑셀 & 인쇄 공용)
+      // 참가자 7개 세부 항목별 상세 점수 모달
+      function openDetailScoreModal(pNum, pName) {
+        document.getElementById('detailModalTitle').textContent = pNum + '번 ' + pName + ' — 7개 세부 항목 점수';
+        let rowsHtml = '';
+        SCORE_DOMAINS.forEach(function (dom) {
+          dom.items.forEach(function (item, idx) {
+            rowsHtml += '<tr class="hover:bg-slate-50">';
+            if (idx === 0) {
+              rowsHtml += '<td rowspan="' + dom.items.length + '" class="py-2 px-2 border border-slate-200 bg-slate-50 font-extrabold text-slate-800 text-xs">' + dom.label + '<br/><span class="text-[10px] font-semibold text-slate-500">(' + dom.max + '점)</span></td>';
+            }
+            rowsHtml += '<td class="py-2 px-2.5 border border-slate-200 text-left text-xs font-bold text-slate-800">' + item.label + ' <span class="text-slate-400">(' + item.max + ')</span></td>';
+            let itemSum = 0;
+            let cnt = 0;
+            appData.judges.forEach(function (j) {
+              const sc = getJudgeParticipantScore(j, pNum);
+              const v = sc.vals[item.key];
+              if (j.submitted && v !== null) { itemSum += v; cnt++; }
+              rowsHtml += '<td class="py-2 px-2 border border-slate-200 text-xs font-bold ' + (j.submitted && v !== null ? 'text-slate-900' : 'text-slate-300') + '">' + (j.submitted && v !== null ? v : '-') + '</td>';
+            });
+            rowsHtml += '<td class="py-2 px-2 border border-slate-200 text-xs font-black text-blue-800 bg-blue-50/40">' + (cnt > 0 ? itemSum : '-') + '</td>';
+            rowsHtml += '</tr>';
+          });
+        });
+
+        let totalCells = '';
+        let grandSum = 0;
+        let subCnt = 0;
+        appData.judges.forEach(function (j) {
+          const sc = getJudgeParticipantScore(j, pNum);
+          if (j.submitted) { grandSum += sc.sum; subCnt++; }
+          totalCells += '<td class="py-2.5 px-2 border border-slate-300 font-black text-sm text-slate-900">' + (j.submitted ? sc.sum : '-') + '</td>';
+        });
+
+        document.getElementById('detailModalBody').innerHTML =
+          '<div class="overflow-x-auto">' +
+            '<table class="w-full text-center border-collapse">' +
+              '<thead><tr class="bg-slate-900 text-white text-xs font-bold">' +
+                '<th class="py-2.5 px-2 border border-slate-700 w-28">영역</th>' +
+                '<th class="py-2.5 px-2.5 border border-slate-700 text-left">세부 항목</th>' +
+                appData.judges.map(function (j) { return '<th class="py-2.5 px-2 border border-slate-700 w-20">' + escapeHtml(j.name) + '</th>'; }).join('') +
+                '<th class="py-2.5 px-2 border border-slate-700 w-20 bg-blue-900">합계</th>' +
+              '</tr></thead>' +
+              '<tbody>' + rowsHtml +
+                '<tr class="bg-slate-100">' +
+                  '<td colspan="2" class="py-2.5 px-2 border border-slate-300 font-black text-xs text-slate-900">총점 (100점 만점)</td>' +
+                  totalCells +
+                  '<td class="py-2.5 px-2 border border-slate-300 font-black text-sm text-blue-800 bg-blue-100/60">' + (subCnt > 0 ? grandSum + '점' : '-') + '</td>' +
+                '</tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>';
+
+        const modal = document.getElementById('detailScoreModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      // 개별 채점표 HTML 생성 (공식 7개 세부 항목 · A4 가로 1장 맞춤 엑셀 & 인쇄 공용)
       function buildJudgeSheetHtml(jId) {
         const j = getJudgeById(jId);
         if (!j) return '';
         let colsHeader = '';
         appData.participants.forEach(function (p, idx) {
-          colsHeader += '<th style="border:1px solid #334155;background:#f1f5f9;padding:4px 2px;font-size:9.5pt;font-weight:bold;text-align:center;">' +
-            (idx + 1) + '<br/><span style="font-size:8pt;font-weight:normal;">' + escapeHtml(p.name) + '</span></th>';
+          colsHeader += '<th style="border:1px solid #334155;background:#f1f5f9;padding:4px 2px;font-size:8.5pt;font-weight:bold;text-align:center;">' +
+            (idx + 1) + '<br/><span style="font-size:7.5pt;font-weight:normal;">' + escapeHtml(p.name) + '</span></th>';
         });
 
         let bodyRows = '';
-        SCORE_CRITERIA.forEach(function (crit) {
-          bodyRows += '<tr>' +
-            '<td style="border:1px solid #334155;background:#f8fafc;padding:6px 4px;font-size:9.5pt;font-weight:bold;text-align:center;">' + crit.label + '</td>' +
-            '<td style="border:1px solid #334155;background:#f8fafc;padding:6px 4px;font-size:9.5pt;font-weight:bold;text-align:center;">' + crit.max + '</td>' +
-            '<td style="border:1px solid #334155;padding:6px;font-size:8.5pt;text-align:left;">배점: ' + crit.options.join(' / ') + '점</td>';
-          appData.participants.forEach(function (_, idx) {
-            const sc = getJudgeParticipantScore(j, idx + 1);
-            const val = sc[crit.key];
-            bodyRows += '<td style="border:1px solid #334155;padding:6px 2px;font-size:10pt;font-weight:bold;text-align:center;">' + (val !== null ? val : '') + '</td>';
+        SCORE_DOMAINS.forEach(function (dom) {
+          dom.items.forEach(function (item, idx) {
+            bodyRows += '<tr>';
+            if (idx === 0) {
+              bodyRows += '<td rowspan="' + dom.items.length + '" style="border:1px solid #334155;background:#f8fafc;padding:5px 4px;font-size:9pt;font-weight:bold;text-align:center;">' +
+                dom.label + '<br/>(' + dom.max + ')</td>';
+            }
+            bodyRows +=
+              '<td style="border:1px solid #334155;background:#f8fafc;padding:5px 4px;font-size:8.5pt;font-weight:bold;text-align:center;">' + item.label + '<br/>(' + item.max + ')</td>' +
+              '<td style="border:1px solid #334155;padding:5px 6px;font-size:8pt;text-align:left;line-height:1.3;">' + escapeHtml(item.desc) + '</td>';
+
+            appData.participants.forEach(function (_, pIdx) {
+              const sc = getJudgeParticipantScore(j, pIdx + 1);
+              const val = sc.vals[item.key];
+              bodyRows += '<td style="border:1px solid #334155;padding:5px 2px;font-size:9.5pt;font-weight:bold;text-align:center;">' + (val !== null ? val : '') + '</td>';
+            });
+            bodyRows += '</tr>';
           });
-          bodyRows += '</tr>';
         });
 
         bodyRows += '<tr>' +
-          '<td colspan="2" style="border:1px solid #334155;background:#e2e8f0;padding:6px;font-size:10pt;font-weight:bold;text-align:center;">합계 (100점)</td>' +
-          '<td style="border:1px solid #334155;background:#e2e8f0;padding:6px;font-size:9.5pt;font-weight:bold;text-align:center;">참가자별 총점</td>';
+          '<td colspan="2" style="border:1px solid #334155;background:#e2e8f0;padding:6px;font-size:9.5pt;font-weight:bold;text-align:center;">합계 (100점)</td>' +
+          '<td style="border:1px solid #334155;background:#e2e8f0;padding:6px;font-size:9pt;font-weight:bold;text-align:center;">참가자별 총점</td>';
         appData.participants.forEach(function (_, idx) {
           const sc = getJudgeParticipantScore(j, idx + 1);
-          bodyRows += '<td style="border:1px solid #334155;background:#e2e8f0;padding:6px 2px;font-size:10.5pt;font-weight:bold;text-align:center;">' + (sc.sum > 0 ? sc.sum : '') + '</td>';
+          bodyRows += '<td style="border:1px solid #334155;background:#e2e8f0;padding:6px 2px;font-size:10pt;font-weight:bold;text-align:center;">' + (sc.filledCount > 0 ? sc.sum : '') + '</td>';
         });
         bodyRows += '</tr>';
 
         return (
           '<div style="width:100%;font-family:\'Malgun Gothic\',sans-serif;">' +
-            '<h2 style="text-align:center;font-size:16pt;font-weight:900;margin:0 0 6px 0;">2026학년도 1학년 프레젠테이션 발표대회 채점표</h2>' +
-            '<div style="text-align:right;font-size:11pt;font-weight:bold;margin:0 0 10px 0;">심사위원 : ' + escapeHtml(j.name) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</div>' +
+            '<h2 style="text-align:center;font-size:15pt;font-weight:900;margin:0 0 6px 0;">2026학년도 1학년 프레젠테이션 발표대회 채점표</h2>' +
+            '<div style="text-align:right;font-size:10.5pt;font-weight:bold;margin:0 0 8px 0;">심사위원 : ' + escapeHtml(j.name) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</div>' +
             '<table style="width:100%;border-collapse:collapse;border:2px solid #0f172a;">' +
               '<thead><tr>' +
-                '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px;font-size:9.5pt;width:95px;">평가항목</th>' +
-                '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px;font-size:9.5pt;width:42px;">배점</th>' +
-                '<th style="border:1px solid #334155;background:#f1f5f9;padding:6px;font-size:9.5pt;width:155px;">배점 기준</th>' +
+                '<th style="border:1px solid #334155;background:#f1f5f9;padding:5px;font-size:9pt;width:86px;">구분</th>' +
+                '<th style="border:1px solid #334155;background:#f1f5f9;padding:5px;font-size:9pt;width:96px;">항목(배점)</th>' +
+                '<th style="border:1px solid #334155;background:#f1f5f9;padding:5px;font-size:9pt;width:210px;">세부 평가 내용</th>' +
                 colsHeader +
               '</tr></thead>' +
               '<tbody>' + bodyRows + '</tbody>' +
             '</table>' +
-            '<div style="margin-top:8px;font-size:8.5pt;color:#475569;">※ 한국의료마이스터고등학교 학년부 · 2026. 12. 18.(금) 성실관 1층 마이스터룸</div>' +
+            '<div style="margin-top:6px;font-size:8pt;color:#475569;">※ 동점자 처리: ① 발표력(50점) 고득점자 → ② 주제 선정 및 내용구성(40점) 고득점자 → ③ 심사위원 협의 | 한국의료마이스터고등학교 학년부</div>' +
           '</div>'
         );
       }
@@ -1425,7 +1718,7 @@
           '순위', '시상구분', '상품권(매)', '번호', '참가자명',
           appData.judges[0].name + '(100)', appData.judges[1].name + '(100)',
           appData.judges[2].name + '(100)', appData.judges[3].name + '(100)',
-          '합산총점(400)', '평균(100)', '발표력합산', 'PPT구성합산', '동점처리비고'
+          '합산총점(400)', '평균(100)', '발표력합산(200)', '주제·구성합산(160)', '태도합산(40)', '동점처리비고'
         ];
         const lines = [headers.join(',')];
         rows.forEach(function (r) {
@@ -1443,7 +1736,8 @@
             r.submittedCount > 0 ? r.grandTotal : '',
             r.avg !== '-' ? r.avg : '',
             r.submittedCount > 0 ? r.presTotal : '',
-            r.submittedCount > 0 ? r.pptTotal : '',
+            r.submittedCount > 0 ? r.contentTotal : '',
+            r.submittedCount > 0 ? r.attTotal : '',
             '"' + String(r.tieNote || '').replace(/"/g, '""') + '"'
           ].join(','));
         });
@@ -1726,31 +2020,35 @@
 
       function fillTestScores() {
         const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        const testSig = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="50"><path d="M12 36 Q34 8 54 32 T98 28 T144 22" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/></svg>');
+
         appData.judges.forEach(function (j) {
           j.scores = {};
           appData.participants.forEach(function (_, idx) {
             const pNum = idx + 1;
-            // 1~4번 참가자는 의도적으로 동점/동점처리 테스트 케이스 생성
-            if (pNum === 1) j.scores[pNum] = { pres: 50, ppt: 36, coach: 10 }; // 96점 (발표력 50)
-            else if (pNum === 2) j.scores[pNum] = { pres: 45, ppt: 40, coach: 10 }; // 95점
-            else if (pNum === 3) j.scores[pNum] = { pres: 45, ppt: 40, coach: 10 }; // 95점 (2번과 완전 동점 -> 협의필요)
-            else if (pNum === 4) j.scores[pNum] = { pres: 45, ppt: 36, coach: 10 }; // 91점
-            else if (pNum === 5) j.scores[pNum] = { pres: 50, ppt: 32, coach: 8 };  // 90점 (발표력 우세)
-            else if (pNum === 6) j.scores[pNum] = { pres: 45, ppt: 36, coach: 8 };  // 89점
-            else {
-              j.scores[pNum] = {
-                pres: SCORE_CRITERIA[0].options[Math.floor(Math.random() * 5)],
-                ppt: SCORE_CRITERIA[1].options[Math.floor(Math.random() * 5)],
-                coach: SCORE_CRITERIA[2].options[Math.floor(Math.random() * 5)]
-              };
+            if (pNum === 1) {
+              j.scores[pNum] = { p1: 20, p2: 20, p3: 10, c1: 18, c2: 10, c3: 10, a1: 10 }; // 98점
+            } else if (pNum === 2) {
+              j.scores[pNum] = { p1: 20, p2: 18, p3: 10, c1: 18, c2: 9, c3: 9, a1: 10 }; // 94점 (발표력 48)
+            } else if (pNum === 3) {
+              j.scores[pNum] = { p1: 18, p2: 18, p3: 10, c1: 20, c2: 9, c3: 9, a1: 10 }; // 94점 (발표력 46 -> 동점처리)
+            } else if (pNum === 4 || pNum === 5) {
+              j.scores[pNum] = { p1: 18, p2: 18, p3: 9, c1: 18, c2: 9, c3: 9, a1: 9 }; // 90점 (4·5번 완전동점 -> 협의필요)
+            } else {
+              const row = {};
+              ALL_CRITERIA.forEach(function (item) {
+                row[item.key] = item.options[Math.floor(Math.random() * item.options.length)].score;
+              });
+              j.scores[pNum] = row;
             }
           });
+          j.signature = testSig;
           j.submitted = true;
           j.submittedAt = nowStr;
         });
         pushToFirebase().then(function () {
           switchAdminTab('ranking');
-          showDialog('테스트 점수 생성 완료', '동점자 처리 검증을 포함한 테스트 점수가 반영되었습니다.', 'success');
+          showDialog('테스트 점수 생성 완료', '7개 세부 항목 기준 테스트 점수와 동점자 처리 검증 데이터가 반영되었습니다.', 'success');
         });
       }
 
@@ -1788,6 +2086,12 @@
         document.getElementById('judgePinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmJudgePin(); });
 
         document.getElementById('btnSubmitJudgeScores').addEventListener('click', submitJudgeScores);
+        document.getElementById('btnSubmitJudgeScoresBottom').addEventListener('click', submitJudgeScores);
+        document.getElementById('btnCloseDetailModal').addEventListener('click', function () {
+          const modal = document.getElementById('detailScoreModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
 
         document.getElementById('tabBtnRanking').addEventListener('click', function () { switchAdminTab('ranking'); fetchFromFirebase(); });
         document.getElementById('tabBtnDraw').addEventListener('click', function () { switchAdminTab('draw'); });
