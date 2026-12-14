@@ -173,6 +173,93 @@
       touch-action: none;
     }
 
+    /* ==================== 시네마/레이더 카운트다운 & 순번 추첨 애니메이션 ==================== */
+    .radar-overlay {
+      background: rgba(11, 19, 36, 0.90);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .radar-dial {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      border: 4px solid rgba(34, 211, 238, 0.75);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.35), inset 0 0 28px rgba(34, 211, 238, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radar-inner-dashed {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 2px dashed rgba(34, 211, 238, 0.48);
+      pointer-events: none;
+    }
+    .radar-crosshair-h {
+      position: absolute;
+      left: -46px;
+      right: -46px;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.45), transparent);
+      pointer-events: none;
+    }
+    .radar-crosshair-v {
+      position: absolute;
+      top: -46px;
+      bottom: -46px;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.45), transparent);
+      pointer-events: none;
+    }
+    .radar-sweep {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.45) 0deg, rgba(34, 211, 238, 0.12) 65deg, transparent 115deg, transparent 360deg);
+      pointer-events: none;
+    }
+    .radar-sweep.sweeping {
+      animation: radarSweepSpin 1s linear infinite;
+    }
+    @keyframes radarSweepSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-digit {
+      font-size: 120px;
+      font-weight: 900;
+      line-height: 1;
+      color: #22d3ee;
+      text-shadow: 0 0 24px rgba(34, 211, 238, 0.85), 0 0 54px rgba(34, 211, 238, 0.45);
+      z-index: 5;
+    }
+    .radar-digit-pop {
+      animation: radarDigitPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes radarDigitPop {
+      0% { transform: scale(1.45); opacity: 0; }
+      22% { transform: scale(1); opacity: 1; }
+      82% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.88); opacity: 0.2; }
+    }
+    .draw-card-reveal {
+      animation: drawCardFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes drawCardFlip {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .draw-card-slot-active {
+      border-color: #22d3ee !important;
+      background-color: rgba(34, 211, 238, 0.18) !important;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.45) !important;
+      transform: scale(1.04);
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
@@ -331,6 +418,9 @@
             <button type="button" id="tabBtnRanking" class="px-4 py-2 rounded-xl bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
               <i class="fa-solid fa-ranking-star mr-1.5"></i>실시간 집계 및 순위표
             </button>
+            <button type="button" id="tabBtnDraw" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-shuffle mr-1.5"></i>발표 순번 추첨
+            </button>
             <button type="button" id="tabBtnSettings" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
               <i class="fa-solid fa-users-gear mr-1.5"></i>명단·심사위원 설정
             </button>
@@ -338,69 +428,69 @@
         </div>
       </div>
 
-      <!-- 관리자 탭 1: 실시간 집계 및 순위표 -->
-      <div id="adminTabRanking" class="space-y-5">
-        <!-- 심사위원 1~4 제출 현황 카드 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
-            <h3 class="text-base font-extrabold text-slate-900">
-              <i class="fa-solid fa-clipboard-check text-blue-800 mr-1.5"></i>심사위원 1~4 제출 현황
-            </h3>
+      <!-- 관리자 탭 1-2: 발표 순번 추첨 (랜덤 셔플 & 시네마 카운트다운) -->
+      <div id="adminTabDraw" class="hidden space-y-5 no-print">
+        <div class="bg-slate-900 text-white rounded-2xl shadow-lg border border-slate-800 p-5 space-y-4" id="drawStageWrapper">
+          <!-- 상단 컨트롤 헤더 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[11px] font-extrabold">
+                  RANDOM ORDER DRAW
+                </span>
+                <h3 class="text-lg sm:text-xl font-black tracking-tight text-white">발표 순번 랜덤 추첨</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                등록된 참가자 <strong id="drawTotalCountLabel" class="text-cyan-300">18</strong>명의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다.
+              </p>
+            </div>
+
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnAdminRefresh" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-xs transition flex items-center gap-1.5">
-                <i class="fa-solid fa-arrows-rotate"></i> 지금 새로고침
+              <button type="button" id="btnDrawSoundToggle" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-volume-high"></i><span>효과음 ON</span>
               </button>
-              <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-file-excel"></i> 엑셀(CSV) 다운로드
+              <button type="button" id="btnDrawAll" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt"></i><span>전체 일괄 추첨 (3·2·1)</span>
               </button>
-              <button type="button" id="btnPrintResult" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-print"></i> 결과표 인쇄
+              <button type="button" id="btnDrawOne" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-dice"></i><span>1명씩 긴장감 추첨</span>
+              </button>
+              <button type="button" id="btnDrawFullscreen" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5" title="프로젝터 전체화면 보기">
+                <i class="fa-solid fa-expand"></i><span class="hidden sm:inline">프로젝터 화면</span>
+              </button>
+              <button type="button" id="btnDrawReset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i><span>초기화</span>
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="adminJudgeStatusGrid"></div>
-        </div>
-
-        <!-- 동점자 경고 배너 -->
-        <div id="tieAlertBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-amber-950 flex items-start gap-3">
-          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl mt-0.5"></i>
-          <div class="text-xs sm:text-sm">
-            <div class="font-bold">심사위원 협의가 필요한 완전 동점자가 발생했습니다!</div>
-            <p id="tieAlertDetail" class="mt-0.5 text-amber-800 whitespace-pre-line"></p>
+          <!-- 순번 확정 안내 바 (추첨 완료 시 활성화) -->
+          <div id="drawConfirmBar" class="hidden bg-emerald-950/70 border border-emerald-500/40 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-emerald-200 text-xs sm:text-sm font-bold">
+              <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+              <span>모든 참가자의 발표 순번 추첨이 완료되었습니다! 아래 버튼으로 심사 시스템에 확정 반영하세요.</span>
+            </div>
+            <button type="button" id="btnApplyDrawnOrder" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-check-double"></i><span>이 순번을 심사 시스템에 확정 반영</span>
+            </button>
           </div>
-        </div>
 
-        <!-- 실시간 순위표 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print-area">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-lg font-extrabold text-slate-900">
-              <i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>참가자별 실시간 합산 및 최종 순위표
-            </h3>
-            <div class="text-xs text-slate-500 no-print">
-              * 동점자 자동 처리: <strong>① 발표력(50) → ② PPT 구성(40) → ③ 심사위원 협의</strong> · 행 클릭 시 세부 항목 비교
+          <!-- 1명씩 추첨 시 최근 뽑힌 발표자 하이라이트 배너 -->
+          <div id="singleDrawBanner" class="hidden bg-gradient-to-r from-cyan-950 via-slate-900 to-indigo-950 border-2 border-cyan-400/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3">
+              <span id="singleDrawOrderBadge" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-lg shadow">1번 발표자</span>
+              <div>
+                <div class="text-xs text-cyan-300 font-bold">추첨 확정!</div>
+                <div id="singleDrawNameText" class="text-xl sm:text-2xl font-black text-white tracking-tight">홍길동</div>
+              </div>
+            </div>
+            <div id="singleDrawRemainText" class="text-xs font-bold text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+              남은 인원: 17명
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-center border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="bg-slate-800 text-white font-bold">
-                  <th class="py-3 px-2 border border-slate-700 w-16">순위</th>
-                  <th class="py-3 px-2 border border-slate-700 w-32">시상 구분</th>
-                  <th class="py-3 px-2 border border-slate-700 w-16">번호</th>
-                  <th class="py-3 px-3 border border-slate-700 w-44">참가자 (학번·성명)</th>
-                  <th class="py-3 px-2 border border-slate-700 w-24 bg-slate-700" id="thJudge1">심사위원 1</th>
-                  <th class="py-3 px-2 border border-slate-700 w-24 bg-slate-700" id="thJudge2">심사위원 2</th>
-                  <th class="py-3 px-2 border border-slate-700 w-24 bg-slate-700" id="thJudge3">심사위원 3</th>
-                  <th class="py-3 px-2 border border-slate-700 w-24 bg-slate-700" id="thJudge4">심사위원 4</th>
-                  <th class="py-3 px-2 border border-slate-700 w-24 bg-blue-900">합산 총점<br/>(400점)</th>
-                  <th class="py-3 px-2 border border-slate-700 w-20 bg-blue-950">평균<br/>(100점)</th>
-                </tr>
-              </thead>
-              <tbody id="adminRankingBody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
+          <!-- 참가자 순번 카드 그리드 -->
+          <div id="drawCardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1"></div>
         </div>
       </div>
 
@@ -455,17 +545,8 @@
               <button type="button" id="btnSaveAllSettingsBottom" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
                 <i class="fa-solid fa-check mr-1"></i>설정 저장 및 동기화
               </button>
-            </div>
-          </div>
-
-          <!-- 일괄 붙여넣기 영역 -->
-          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="bulkPasteTextarea" class="text-xs font-bold text-blue-950">
-                <i class="fa-solid fa-paste text-blue-700 mr-1"></i>명단 일괄 붙여넣기 (줄바꿈 구분으로 한 번에 입력)
-              </label>
-              <button type="button" id="btnApplyBulkPaste" class="px-3.5 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold transition">
-                아래 표에 일괄 채우기
+              <button type="button" id="btnJumpToDrawFromSettings" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-shuffle mr-1"></i>발표 순번 추첨
               </button>
             </div>
             <textarea id="bulkPasteTextarea" rows="3" placeholder="예시:&#10;10101 김민준&#10;10102 이서연&#10;10205 박지훈"
@@ -697,6 +778,20 @@
   <!-- ==================== 심사위원 개별 채점표 A4 인쇄 전용 영역 ==================== -->
   <div id="judgeSheetPrintArea" class="hidden p-4 bg-white text-slate-900"></div>
 
+  <!-- ==================== 시네마/레이더 3·2·1 카운트다운 오버레이 ==================== -->
+  <div id="radarCountdownOverlay" class="radar-overlay fixed inset-0 z-[70] hidden flex-col items-center justify-center p-4">
+    <div class="radar-dial">
+      <div class="radar-crosshair-h"></div>
+      <div class="radar-crosshair-v"></div>
+      <div class="radar-inner-dashed"></div>
+      <div id="radarSweepEl" class="radar-sweep"></div>
+      <div id="radarCountdownDigit" class="radar-digit">3</div>
+    </div>
+    <p class="mt-8 text-cyan-200/90 text-sm sm:text-base font-bold tracking-widest uppercase">
+      2026 발표 순번 추첨 카운트다운
+    </p>
+  </div>
+
   <!-- ==================== 애플리케이션 스크립트 ==================== -->
   <script>
     (function () {
@@ -808,6 +903,12 @@
         currentJudgeId: null,
         pendingJudgeAuthId: null,
         activeCell: null,
+        draw: {
+          soundEnabled: true,
+          isDrawing: false,
+          drawnList: [],
+          remainingList: []
+        },
         config: {
           participantCount: 18,
           judgeNames: { 1: '', 2: '', 3: '', 4: '' },
@@ -1234,21 +1335,28 @@
       function switchAdminTab(tabName) {
         state.adminTab = tabName;
         const btnRank = document.getElementById('tabBtnRanking');
+        const btnDraw = document.getElementById('tabBtnDraw');
         const btnSet = document.getElementById('tabBtnSettings');
         const panelRank = document.getElementById('adminTabRanking');
+        const panelDraw = document.getElementById('adminTabDraw');
         const panelSet = document.getElementById('adminTabSettings');
 
+        const activeCls = 'px-4 py-2 rounded-xl bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+        const inactiveCls = 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition';
+
+        btnRank.className = tabName === 'ranking' ? activeCls : inactiveCls;
+        btnDraw.className = tabName === 'draw' ? activeCls : inactiveCls;
+        btnSet.className = tabName === 'settings' ? activeCls : inactiveCls;
+
+        panelRank.classList.toggle('hidden', tabName !== 'ranking');
+        panelDraw.classList.toggle('hidden', tabName !== 'draw');
+        panelSet.classList.toggle('hidden', tabName !== 'settings');
+
         if (tabName === 'ranking') {
-          btnRank.className = 'px-4 py-2 rounded-xl bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition';
-          btnSet.className = 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition';
-          panelRank.classList.remove('hidden');
-          panelSet.classList.add('hidden');
           renderAdminRankingView();
+        } else if (tabName === 'draw') {
+          renderAdminDrawView();
         } else {
-          btnSet.className = 'px-4 py-2 rounded-xl bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition';
-          btnRank.className = 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition';
-          panelRank.classList.add('hidden');
-          panelSet.classList.remove('hidden');
           renderAdminSettingsView();
         }
       }
@@ -1259,13 +1367,13 @@
         const vj = document.getElementById('viewJudge');
         vj.classList.add('hidden');
         vj.classList.remove('judge-fullscreen-layout');
-        document.getElementById('globalHeader').classList.remove('hidden');
-        document.getElementById('mainContainer').classList.remove('hidden');
-        document.getElementById('viewAdmin').classList.add('hidden');
-        document.getElementById('viewHome').classList.remove('hidden');
-        document.getElementById('btnGoHome').classList.add('hidden');
-        renderHomeJudgeButtons();
-        fetchStateFromFirebase();
+      function startPollingLoop() {
+        if (pollIntervalId) clearInterval(pollIntervalId);
+        pollIntervalId = setInterval(function () {
+          if (state.role === 'admin' && (state.adminTab === 'settings' || state.adminTab === 'draw')) return;
+          if (state.role === 'judge') return;
+          fetchStateFromFirebase();
+        }, 4000);
       }
 
       function refreshCurrentView() {
@@ -2146,271 +2254,271 @@
             id: jId,
             signature: createDemoSignatureDataUrl(getJudgeShortName(jId) + ' (테스트)'),
             submitted: true,
-            submittedAt: '모의테스트',
-            resetToken: resetToken,
-            scores: scores
-          };
-          await persistJudgeToCloud(jId);
+      // ==================== 12-2. 발표 순번 랜덤 추첨 (시네마/레이더 카운트다운 & 효과음) ====================
+      let sharedAudioCtx = null;
+
+      function getAudioContext() {
+        if (!state.draw.soundEnabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+          return sharedAudioCtx;
+        } catch (e) {
+          return null;
         }
-
-        switchAdminTab('ranking');
-        showDialog('테스트 점수 채우기 완료', '심사위원 1~4번의 모의 점수와 모의 서명이 생성되어 실시간 순위표에 반영되었습니다.', 'success');
       }
 
-      function promptResetScoresOnly() {
-        showConfirmDialog(
-          '전체 점수 초기화 확인',
-          '모든 심사위원의 채점 점수, 자필 서명, 제출 잠금 상태가 초기화됩니다.\n\n※ 등록해 둔 [심사위원 성함]과 [참가 학생 명단]은 삭제되지 않고 그대로 보존됩니다.\n진행하시겠습니까?',
-          async function () {
-            const resetToken = 'reset_' + Date.now();
-            for (let jId = 1; jId <= 4; jId++) {
-              state.judges[jId] = {
-                id: jId,
-                signature: '',
-                submitted: false,
-                submittedAt: null,
-                resetToken: resetToken,
-                scores: {}
-              };
-              await persistJudgeToCloud(jId);
-            }
-            renderAdminRankingView();
-            showDialog('초기화 완료', '점수·서명·잠금 상태가 깨끗하게 초기화되었습니다.\n(심사위원 성함과 학생 명단은 그대로 유지되었습니다.)', 'success');
-          }
-        );
+      function playRadarBeep(freq, duration, volume) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq || 880, ctx.currentTime);
+          gain.gain.setValueAtTime(volume || 0.16, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.18));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + (duration || 0.18));
+        } catch (e) {}
       }
 
-      function exportResultsCSV() {
-        const rows = [[
-          '순위', '시상구분', '상품권(매)', '발표번호', '참가자(학번·성명)',
-          getJudgeShortName(1), getJudgeShortName(2), getJudgeShortName(3), getJudgeShortName(4),
-          '합산총점(400)', '평균(100)', '발표력합산(200)', 'PPT구성합산(160)', '동점처리비고'
-        ]];
-
-        const computed = computeRankedResults().results;
-
-        computed.forEach(function (r) {
-          const rankVal = r.rank !== '-' ? r.rank : '';
-          const award = getAwardTier(r.rank);
-          rows.push([
-            rankVal,
-            award ? award.label : '',
-            award ? award.vouchers : 0,
-            r.num,
-            r.name,
-            r.jTotals[1] !== null ? r.jTotals[1] : '',
-            r.jTotals[2] !== null ? r.jTotals[2] : '',
-            r.jTotals[3] !== null ? r.jTotals[3] : '',
-            r.jTotals[4] !== null ? r.jTotals[4] : '',
-            r.submittedJudgesCount > 0 ? r.grandTotal : '',
-            r.avgScore !== '-' ? r.avgScore : '',
-            r.submittedJudgesCount > 0 ? r.presTotal : '',
-            r.submittedJudgesCount > 0 ? r.pptTotal : '',
-            r.tieNote || ''
-          ]);
+      function playRevealChime() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (freq, idx) {
+          try {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const startAt = ctx.currentTime + idx * 0.07;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, startAt);
+            gain.gain.setValueAtTime(0.14, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 0.35);
+          } catch (e) {}
         });
-
-        const csvContent = '\uFEFF' + rows.map(function (e) {
-          return e.map(function (v) {
-            return '"' + String(v).replace(/"/g, '""') + '"';
-          }).join(',');
-        }).join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '2026학년도_1학년_프레젠테이션_발표대회_심사결과.csv';
-        a.click();
-        URL.revokeObjectURL(url);
       }
 
-      // ==================== 12-1. 심사위원별 개별 채점표 엑셀(.xls) 다운로드 및 A4 인쇄 ====================
-      // [붙임 2] 공식 채점표 양식 기반 테이블 HTML 생성 (엑셀 다운로드 및 브라우저 A4 인쇄 공용)
-      function buildJudgeSheetMarkup(judgeId) {
-        const j = state.judges[judgeId];
+      function getActiveParticipantsForDraw() {
         const pCount = state.config.participantCount;
-        const judgeShort = getJudgeShortName(judgeId);
-        const totalCols = 3 + pCount;
+        const list = [];
+        for (let i = 0; i < pCount; i++) {
+          const p = state.config.participants[i] || { num: i + 1, name: '' };
+          list.push({
+            origNum: i + 1,
+            name: (p.name && p.name.trim()) ? p.name.trim() : (i + 1) + '번 참가자',
+            rawName: p.name ? p.name.trim() : ''
+          });
+        }
+        return list;
+      }
 
-        // 참가자 번호/성명 헤더 열 생성
-        let participantHeaders = '';
-        for (let p = 1; p <= pCount; p++) {
-          const pObj = state.config.participants[p - 1];
-          const pName = pObj && pObj.name ? pObj.name.trim() : '';
-          participantHeaders +=
-            '<th style="border:1px solid #334155; background:#f1f5f9; padding:5px 3px; text-align:center; font-weight:700; font-size:9pt; min-width:34px; mso-number-format:\'\\@\';">' +
-              '<div>' + p + '</div>' +
-              (pName ? '<div style="font-size:7.5pt; font-weight:600; color:#1e3a8a; margin-top:2px;">' + escapeHtml(pName) + '</div>' : '') +
-            '</th>';
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function resetDrawState() {
+        state.draw.isDrawing = false;
+        state.draw.drawnList = [];
+        state.draw.remainingList = getActiveParticipantsForDraw();
+        document.getElementById('drawConfirmBar').classList.add('hidden');
+        document.getElementById('singleDrawBanner').classList.add('hidden');
+        renderAdminDrawView();
+      }
+
+      function renderAdminDrawView(staggerAnimate) {
+        const pCount = state.config.participantCount;
+        document.getElementById('drawTotalCountLabel').textContent = String(pCount);
+
+        if (state.draw.drawnList.length === 0 && state.draw.remainingList.length !== pCount) {
+          state.draw.remainingList = getActiveParticipantsForDraw();
         }
 
-        // 7개 평가항목 행 생성 (셀 병합 포함)
-        let bodyRows = '';
-        RUBRIC_ITEMS.forEach(function (item) {
-          bodyRows += '<tr>';
-          if (item.group) {
-            bodyRows +=
-              '<td rowspan="' + item.groupRowSpan + '" style="border:1px solid #334155; background:#f8fafc; padding:6px 4px; text-align:center; font-weight:700; font-size:9pt; white-space:pre-line; vertical-align:middle; width:68px;">' +
-                escapeHtml(item.group) +
-              '</td>';
-          }
-          bodyRows +=
-            '<td style="border:1px solid #334155; background:#f8fafc; padding:6px 4px; text-align:center; font-weight:700; font-size:9pt; vertical-align:middle; width:36px;">' +
-              item.maxScore +
-            '</td>';
-          bodyRows +=
-            '<td style="border:1px solid #334155; background:#ffffff; padding:6px 8px; text-align:left; font-size:8.5pt; vertical-align:middle; width:175px;">' +
-              '<div style="font-weight:700; color:#0f172a;">' + escapeHtml(item.title) + '</div>' +
-              '<div style="font-size:7.5pt; color:#475569; margin-top:2px;">(' + escapeHtml(item.validScores.join(', ')) + ')</div>' +
-            '</td>';
+        const grid = document.getElementById('drawCardGrid');
+        grid.innerHTML = '';
 
-          for (let p = 1; p <= pCount; p++) {
-            const val = j && j.scores && j.scores[p] ? j.scores[p][item.id] : undefined;
-            const displayVal = typeof val === 'number' ? String(val) : '';
-            bodyRows +=
-              '<td style="border:1px solid #334155; background:#ffffff; padding:6px 3px; text-align:center; font-weight:700; font-size:10pt; vertical-align:middle; color:#1d4ed8;">' +
-                displayVal +
-              '</td>';
+        const isAllDone = state.draw.drawnList.length === pCount && pCount > 0;
+        document.getElementById('drawConfirmBar').classList.toggle('hidden', !isAllDone);
+
+        // 1) 이미 추첨 확정된 발표자 카드 (1번 ~ K번)
+        state.draw.drawnList.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border-2 border-cyan-400/70 bg-slate-800/90 p-3.5 flex flex-col justify-between gap-2 shadow-md' + (staggerAnimate ? ' draw-card-reveal' : '');
+          if (staggerAnimate) {
+            card.style.animationDelay = (idx * 45) + 'ms';
           }
-          bodyRows += '</tr>';
+          card.innerHTML =
+            '<div class="flex items-center justify-between">' +
+              '<span class="px-2.5 py-0.5 rounded-lg bg-cyan-400 text-slate-950 font-black text-xs">' + (idx + 1) + '번 발표</span>' +
+              '<span class="text-[10px] text-cyan-300 font-bold"><i class="fa-solid fa-check"></i> 확정</span>' +
+            '</div>' +
+            '<div class="text-base font-black text-white truncate" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</div>' +
+            '<div class="text-[11px] text-slate-400">기존 ' + item.origNum + '번</div>';
+          grid.appendChild(card);
         });
 
-        // 최하단 합계(100점) 행 생성
-        let totalCells = '';
-        for (let p = 1; p <= pCount; p++) {
-          const res = j ? getParticipantJudgeScore(j.scores, p) : { sum: 0 };
-          totalCells +=
-            '<td style="border:1.5px solid #1e3a8a; background:#eff6ff; padding:7px 3px; text-align:center; font-weight:800; font-size:10.5pt; color:#1e3a8a; vertical-align:middle;">' +
-              (res.sum > 0 ? String(res.sum) : '') +
-            '</td>';
+        // 2) 아직 추첨 대기 중인 후보 카드
+        state.draw.remainingList.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.id = 'drawRemainCard_' + idx;
+          card.className = 'rounded-xl border border-slate-700 bg-slate-800/40 p-3.5 flex flex-col justify-between gap-2 transition-all duration-100';
+          card.innerHTML =
+            '<div class="flex items-center justify-between">' +
+              '<span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-300 font-bold text-[11px]">대기 중</span>' +
+              '<span class="text-[10px] text-slate-500 font-mono">#' + item.origNum + '</span>' +
+            '</div>' +
+            '<div class="text-sm font-bold text-slate-200 truncate" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</div>' +
+            '<div class="text-[11px] text-slate-500">순번 미정</div>';
+          grid.appendChild(card);
+        });
+      }
+
+      function runRadarCountdown(onComplete) {
+        const overlay = document.getElementById('radarCountdownOverlay');
+        const digitEl = document.getElementById('radarCountdownDigit');
+        const sweepEl = document.getElementById('radarSweepEl');
+
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        sweepEl.classList.add('sweeping');
+
+        const steps = [3, 2, 1];
+        let stepIdx = 0;
+
+        function nextStep() {
+          if (stepIdx >= steps.length) {
+            sweepEl.classList.remove('sweeping');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            if (onComplete) onComplete();
+            return;
+          }
+          const num = steps[stepIdx];
+          digitEl.textContent = String(num);
+          digitEl.classList.remove('radar-digit-pop');
+          void digitEl.offsetWidth;
+          digitEl.classList.add('radar-digit-pop');
+          playRadarBeep(num === 1 ? 1046 : 784, 0.2, 0.18);
+          stepIdx++;
+          setTimeout(nextStep, 1000);
         }
 
-        const totalRow =
-          '<tr>' +
-            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9pt; vertical-align:middle;">합계<br/>(100)</td>' +
-            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9pt; vertical-align:middle;">100</td>' +
-            '<td style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 8px; text-align:center; font-weight:800; font-size:9.5pt; vertical-align:middle;">총 점</td>' +
-            totalCells +
-          '</tr>';
+        nextStep();
+      }
 
-        return (
-          '<table style="width:100%; border-collapse:collapse; font-family:\'Malgun Gothic\',\'Pretendard\',sans-serif;">' +
-            '<tr>' +
-              '<td colspan="' + totalCols + '" style="text-align:center; font-size:16pt; font-weight:800; padding:8px 0 4px 0; color:#0f172a; border:none;">' +
-                '2026학년도 1학년 프레젠테이션 발표대회 채점표' +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<td colspan="' + Math.max(3, Math.floor(totalCols / 2)) + '" style="text-align:left; font-size:9.5pt; color:#334155; padding:6px 2px 10px 2px; border:none; vertical-align:bottom;">' +
-                '일시: 2026. 12. 18.(금) 1~3교시 &nbsp;|&nbsp; 장소: 성실관 1층 마이스터룸' +
-              '</td>' +
-              '<td colspan="' + (totalCols - Math.max(3, Math.floor(totalCols / 2))) + '" style="text-align:right; font-size:11pt; font-weight:700; color:#0f172a; padding:6px 4px 10px 4px; border:none; vertical-align:bottom;">' +
-                '심사위원 : &nbsp;' + escapeHtml(judgeShort) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)' +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9.5pt;">평가항목</th>' +
-              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 4px; text-align:center; font-weight:800; font-size:9.5pt;">배점</th>' +
-              '<th style="border:1.5px solid #1e3a8a; background:#e2e8f0; padding:7px 8px; text-align:center; font-weight:800; font-size:9.5pt;">세부 평가 내용</th>' +
-              participantHeaders +
-            '</tr>' +
-            bodyRows +
-            totalRow +
-            '<tr>' +
-              '<td colspan="' + totalCols + '" style="text-align:left; font-size:8.5pt; color:#475569; padding:8px 2px 2px 2px; border:none;">' +
-                '※ 본 채점표는 전자 심사 시스템에서 입력된 결과를 출력한 공식 증빙 서류이며, 위 심사위원 자필 서명으로 채점 결과를 확인합니다.' +
-              '</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<td colspan="' + totalCols + '" style="text-align:right; font-size:10pt; font-weight:700; color:#0f172a; padding:6px 4px 0 4px; border:none;">' +
-                '한국의료마이스터고등학교 학년부' +
-              '</td>' +
-            '</tr>' +
-          '</table>'
+      function startDrawAll() {
+        if (state.draw.isDrawing) return;
+        const activeList = getActiveParticipantsForDraw();
+        if (activeList.length === 0) return;
+
+        state.draw.isDrawing = true;
+        document.getElementById('singleDrawBanner').classList.add('hidden');
+
+        runRadarCountdown(function () {
+          state.draw.drawnList = shuffleArray(activeList);
+          state.draw.remainingList = [];
+          state.draw.isDrawing = false;
+          playRevealChime();
+          renderAdminDrawView(true);
+        });
+      }
+
+      function startDrawOne() {
+        if (state.draw.isDrawing) return;
+        const pCount = state.config.participantCount;
+
+        if (state.draw.drawnList.length === pCount) {
+          showDialog('추첨 완료', '모든 참가자의 순번 추첨이 이미 완료되었습니다.\n다시 추첨하려면 [초기화] 버튼을 눌러 주세요.', 'info');
+          return;
+        }
+        if (state.draw.remainingList.length === 0) {
+          state.draw.remainingList = getActiveParticipantsForDraw();
+        }
+
+        state.draw.isDrawing = true;
+        const remainLen = state.draw.remainingList.length;
+        const pickedIdx = Math.floor(Math.random() * remainLen);
+
+        let ticks = 0;
+        const totalTicks = remainLen === 1 ? 1 : Math.min(18, Math.max(10, remainLen * 2));
+        let lastHighlight = -1;
+
+        function rollStep() {
+          if (lastHighlight >= 0) {
+            const prevEl = document.getElementById('drawRemainCard_' + lastHighlight);
+            if (prevEl) prevEl.classList.remove('draw-card-slot-active');
+          }
+
+          if (ticks < totalTicks) {
+            const randIdx = Math.floor(Math.random() * remainLen);
+            const el = document.getElementById('drawRemainCard_' + randIdx);
+            if (el) el.classList.add('draw-card-slot-active');
+            lastHighlight = randIdx;
+            playRadarBeep(520 + ticks * 22, 0.06, 0.08);
+            ticks++;
+            setTimeout(rollStep, 65 + ticks * 8);
+          } else {
+            const pickedItem = state.draw.remainingList.splice(pickedIdx, 1)[0];
+            state.draw.drawnList.push(pickedItem);
+            state.draw.isDrawing = false;
+
+            const orderNum = state.draw.drawnList.length;
+            document.getElementById('singleDrawOrderBadge').textContent = orderNum + '번 발표자';
+            document.getElementById('singleDrawNameText').textContent = pickedItem.name;
+            document.getElementById('singleDrawRemainText').textContent = '남은 인원: ' + state.draw.remainingList.length + '명';
+            document.getElementById('singleDrawBanner').classList.remove('hidden');
+
+            playRevealChime();
+            renderAdminDrawView(false);
+          }
+        }
+
+        rollStep();
+      }
+
+      function applyDrawnOrderToSystem() {
+        const pCount = state.config.participantCount;
+        if (state.draw.drawnList.length !== pCount) {
+          showDialog('확정 불가', '모든 참가자의 순번 추첨을 완료한 뒤 확정 반영할 수 있습니다.', 'warning');
+          return;
+        }
+
+        showConfirmDialog(
+          '추첨 순번 확정 반영',
+          '추첨된 1번~' + pCount + '번 순서를 심사 시스템의 공식 발표 명단으로 확정 반영하시겠습니까?\n\n(모든 심사위원의 채점표 헤더와 엑셀 양식에 즉시 동기화됩니다.)',
+          async function () {
+            for (let i = 0; i < pCount; i++) {
+              const drawn = state.draw.drawnList[i];
+              state.config.participants[i] = {
+                num: i + 1,
+                name: drawn.rawName || drawn.name
+              };
+            }
+            const ok = await persistConfigToCloud();
+            renderAdminRankingView();
+            if (ok) {
+              showDialog('순번 확정 완료', '추첨된 발표 순번이 심사 시스템에 확정 반영되어 모든 기기에 동기화되었습니다!', 'success');
+            } else {
+              showDialog('로컬 반영 완료', '현재 오프라인 상태로 이 기기에 우선 반영되었습니다.', 'warning');
+            }
+          }
         );
-      }
-
-      // 개별 심사위원 채점표를 A4 가로 1페이지 맞춤 설정이 내장된 엑셀(.xls) 파일로 다운로드
-      function exportJudgeSheetExcel(judgeId) {
-        try {
-          const sheetName = ('심사위원' + judgeId + '_' + getJudgeShortName(judgeId)).replace(/[\\\/?*\[\]:]/g, '').slice(0, 30);
-          const tableHtml = buildJudgeSheetMarkup(judgeId);
-
-          const excelDoc =
-            '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-            'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
-            'xmlns="http://www.w3.org/TR/REC-html40">' +
-            '<head>' +
-              '<meta charset="UTF-8" />' +
-              '<style>' +
-                '@page { size: A4 landscape; margin: 0.45in 0.35in 0.45in 0.35in; mso-header-margin: 0.2in; mso-footer-margin: 0.2in; mso-page-orientation: landscape; }' +
-                'body { font-family: "Malgun Gothic", sans-serif; }' +
-              '</style>' +
-              '<!--[if gte mso 9]><xml>' +
-                '<x:ExcelWorkbook>' +
-                  '<x:ExcelWorksheets>' +
-                    '<x:ExcelWorksheet>' +
-                      '<x:Name>' + escapeHtml(sheetName) + '</x:Name>' +
-                      '<x:WorksheetOptions>' +
-                        '<x:FitToPage/>' +
-                        '<x:Print>' +
-                          '<x:ValidPrinterInfo/>' +
-                          '<x:PaperSizeIndex>9</x:PaperSizeIndex>' +
-                          '<x:FitWidth>1</x:FitWidth>' +
-                          '<x:FitHeight>1</x:FitHeight>' +
-                          '<x:HorizontalResolution>600</x:HorizontalResolution>' +
-                          '<x:VerticalResolution>600</x:VerticalResolution>' +
-                        '</x:Print>' +
-                        '<x:Selected/>' +
-                        '<x:ProtectContents>False</x:ProtectContents>' +
-                        '<x:ProtectObjects>False</x:ProtectObjects>' +
-                        '<x:ProtectScenarios>False</x:ProtectScenarios>' +
-                      '</x:WorksheetOptions>' +
-                      '<x:PageSetup>' +
-                        '<x:Layout x:Orientation="Landscape"/>' +
-                        '<x:PageMargins x:Bottom="0.45" x:Left="0.35" x:Right="0.35" x:Top="0.45"/>' +
-                      '</x:PageSetup>' +
-                    '</x:ExcelWorksheet>' +
-                  '</x:ExcelWorksheets>' +
-                '</x:ExcelWorkbook>' +
-              '</xml><![endif]-->' +
-            '</head>' +
-            '<body>' + tableHtml + '</body>' +
-            '</html>';
-
-          const blob = new Blob(['\uFEFF' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = '2026학년도_발표대회_채점표_심사위원' + judgeId + '_' + getJudgeShortName(judgeId).replace(/\s+/g, '') + '.xls';
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          showDialog('다운로드 오류', '채점표 엑셀 파일을 생성하는 중 오류가 발생했습니다.', 'error');
-        }
-      }
-
-      // 개별 심사위원 채점표를 브라우저에서 바로 A4 가로 출력 (자필 서명용)
-      function printJudgeSheetA4(judgeId) {
-        try {
-          const printArea = document.getElementById('judgeSheetPrintArea');
-          printArea.innerHTML = buildJudgeSheetMarkup(judgeId);
-          document.body.classList.add('printing-judge-sheet');
-
-          const cleanup = function () {
-            document.body.classList.remove('printing-judge-sheet');
-            printArea.innerHTML = '';
-            window.removeEventListener('afterprint', cleanup);
-          };
-          window.addEventListener('afterprint', cleanup);
-
-          window.print();
-          setTimeout(cleanup, 1500);
-        } catch (err) {
-          document.body.classList.remove('printing-judge-sheet');
-          showDialog('인쇄 오류', '채점표 인쇄를 실행하는 중 오류가 발생했습니다.', 'error');
-        }
       }
 
       // ==================== 13. 커스텀 모달 다이얼로그 ====================
@@ -2564,8 +2672,32 @@
           switchAdminTab('ranking');
           fetchStateFromFirebase();
         });
+        document.getElementById('tabBtnDraw').addEventListener('click', function () {
+          switchAdminTab('draw');
+        });
         document.getElementById('tabBtnSettings').addEventListener('click', function () {
           switchAdminTab('settings');
+        });
+        document.getElementById('btnJumpToDrawFromSettings').addEventListener('click', function () {
+          switchAdminTab('draw');
+        });
+        document.getElementById('btnDrawSoundToggle').addEventListener('click', function () {
+          state.draw.soundEnabled = !state.draw.soundEnabled;
+          this.innerHTML = state.draw.soundEnabled
+            ? '<i class="fa-solid fa-volume-high"></i><span>효과음 ON</span>'
+            : '<i class="fa-solid fa-volume-xmark text-slate-400"></i><span class="text-slate-400">효과음 OFF</span>';
+        });
+        document.getElementById('btnDrawAll').addEventListener('click', startDrawAll);
+        document.getElementById('btnDrawOne').addEventListener('click', startDrawOne);
+        document.getElementById('btnDrawReset').addEventListener('click', resetDrawState);
+        document.getElementById('btnApplyDrawnOrder').addEventListener('click', applyDrawnOrderToSystem);
+        document.getElementById('btnDrawFullscreen').addEventListener('click', function () {
+          const el = document.getElementById('drawStageWrapper');
+          if (!document.fullscreenElement && el && el.requestFullscreen) {
+            el.requestFullscreen().catch(function () {});
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
         });
         document.getElementById('btnAdminRefresh').addEventListener('click', function () {
           updateConnectionBadge(true, '동기화 중...');
