@@ -605,7 +605,7 @@
       'use strict';
 
       // ==================== 1. 상수 및 Firebase REST API 설정 ====================
-      const FIREBASE_DB_URL = "https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v2.json";
+      const FIREBASE_DB_URL = "https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v3.json";
       const LOCAL_STORAGE_KEY = 'presentation2026_v3_cache';
       const ADMIN_PIN = '0010';
       const MAX_PARTICIPANTS = 30;
@@ -957,6 +957,7 @@
       function startPolling() {
         if (uiState.pollTimer) clearInterval(uiState.pollTimer);
         uiState.pollTimer = setInterval(function () {
+          if (uiState.pendingJudgeId) return;
           if (uiState.view === 'admin' && (uiState.adminTab === 'settings' || uiState.adminTab === 'draw')) return;
           if (uiState.draw.isDrawing) return;
           fetchFromFirebase();
@@ -1087,19 +1088,17 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'p-4 rounded-xl border-2 border-slate-200 hover:border-blue-700 hover:bg-blue-50/40 active:scale-95 transition text-left flex flex-col justify-between gap-2 group';
+          btn.setAttribute('data-judge-id', j.id);
+          btn.className = 'judge-enter-btn p-4 rounded-xl border-2 border-slate-200 hover:border-blue-700 hover:bg-blue-50/40 active:scale-95 transition text-left flex flex-col justify-between gap-2 group';
           btn.innerHTML =
-            '<div class="flex items-center justify-between w-full gap-1">' +
+            '<div class="flex items-center justify-between w-full gap-1 pointer-events-none">' +
               '<span class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-blue-800 truncate">' +
                 '<i class="fa-solid fa-lock text-xs text-slate-400 mr-1.5"></i>' + escapeHtml(j.name) + ' 심사위원' +
               '</span>' +
               badge +
             '</div>' +
-            '<div class="text-xs text-slate-500">심사위원 ' + j.num + '번 · PIN 입력 후 입장</div>';
+            '<div class="text-xs text-slate-500 pointer-events-none">심사위원 ' + j.num + '번 · PIN 입력 후 입장</div>';
 
-          btn.addEventListener('click', function () {
-            openJudgePinModal(j.id);
-          });
           grid.appendChild(btn);
         });
       }
@@ -1128,10 +1127,13 @@
       function confirmJudgePin() {
         const j = getJudgeById(uiState.pendingJudgeId);
         if (!j) return;
-        const val = document.getElementById('judgePinInput').value.trim();
-        if (val !== String(j.pin)) {
+        const input = document.getElementById('judgePinInput');
+        const val = String(input.value || '').trim();
+        const expected = String(j.pin || '').trim();
+        if (val !== expected) {
           document.getElementById('judgePinError').classList.remove('hidden');
-          document.getElementById('judgePinInput').select();
+          input.focus();
+          input.select();
           return;
         }
         uiState.currentJudgeId = j.id;
@@ -2199,6 +2201,13 @@
 
         document.getElementById('btnEnterAdmin').addEventListener('click', enterAdmin);
         document.getElementById('adminPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') enterAdmin(); });
+
+        document.getElementById('judgeSelectGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('.judge-enter-btn');
+          if (!btn) return;
+          const jId = btn.getAttribute('data-judge-id');
+          if (jId) openJudgePinModal(jId);
+        });
 
         document.getElementById('btnCancelJudgePin').addEventListener('click', closeJudgePinModal);
         document.getElementById('btnConfirmJudgePin').addEventListener('click', confirmJudgePin);
