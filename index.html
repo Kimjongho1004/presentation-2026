@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#172554" />
   <title>2026학년도 1학년 프레젠테이션 발표대회 심사시스템 | 한국의료마이스터고등학교</title>
 
@@ -17,19 +18,57 @@
 
   <style>
     * {
-      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
 
     html, body {
       font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      overscroll-behavior-y: contain;
+      overscroll-behavior: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    button, .touch-card {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .signature-canvas {
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 커스텀 스크롤바 (태블릿/데스크톱 깔끔한 스타일) */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 미입력 항목 빨간색 펄스 강조 */
+    .pulse-red {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+      animation: pulseRedAnim 1.1s ease-in-out infinite;
+    }
+    @keyframes pulseRedAnim {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.38); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.08); }
     }
 
     /* ==================== 시네마/레이더 3·2·1 카운트다운 오버레이 ==================== */
@@ -119,18 +158,7 @@
       transform: scale(1.04);
     }
 
-    /* 미입력 항목 빨간색 펄스 강조 */
-    .missing-pulse {
-      border-color: #ef4444 !important;
-      background-color: #fef2f2 !important;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
-      animation: missingPulseAnim 1.1s ease-in-out infinite;
-    }
-    @keyframes missingPulseAnim {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35); }
-      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.08); }
-    }
-
+    /* 인쇄 설정 */
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
@@ -147,20 +175,20 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== 상단 네이비 헤더 ==================== -->
-  <header class="bg-blue-950 text-white shadow-md no-print sticky top-0 z-30 border-b border-blue-900">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center font-bold text-lg shadow">
+  <!-- ==================== 슬림 상단 네이비 헤더 (56px 고정) ==================== -->
+  <header class="h-14 bg-blue-950 text-white shadow-md no-print sticky top-0 z-30 border-b border-blue-900 shrink-0">
+    <div class="max-w-[1440px] h-full mx-auto px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center font-bold text-base shadow shrink-0">
           <i class="fa-solid fa-award text-amber-300"></i>
         </div>
-        <div>
-          <div class="text-[11px] text-blue-300 font-medium leading-tight">한국의료마이스터고등학교 학년부</div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">2026학년도 1학년 프레젠테이션 발표대회 심사시스템</h1>
+        <div class="min-w-0">
+          <div class="text-[10px] text-blue-300 font-semibold leading-tight truncate">한국의료마이스터고등학교 학년부</div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">2026학년도 1학년 프레젠테이션 발표대회 심사시스템</h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-950 text-amber-300 border border-amber-700">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>연결 확인 중...
         </span>
@@ -171,20 +199,20 @@
           <i class="fa-solid fa-arrows-rotate"></i>
         </button>
         <button id="btnGoHome" type="button" class="hidden px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold transition flex items-center gap-1.5">
-          <i class="fa-solid fa-house"></i> 초기화면
+          <i class="fa-solid fa-house"></i><span>초기화면</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== 메인 컨테이너 ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+  <main id="mainWrapper" class="flex-1 w-full">
 
-    <!-- ==================== 1. 초기화면 (로비) ==================== -->
-    <section id="viewHome" class="max-w-5xl mx-auto">
-      <!-- 상단 안내 배너 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold mb-2 border border-blue-200">
+    <!-- ==================== 1. 초기화면 (로비 · 와이드스크린 2열) ==================== -->
+    <section id="viewHome" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+      <!-- 상단 대회 배너 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold mb-2 border border-blue-200">
           2026. 12. 18.(금) 1~3교시 · 성실관 1층 마이스터룸
         </span>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">『My Dream &amp; Career Roadmap』 발표대회</h2>
@@ -193,48 +221,48 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- 좌측: 심사위원 입장 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 좌측: 심사위원 입장 (2x2 대형 터치 카드) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-800 text-white flex items-center justify-center text-lg shadow-sm">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-11 h-11 rounded-xl bg-blue-800 text-white flex items-center justify-center text-lg shadow-sm">
                 <i class="fa-solid fa-user-check"></i>
               </div>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">심사위원 입장</h3>
+                <h3 class="text-lg font-extrabold text-slate-900">심사위원 입장</h3>
                 <p class="text-xs text-slate-500">본인 성함(번호) 터치 후 배정된 PIN 4자리 입력</p>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-3 my-4" id="judgeSelectGrid"></div>
+            <div class="grid grid-cols-2 gap-3.5 my-4" id="judgeSelectGrid"></div>
           </div>
 
-          <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 border border-slate-200 space-y-1">
-            <div class="font-bold text-slate-800"><i class="fa-solid fa-circle-info text-blue-700 mr-1"></i>원터치 채점 안내</div>
-            <p>• 각 항목의 5개 배점 버튼 중 하나를 터치하면 즉시 자동 저장됩니다.</p>
-            <p>• 모든 참가자 채점 및 하단 자필 서명 후 <strong>[최종 점수 전송]</strong>을 눌러주세요.</p>
+          <div class="bg-slate-50 rounded-xl p-3.5 text-xs text-slate-600 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-800"><i class="fa-solid fa-circle-info text-blue-700 mr-1"></i>원터치 채점 안내 (갤럭시탭 S8 울트라 최적화)</div>
+            <p>• 태블릿 가로 화면에서는 <strong>집중 분할모드</strong>로 스크롤 없이 7개 항목을 한눈에 채점할 수 있습니다.</p>
+            <p>• 모든 참가자 채점 및 <strong>자필 서명(S펜 지원)</strong> 후 <strong>[최종 점수 전송]</strong>을 눌러주세요.</p>
           </div>
         </div>
 
         <!-- 우측: 담당자(관리자) 집계실 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg shadow-sm">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-lg shadow-sm">
                 <i class="fa-solid fa-chart-line"></i>
               </div>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">담당자(관리자) 집계실</h3>
+                <h3 class="text-lg font-extrabold text-slate-900">담당자(관리자) 집계실</h3>
                 <p class="text-xs text-slate-500">실시간 합산·순위 확인, 발표 순번 추첨 및 명단 관리</p>
               </div>
             </div>
 
-            <div class="my-5 space-y-3">
+            <div class="my-6 space-y-3">
               <label for="adminPinInput" class="block text-xs font-bold text-slate-700">관리자 비밀번호 (PIN 4자리)</label>
-              <div class="flex gap-2">
+              <div class="flex gap-2.5">
                 <input type="password" id="adminPinInput" maxlength="8" inputmode="numeric" placeholder="PIN 입력"
-                  class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-800 text-base font-bold tracking-widest" />
-                <button type="button" id="btnEnterAdmin" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm whitespace-nowrap">
+                  class="flex-1 px-4 py-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-800 text-base font-bold tracking-widest" />
+                <button type="button" id="btnEnterAdmin" class="px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm whitespace-nowrap">
                   집계실 입장 →
                 </button>
               </div>
@@ -242,71 +270,219 @@
             </div>
           </div>
 
-          <div class="bg-blue-50 rounded-xl p-3 text-xs text-blue-950 border border-blue-200 space-y-1">
-            <div class="font-bold"><i class="fa-solid fa-shield-halved text-blue-700 mr-1"></i>자동 시상 등급 (정원 20% · 총 17명)</div>
+          <div class="bg-blue-50 rounded-xl p-3.5 text-xs text-blue-950 border border-blue-200 space-y-1">
+            <div class="font-bold"><i class="fa-solid fa-shield-halved text-blue-700 mr-1"></i>자동 시상 등급 (정원 20% · 총 17명 · 60매)</div>
             <p>• 1등(1명·10매), 2등(2명·6매), 3등(5명·4매), 장려상(9명·2매) 자동 배정</p>
-            <p>• 명단·심사위원·순번 저장 시 모든 기기에 실시간 반영됩니다.</p>
+            <p>• 동점자 처리: ① 발표력(50) → ② 주제·내용구성(40) → ③ 심사위원 협의</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== 2. 심사위원 채점 화면 ==================== -->
-    <section id="viewJudge" class="hidden space-y-4">
-      <!-- 심사위원 상단 고정 상태 바 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 sticky top-[62px] z-20">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span id="judgeHeaderBadge" class="px-3 py-1 rounded-xl bg-blue-900 text-white font-extrabold text-sm">한영학 심사위원</span>
-          <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs sm:text-sm font-bold">
-            <strong id="judgeProgressText">채점 완료 0 / 16명</strong>
-          </span>
-          <span id="judgeSubmittedPill" class="hidden px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-            <i class="fa-solid fa-lock mr-1"></i>최종 전송 완료 (잠금)
-          </span>
-        </div>
+    <section id="viewJudge" class="hidden w-full">
+      <!-- 상단 툴바 (모드 전환 및 상태) -->
+      <div class="bg-white border-b border-slate-200 px-4 py-2 no-print">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="judgeHeaderBadge" class="px-3 py-1 rounded-lg bg-blue-900 text-white font-extrabold text-xs sm:text-sm">한영학 심사위원</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold">
+              <strong id="judgeProgressText">채점 완료 0 / 16명</strong>
+            </span>
+            <span id="judgeSubmittedPill" class="hidden px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+              <i class="fa-solid fa-circle-check mr-1"></i>최종 전송 완료
+            </span>
+          </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnTempSaveJudge" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 border border-slate-200">
-            <i class="fa-solid fa-floppy-disk text-blue-700"></i><span>임시 저장</span>
-          </button>
-          <button type="button" id="btnSubmitJudgeScores" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
-            <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
-          </button>
-          <button type="button" id="btnJudgeGoHome" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition">
-            초기화면
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 집중 분할모드 / 전체 스크롤모드 토글 -->
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <button type="button" id="btnModeSplit" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-800 text-white shadow-xs">
+                <i class="fa-solid fa-table-columns mr-1"></i>집중 분할모드 (탭 최적화)
+              </button>
+              <button type="button" id="btnModeFull" class="px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                <i class="fa-solid fa-list mr-1"></i>전체 스크롤모드
+              </button>
+            </div>
+
+            <button type="button" id="btnTempSaveJudge" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition border border-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk text-blue-700"></i><span>임시 저장</span>
+            </button>
+            <button type="button" id="btnSubmitJudgeTop" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- 참가자별 원터치 채점 카드 리스트 -->
-      <div id="judgeParticipantList" class="space-y-3"></div>
+      <!-- [모드 A] 집중 분할모드 (Master-Detail Split View · 14.6인치 16:10 최적화) -->
+      <div id="judgeSplitContainer" class="max-w-[1440px] mx-auto flex flex-col lg:flex-row" style="height: calc(100vh - 104px); min-height: 580px;">
+        <!-- 좌측 사이드바 (참가자 목록 + 서명/전송 버튼) -->
+        <aside class="w-full lg:w-[290px] xl:w-[320px] bg-white border-r border-slate-200 flex flex-col shrink-0 h-full">
+          <!-- 사이드바 상단 진행률 -->
+          <div class="p-3.5 border-b border-slate-200 bg-slate-50/70 shrink-0">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 mb-1.5">
+              <span>참가자 채점 현황</span>
+              <span id="sidebarProgressLabel" class="text-blue-800">0 / 16명</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div id="sidebarProgressBar" class="h-full bg-blue-700 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
 
-      <!-- 하단 자필 서명 패드 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
-              <i class="fa-solid fa-signature text-blue-800 mr-1.5"></i>심사위원 자필 서명
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">아래 서명란에 손가락, S펜 또는 마우스로 서명해 주세요.</p>
+          <!-- 참가자 스크롤 목록 -->
+          <div id="splitParticipantList" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1"></div>
+
+          <!-- 하단 고정: 자필 서명 및 최종 전송 버튼 -->
+          <div class="p-3 border-t border-slate-200 bg-slate-50 shrink-0">
+            <button type="button" id="btnOpenSignTab" class="w-full py-3 px-3.5 rounded-xl border-2 border-blue-800 bg-blue-50 hover:bg-blue-100 text-blue-950 font-extrabold text-sm transition flex items-center justify-between shadow-xs">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-signature text-blue-800"></i>
+                <span>자필 서명 및 최종 전송</span>
+              </span>
+              <span id="sidebarSignBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">서명 필요</span>
+            </button>
           </div>
-          <button type="button" id="btnClearJudgeSig" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-            <i class="fa-solid fa-eraser mr-1"></i>서명 지우기
-          </button>
+        </aside>
+
+        <!-- 우측 메인 워크스페이스 (선택된 학생 7항목 원스크린 채점 OR 서명/전송 패널) -->
+        <div class="flex-1 flex flex-col bg-slate-100/70 overflow-y-auto thin-scroll p-3 sm:p-4">
+          <!-- 1) 단일 학생 7항목 채점 패널 -->
+          <div id="splitStudentPanel" class="flex flex-col h-full justify-between gap-2.5">
+            <!-- 상단 학생 정보 & 이전/다음 네비게이션 -->
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-3">
+                <span id="splitStudentOrder" class="w-10 h-10 rounded-xl bg-blue-900 text-white font-black text-lg flex items-center justify-center shadow-xs">1</span>
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 leading-none">현재 채점 대상</div>
+                  <h3 id="splitStudentName" class="text-lg sm:text-xl font-black text-slate-900 leading-tight mt-0.5">1번 참가자</h3>
+                </div>
+              </div>
+
+              <!-- 영역별 소계 + 합계 -->
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span id="splitSubPres" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 text-xs font-extrabold">발표력 0/50</span>
+                <span id="splitSubContent" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-extrabold">주제·구성 0/40</span>
+                <span id="splitSubAtt" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-extrabold">태도 0/10</span>
+                <span id="splitSubTotal" class="px-3.5 py-1 rounded-xl bg-slate-900 text-white text-sm sm:text-base font-black">합계 0 / 100</span>
+              </div>
+
+              <!-- 이전 / 다음 버튼 -->
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnPrevStudent" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm border border-slate-200 transition">
+                  ◀ 이전
+                </button>
+                <button type="button" id="btnNextStudent" class="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-xs sm:text-sm shadow-xs transition">
+                  다음 ▶
+                </button>
+              </div>
+            </div>
+
+            <!-- 7개 컴팩트 가로형 채점 행 (16:10 화면 1장에 완벽하게 수납) -->
+            <div id="splitRubricRows" class="flex-1 flex flex-col justify-between gap-2"></div>
+          </div>
+
+          <!-- 2) 자필 서명 및 최종 전송 패널 (S펜 최적화) -->
+          <div id="splitSignPanel" class="hidden space-y-4 max-w-4xl mx-auto w-full py-1">
+            <!-- 서명 캔버스 카드 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-nib text-blue-800"></i>심사위원 자필 서명 (S펜 · 터치 지원)
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">아래 서명란에 S펜이나 손가락으로 서명해 주세요. 손바닥을 대고 쓰실 때는 S펜 전용 모드를 켜세요.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btnToggleSpenSplit" class="px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-fancy"></i><span>S펜 전용 모드: OFF</span>
+                  </button>
+                  <button type="button" id="btnClearSigSplit" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-eraser mr-1"></i>서명 지우기
+                  </button>
+                </div>
+              </div>
+
+              <div class="border-2 border-slate-300 rounded-2xl bg-slate-50 overflow-hidden w-full relative">
+                <canvas id="judgeSigCanvasSplit" class="signature-canvas w-full h-44 block cursor-crosshair"></canvas>
+                <span id="spenBadgeSplit" class="hidden absolute top-2.5 right-3 px-2.5 py-1 rounded-full bg-blue-900/90 text-white text-[11px] font-bold pointer-events-none">
+                  <i class="fa-solid fa-pen-fancy mr-1 text-cyan-300"></i>S펜 전용 (손바닥 터치 차단 중)
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span id="signStatusTextSplit" class="text-xs font-bold text-slate-600"></span>
+                <button type="button" id="btnSubmitJudgeSplit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+                  <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 전체 학생 채점 요약표 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+              <h4 class="text-sm font-extrabold text-slate-900 mb-3">
+                <i class="fa-solid fa-list-check text-blue-700 mr-1.5"></i>전체 참가자 채점 요약 (클릭 시 해당 학생으로 이동)
+              </h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 font-bold">
+                      <th class="py-2 px-2 border border-slate-200 w-14">번호</th>
+                      <th class="py-2 px-3 border border-slate-200 text-left">참가자</th>
+                      <th class="py-2 px-2 border border-slate-200">발표력(50)</th>
+                      <th class="py-2 px-2 border border-slate-200">주제·구성(40)</th>
+                      <th class="py-2 px-2 border border-slate-200">태도(10)</th>
+                      <th class="py-2 px-2 border border-slate-200">총점(100)</th>
+                      <th class="py-2 px-2 border border-slate-200">상태</th>
+                    </tr>
+                  </thead>
+                  <tbody id="splitSummaryTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="border-2 border-slate-300 rounded-xl bg-slate-50 overflow-hidden w-full max-w-md">
-            <canvas id="judgeSigCanvas" width="440" height="150" class="signature-canvas w-full h-36 cursor-crosshair block"></canvas>
+      </div>
+
+      <!-- [모드 B] 전체 스크롤모드 (기존 세로형 스택 뷰) -->
+      <div id="judgeFullContainer" class="hidden max-w-[1440px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+        <div id="judgeFullList" class="space-y-4"></div>
+
+        <!-- 하단 자필 서명 패드 (전체 스크롤모드용) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">
+                <i class="fa-solid fa-signature text-blue-800 mr-1.5"></i>심사위원 자필 서명
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">아래 서명란에 S펜이나 손가락으로 서명해 주세요.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnToggleSpenFull" class="px-3 py-1.5 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-fancy"></i><span>S펜 전용 모드: OFF</span>
+              </button>
+              <button type="button" id="btnClearSigFull" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-eraser mr-1"></i>서명 지우기
+              </button>
+            </div>
           </div>
-          <button type="button" id="btnSubmitJudgeScoresBottom" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
-            <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
-          </button>
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="border-2 border-slate-300 rounded-xl bg-slate-50 overflow-hidden w-full max-w-lg relative">
+              <canvas id="judgeSigCanvasFull" class="signature-canvas w-full h-40 block cursor-crosshair"></canvas>
+              <span id="spenBadgeFull" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-blue-900/90 text-white text-[10px] font-bold pointer-events-none">
+                S펜 전용 ON
+              </span>
+            </div>
+            <button type="button" id="btnSubmitJudgeFull" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== 3. 담당자(관리자) 집계실 화면 ==================== -->
-    <section id="viewAdmin" class="hidden space-y-5">
+    <section id="viewAdmin" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
       <!-- 상단 탭 바 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -353,7 +529,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="adminJudgeStatusGrid"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="adminJudgeStatusGrid"></div>
         </div>
 
         <!-- 완전 동점자 협의 경고 배너 -->
@@ -382,16 +558,16 @@
             <table class="w-full text-center border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="bg-slate-900 text-white font-bold">
-                  <th class="py-3 px-2 border border-slate-700 w-20">순위</th>
+                  <th class="py-3 px-2 border border-slate-700 w-24">순위</th>
                   <th class="py-3 px-2 border border-slate-700 w-28">시상 구분</th>
-                  <th class="py-3 px-2 border border-slate-700 w-14">번호</th>
-                  <th class="py-3 px-3 border border-slate-700 text-left min-w-[130px]">참가자 (학번·성명)</th>
+                  <th class="py-3 px-2 border border-slate-700 w-16">번호</th>
+                  <th class="py-3 px-3 border border-slate-700 text-left min-w-[140px]">참가자 (학번·성명)</th>
                   <th id="thJudge1" class="py-3 px-2 border border-slate-700 w-24">한영학<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
                   <th id="thJudge2" class="py-3 px-2 border border-slate-700 w-24">김지혜<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
                   <th id="thJudge3" class="py-3 px-2 border border-slate-700 w-24">유재영<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
                   <th id="thJudge4" class="py-3 px-2 border border-slate-700 w-24">김민엽<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
-                  <th class="py-3 px-2 border border-slate-700 w-28 bg-blue-900">합산 총점<br/><span class="text-[10px] font-normal text-blue-200">(400점)</span></th>
-                  <th class="py-3 px-2 border border-slate-700 w-20 bg-slate-800">평균<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
+                  <th class="py-3 px-2 border border-slate-700 w-32 bg-blue-900">합산 총점<br/><span class="text-[10px] font-normal text-blue-200">(400점)</span></th>
+                  <th class="py-3 px-2 border border-slate-700 w-24 bg-slate-800">평균<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span></th>
                 </tr>
               </thead>
               <tbody id="adminRankingBody"></tbody>
@@ -435,7 +611,6 @@
             </div>
           </div>
 
-          <!-- 추첨 완료 확정 바 -->
           <div id="drawConfirmBar" class="hidden bg-emerald-950/80 border border-emerald-500/50 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-emerald-200 text-xs sm:text-sm font-bold">
               <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
@@ -446,7 +621,6 @@
             </button>
           </div>
 
-          <!-- 1명씩 추첨 하이라이트 배너 -->
           <div id="singleDrawBanner" class="hidden bg-gradient-to-r from-cyan-950 via-slate-900 to-indigo-950 border-2 border-cyan-400/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
             <div class="flex items-center gap-3">
               <span id="singleDrawOrderBadge" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-lg shadow">1번 발표자</span>
@@ -460,14 +634,12 @@
             </div>
           </div>
 
-          <!-- 참가자 순번 카드 그리드 -->
           <div id="drawCardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1"></div>
         </div>
       </div>
 
       <!-- [탭 3] 명단·심사위원 설정 -->
       <div id="adminTabSettings" class="hidden space-y-5 no-print">
-        <!-- 1. 심사위원 성함 및 PIN 설정 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -481,7 +653,6 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="judgeSettingsGrid"></div>
         </div>
 
-        <!-- 2. 참가자 인원 및 명단 일괄 설정 (최대 30명) -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -504,19 +675,18 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
         </div>
 
-        <!-- 3. 테스트 점수 생성 및 전체 초기화 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
           <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2.5">3. 모의 테스트 및 점수 초기화</h3>
           <p class="text-xs text-slate-500">
             <strong>[테스트 점수 채우기]</strong>는 7개 세부 항목 및 동점자 처리 검증용 점수를 생성하며,
-            <strong>[모든 채점 점수 초기화]</strong>는 명단과 심사위원 설정은 유지하고 점수와 서명만 초기화합니다.
+            <strong>[전체 점수 초기화]</strong>는 명단과 심사위원 설정은 유지하고 점수와 서명만 초기화합니다.
           </p>
           <div class="flex flex-wrap gap-2.5 pt-1">
             <button type="button" id="btnFillTestScores" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
               <i class="fa-solid fa-flask mr-1.5"></i>테스트 점수 채우기
             </button>
             <button type="button" id="btnResetAllScores" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <i class="fa-solid fa-rotate-left mr-1.5"></i>모든 채점 점수 초기화
+              <i class="fa-solid fa-rotate-left mr-1.5"></i>전체 점수 초기화
             </button>
           </div>
         </div>
@@ -605,141 +775,108 @@
       'use strict';
 
       // ==================== 1. 상수 및 Firebase REST API 설정 ====================
-      const FIREBASE_DB_URL = "https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v3.json";
-      const LOCAL_STORAGE_KEY = 'presentation2026_v3_cache';
+      const FIREBASE_DB_URL = 'https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v3.json';
+      const LOCAL_STORAGE_KEY = 'presentation2026_v3_local';
       const ADMIN_PIN = '0010';
       const MAX_PARTICIPANTS = 30;
       const VALID_SCORE_KEYS = ['p1', 'p2', 'p3', 'c1', 'c2', 'c3', 'a1'];
+      const LEVEL_LABELS = ['최상', '상', '중', '하', '미흡'];
 
       // 계획서 「Ⅴ 심사 기준」 3개 영역 · 7개 세부 항목 (총 100점)
       const SCORE_DOMAINS = [
         {
-          id: 'pres',
+          id: 'cat1',
           label: '발표력',
           max: 50,
-          headerCls: 'bg-blue-50/80 border-blue-200 text-blue-950',
+          badgeCls: 'bg-blue-700 text-white',
+          headerCls: 'bg-blue-50/90 border-blue-200 text-blue-950',
           items: [
             {
               key: 'p1',
               label: '발표내용숙지',
-              sub: '20점',
+              sub: '',
               max: 20,
               desc: '작품의 내용을 잘 숙지하고 표현하고 있는가?',
-              options: [
-                { grade: '최상', score: 20 },
-                { grade: '상', score: 18 },
-                { grade: '중', score: 16 },
-                { grade: '하', score: 14 },
-                { grade: '미흡', score: 12 }
-              ]
+              scores: [20, 18, 16, 14, 12]
             },
             {
               key: 'p2',
               label: '자신감',
-              sub: '20점 · 목소리, 톤',
+              sub: '(목소리, 톤)',
               max: 20,
               desc: '자신있는 목소리와 톤으로 발표하였는가?',
-              options: [
-                { grade: '최상', score: 20 },
-                { grade: '상', score: 18 },
-                { grade: '중', score: 16 },
-                { grade: '하', score: 14 },
-                { grade: '미흡', score: 12 }
-              ]
+              scores: [20, 18, 16, 14, 12]
             },
             {
               key: 'p3',
               label: '표현력',
-              sub: '10점 · Eye contact, 몸짓, 동작',
+              sub: '(Eye contact, 몸짓, 동작)',
               max: 10,
               desc: '청중들과 교감하며 소통하였으며, 적절한 몸짓을 더하였는가?',
-              options: [
-                { grade: '최상', score: 10 },
-                { grade: '상', score: 9 },
-                { grade: '중', score: 8 },
-                { grade: '하', score: 7 },
-                { grade: '미흡', score: 6 }
-              ]
+              scores: [10, 9, 8, 7, 6]
             }
           ]
         },
         {
-          id: 'content',
+          id: 'cat2',
           label: '주제 선정 및 내용구성',
           max: 40,
-          headerCls: 'bg-indigo-50/80 border-indigo-200 text-indigo-950',
+          badgeCls: 'bg-indigo-700 text-white',
+          headerCls: 'bg-indigo-50/90 border-indigo-200 text-indigo-950',
           items: [
             {
               key: 'c1',
               label: '주제선정',
-              sub: '20점',
+              sub: '',
               max: 20,
               desc: 'PPT 디자인이 잘 되어있고, 적당한 어휘와 방법으로 내용을 잘 전달하였는가?',
-              options: [
-                { grade: '최상', score: 20 },
-                { grade: '상', score: 18 },
-                { grade: '중', score: 16 },
-                { grade: '하', score: 14 },
-                { grade: '미흡', score: 12 }
-              ]
+              scores: [20, 18, 16, 14, 12]
             },
             {
               key: 'c2',
               label: '내용구성',
-              sub: '10점',
+              sub: '',
               max: 10,
               desc: 'PPT의 내용이 주제와 부합되어 잘 구성되었는가?',
-              options: [
-                { grade: '최상', score: 10 },
-                { grade: '상', score: 9 },
-                { grade: '중', score: 8 },
-                { grade: '하', score: 7 },
-                { grade: '미흡', score: 6 }
-              ]
+              scores: [10, 9, 8, 7, 6]
             },
             {
               key: 'c3',
               label: '도구활용도',
-              sub: '10점 · ex. 그래프, 동영상, 신뢰성 있는 Data 등',
+              sub: '(ex. 그래프, 동영상, 신뢰성 있는 Data 등)',
               max: 10,
               desc: '주제에 대한 이해를 돕기 위한 이미지나 동영상 등을 사용하였는가?',
-              options: [
-                { grade: '최상', score: 10 },
-                { grade: '상', score: 9 },
-                { grade: '중', score: 8 },
-                { grade: '하', score: 7 },
-                { grade: '미흡', score: 6 }
-              ]
+              scores: [10, 9, 8, 7, 6]
             }
           ]
         },
         {
-          id: 'attitude',
+          id: 'cat3',
           label: '태도',
           max: 10,
-          headerCls: 'bg-emerald-50/80 border-emerald-200 text-emerald-950',
+          badgeCls: 'bg-emerald-700 text-white',
+          headerCls: 'bg-emerald-50/90 border-emerald-200 text-emerald-950',
           items: [
             {
               key: 'a1',
               label: '복장, 시간 준수, 진정성',
-              sub: '10점',
+              sub: '',
               max: 10,
-              desc: '교복을 단정히 입었는가? / 발표 시간이 과부족하지 않았는가? / 발표에 진정성이 있는가?(장난배제)',
-              options: [
-                { grade: '최상', score: 10 },
-                { grade: '상', score: 9 },
-                { grade: '중', score: 8 },
-                { grade: '하', score: 7 },
-                { grade: '미흡', score: 6 }
-              ]
+              desc: '교복을 단정히 입었는가? · 시간을 지연시키거나 발표 시간이 과부족하지 않았는가? · 발표에 진정성이 있는가?(장난배제)',
+              scores: [10, 9, 8, 7, 6]
             }
           ]
         }
       ];
 
-      const ALL_CRITERIA = SCORE_DOMAINS.reduce(function (acc, d) {
-        return acc.concat(d.items.map(function (it) {
-          return Object.assign({ domainId: d.id, domainLabel: d.label, domainMax: d.max }, it);
+      const ALL_CRITERIA = SCORE_DOMAINS.reduce(function (acc, dom) {
+        return acc.concat(dom.items.map(function (it) {
+          return Object.assign({
+            domainId: dom.id,
+            domainLabel: dom.label,
+            domainMax: dom.max,
+            badgeCls: dom.badgeCls
+          }, it);
         }));
       }, []);
 
@@ -765,7 +902,6 @@
         };
       }
 
-      // Firebase 객체맵/구버전 3항목 데이터도 안전하게 정규화
       function normalizeScoresMap(rawScores) {
         const clean = {};
         if (!rawScores || typeof rawScores !== 'object') return clean;
@@ -789,13 +925,9 @@
         const defaults = createDefaultState();
         if (!raw || typeof raw !== 'object') return defaults;
 
-        // judges 정규화 (항상 4명 보장)
         let rawJudges = [];
-        if (Array.isArray(raw.judges)) {
-          rawJudges = raw.judges.filter(Boolean);
-        } else if (raw.judges && typeof raw.judges === 'object') {
-          rawJudges = Object.values(raw.judges).filter(Boolean);
-        }
+        if (Array.isArray(raw.judges)) rawJudges = raw.judges.filter(Boolean);
+        else if (raw.judges && typeof raw.judges === 'object') rawJudges = Object.values(raw.judges).filter(Boolean);
 
         const judges = defaults.judges.map(function (defJ, idx) {
           const found = rawJudges.find(function (rj) { return rj && (rj.id === defJ.id || rj.num === defJ.num); }) || rawJudges[idx] || {};
@@ -811,18 +943,14 @@
           };
         });
 
-        // participants 정규화 (항상 1~30명 보장)
         let rawParts = [];
-        if (Array.isArray(raw.participants)) {
-          rawParts = raw.participants.filter(Boolean);
-        } else if (raw.participants && typeof raw.participants === 'object') {
-          rawParts = Object.values(raw.participants).filter(Boolean);
-        }
+        if (Array.isArray(raw.participants)) rawParts = raw.participants.filter(Boolean);
+        else if (raw.participants && typeof raw.participants === 'object') rawParts = Object.values(raw.participants).filter(Boolean);
 
         let participants = [];
         if (rawParts.length > 0) {
           participants = rawParts.slice(0, MAX_PARTICIPANTS).map(function (rp, idx) {
-            const ord = (typeof rp.order === 'number' && rp.order > 0) ? rp.order : ((typeof rp.num === 'number' && rp.num > 0) ? rp.num : idx + 1);
+            const ord = (typeof rp.order === 'number' && rp.order > 0) ? rp.order : (idx + 1);
             const nm = (typeof rp.name === 'string' && rp.name.trim()) ? rp.name.trim() : (idx + 1) + '번 참가자';
             return { id: 'p' + (idx + 1), order: ord, name: nm };
           });
@@ -842,6 +970,11 @@
         adminTab: 'ranking',
         currentJudgeId: null,
         pendingJudgeId: null,
+        judgeMode: window.innerWidth >= 1024 ? 'split' : 'full', // 1024px 이상은 기본 집중 분할모드
+        selectedStudentOrder: 1, // split 모드에서 현재 선택된 학생 번호
+        splitShowSign: false,    // split 모드에서 우측 서명 패널 표시 여부
+        spenOnly: false,         // S펜 전용 모드 (손바닥 터치 차단)
+        isSigning: false,        // 현재 서명 캔버스 드로잉 중 여부
         pollTimer: null,
         draw: {
           soundEnabled: true,
@@ -922,7 +1055,8 @@
               if (rj.id === uiState.currentJudgeId && myLocal) {
                 return Object.assign({}, rj, {
                   scores: Object.keys(myLocal.scores || {}).length > 0 ? myLocal.scores : rj.scores,
-                  signature: myLocal.signature || rj.signature
+                  signature: myLocal.signature || rj.signature,
+                  submitted: myLocal.submitted
                 });
               }
               return rj;
@@ -957,9 +1091,11 @@
       function startPolling() {
         if (uiState.pollTimer) clearInterval(uiState.pollTimer);
         uiState.pollTimer = setInterval(function () {
+          // PIN 모달 열림, 서명 중, 설정 입력 중, 추첨 중에는 폴링 재렌더링 방지
           if (uiState.pendingJudgeId) return;
-          if (uiState.view === 'admin' && (uiState.adminTab === 'settings' || uiState.adminTab === 'draw')) return;
+          if (uiState.isSigning) return;
           if (uiState.draw.isDrawing) return;
+          if (uiState.view === 'admin' && (uiState.adminTab === 'settings' || uiState.adminTab === 'draw')) return;
           fetchFromFirebase();
         }, 4000);
       }
@@ -1083,16 +1219,16 @@
 
         appData.judges.forEach(function (j) {
           const badge = j.submitted
-            ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">전송 완료</span>'
-            : '<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full shrink-0">입장 가능</span>';
+            ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">전송 완료</span>'
+            : '<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full shrink-0">입장 가능</span>';
 
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.setAttribute('data-judge-id', j.id);
-          btn.className = 'judge-enter-btn p-4 rounded-xl border-2 border-slate-200 hover:border-blue-700 hover:bg-blue-50/40 active:scale-95 transition text-left flex flex-col justify-between gap-2 group';
+          btn.className = 'judge-enter-btn touch-card p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-700 hover:bg-blue-50/40 active:scale-95 transition text-left flex flex-col justify-between gap-2.5 group';
           btn.innerHTML =
             '<div class="flex items-center justify-between w-full gap-1 pointer-events-none">' +
-              '<span class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-blue-800 truncate">' +
+              '<span class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-blue-800 truncate">' +
                 '<i class="fa-solid fa-lock text-xs text-slate-400 mr-1.5"></i>' + escapeHtml(j.name) + ' 심사위원' +
               '</span>' +
               badge +
@@ -1137,9 +1273,11 @@
           return;
         }
         uiState.currentJudgeId = j.id;
+        uiState.selectedStudentOrder = 1;
+        uiState.splitShowSign = false;
         closeJudgePinModal();
         showView('judge');
-        restoreJudgeSignatureToCanvas();
+        syncSignatureCanvases();
       }
 
       function enterAdmin() {
@@ -1157,7 +1295,7 @@
         switchAdminTab('ranking');
       }
 
-      // ==================== 8. 심사위원 채점 뷰 & 서명 패드 ====================
+      // ==================== 8. 심사위원 채점 뷰 (집중 분할모드 + 전체 스크롤모드) ====================
       function getJudgeParticipantScore(judge, pOrder) {
         const sc = (judge && judge.scores && judge.scores[pOrder]) || {};
         const vals = {};
@@ -1186,77 +1324,276 @@
         };
       }
 
+      function setJudgeMode(mode) {
+        uiState.judgeMode = mode;
+        const splitBtn = document.getElementById('btnModeSplit');
+        const fullBtn = document.getElementById('btnModeFull');
+        const activeCls = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-800 text-white shadow-xs';
+        const inactiveCls = 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900';
+
+        splitBtn.className = mode === 'split' ? activeCls : inactiveCls;
+        fullBtn.className = mode === 'full' ? activeCls : inactiveCls;
+
+        document.getElementById('judgeSplitContainer').classList.toggle('hidden', mode !== 'split');
+        document.getElementById('judgeFullContainer').classList.toggle('hidden', mode !== 'full');
+
+        renderJudgeView();
+        syncSignatureCanvases();
+      }
+
       function renderJudgeView() {
         const j = getJudgeById(uiState.currentJudgeId);
         if (!j) return;
         const totalP = appData.participants.length;
+        if (uiState.selectedStudentOrder > totalP) uiState.selectedStudentOrder = 1;
+
         let doneCount = 0;
-
-        document.getElementById('judgeHeaderBadge').textContent = j.name + ' 심사위원 (' + j.num + '번)';
-        document.getElementById('judgeSubmittedPill').classList.toggle('hidden', !j.submitted);
-
-        const submitBtns = [
-          document.getElementById('btnSubmitJudgeScores'),
-          document.getElementById('btnSubmitJudgeScoresBottom')
-        ];
-        submitBtns.forEach(function (btn) {
-          if (!btn) return;
-          if (j.submitted) {
-            btn.disabled = true;
-            btn.className = 'px-4 py-2.5 rounded-xl bg-slate-400 text-white font-bold text-xs sm:text-sm cursor-not-allowed flex items-center gap-1.5';
-            btn.innerHTML = '<i class="fa-solid fa-lock"></i><span>전송 완료됨</span>';
-          } else {
-            btn.disabled = false;
-            btn.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5';
-            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>';
-          }
+        appData.participants.forEach(function (_, idx) {
+          if (getJudgeParticipantScore(j, idx + 1).isComplete) doneCount++;
         });
 
-        const listEl = document.getElementById('judgeParticipantList');
+        document.getElementById('judgeHeaderBadge').textContent = j.name + ' 심사위원 (' + j.num + '번)';
+        document.getElementById('judgeProgressText').textContent = '채점 완료 ' + doneCount + ' / ' + totalP + '명';
+        document.getElementById('judgeSubmittedPill').classList.toggle('hidden', !j.submitted);
+
+        const submitLabel = j.submitted
+          ? '<i class="fa-solid fa-rotate"></i><span>수정 후 재전송</span>'
+          : '<i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>';
+        const submitCls = j.submitted
+          ? 'bg-blue-700 hover:bg-blue-800 text-white'
+          : 'bg-emerald-600 hover:bg-emerald-700 text-white';
+
+        ['btnSubmitJudgeTop', 'btnSubmitJudgeSplit', 'btnSubmitJudgeFull'].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (!b) return;
+          b.innerHTML = submitLabel;
+          b.className = (id === 'btnSubmitJudgeTop' ? 'px-3.5 py-1.5 rounded-lg text-xs ' : 'px-6 py-3 rounded-xl text-sm shadow-md ') +
+            submitCls + ' font-extrabold transition flex items-center gap-1.5';
+        });
+
+        if (uiState.judgeMode === 'split') {
+          renderJudgeSplitView(j, doneCount, totalP);
+        } else {
+          renderJudgeFullView(j);
+        }
+      }
+
+      // [모드 A] 집중 분할모드 렌더링
+      function renderJudgeSplitView(j, doneCount, totalP) {
+        const pct = totalP > 0 ? Math.round((doneCount / totalP) * 100) : 0;
+        document.getElementById('sidebarProgressLabel').textContent = doneCount + ' / ' + totalP + '명 (' + pct + '%)';
+        document.getElementById('sidebarProgressBar').style.width = pct + '%';
+
+        // 사이드바 참가자 목록
+        const listEl = document.getElementById('splitParticipantList');
         listEl.innerHTML = '';
 
         appData.participants.forEach(function (p, idx) {
           const pOrder = idx + 1;
           const sc = getJudgeParticipantScore(j, pOrder);
-          if (sc.isComplete) doneCount++;
+          const isSelected = !uiState.splitShowSign && uiState.selectedStudentOrder === pOrder;
+
+          const rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'w-full px-3 py-2.5 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 ' +
+            (isSelected
+              ? 'border-blue-800 bg-blue-50 shadow-xs'
+              : (sc.isComplete ? 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50' : 'border-transparent hover:bg-slate-100'));
+
+          rowBtn.innerHTML =
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<span class="w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ' +
+                (isSelected ? 'bg-blue-800 text-white' : (sc.isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700')) + '">' +
+                pOrder +
+              '</span>' +
+              '<div class="min-w-0">' +
+                '<div class="text-sm font-extrabold text-slate-900 truncate">' + escapeHtml(p.name) + '</div>' +
+                '<div class="text-[11px] font-semibold ' + (sc.isComplete ? 'text-emerald-700' : 'text-slate-400') + '">' +
+                  sc.filledCount + '/7 항목' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<span class="text-sm font-black ' + (sc.isComplete ? 'text-blue-900' : 'text-slate-400') + '">' +
+                (sc.filledCount > 0 ? sc.sum + '점' : '-') +
+              '</span>' +
+              (sc.isComplete ? '<i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>' : '') +
+            '</div>';
+
+          rowBtn.addEventListener('click', function () {
+            uiState.splitShowSign = false;
+            uiState.selectedStudentOrder = pOrder;
+            renderJudgeView();
+          });
+          listEl.appendChild(rowBtn);
+        });
+
+        // 하단 서명 버튼 뱃지
+        const signBadge = document.getElementById('sidebarSignBadge');
+        if (j.submitted) {
+          signBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+          signBadge.textContent = '전송 완료';
+        } else if (j.signature) {
+          signBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800';
+          signBadge.textContent = '서명 완료';
+        } else {
+          signBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+          signBadge.textContent = '서명 필요';
+        }
+
+        // 우측 패널 전환
+        document.getElementById('splitStudentPanel').classList.toggle('hidden', uiState.splitShowSign);
+        document.getElementById('splitSignPanel').classList.toggle('hidden', !uiState.splitShowSign);
+
+        if (uiState.splitShowSign) {
+          renderSplitSummaryTable(j);
+          document.getElementById('signStatusTextSplit').textContent =
+            '채점 완료 ' + doneCount + ' / ' + totalP + '명 · 자필 서명: ' + (j.signature ? '완료' : '미입력');
+          syncSignatureCanvases();
+          return;
+        }
+
+        // 우측 선택된 학생 7항목 채점 렌더링
+        const pOrder = uiState.selectedStudentOrder;
+        const p = appData.participants[pOrder - 1];
+        if (!p) return;
+        const sc = getJudgeParticipantScore(j, pOrder);
+
+        document.getElementById('splitStudentOrder').textContent = String(pOrder);
+        document.getElementById('splitStudentName').textContent = p.name;
+        document.getElementById('splitSubPres').textContent = '발표력 ' + sc.presSum + '/50';
+        document.getElementById('splitSubContent').textContent = '주제·구성 ' + sc.contentSum + '/40';
+        document.getElementById('splitSubAtt').textContent = '태도 ' + sc.attSum + '/10';
+        document.getElementById('splitSubTotal').textContent = '합계 ' + (sc.filledCount > 0 ? sc.sum : 0) + ' / 100';
+
+        document.getElementById('btnPrevStudent').disabled = pOrder <= 1;
+        document.getElementById('btnPrevStudent').classList.toggle('opacity-40', pOrder <= 1);
+        document.getElementById('btnNextStudent').textContent = pOrder >= totalP ? '서명·전송 ▶' : '다음 ▶';
+
+        const rowsWrap = document.getElementById('splitRubricRows');
+        rowsWrap.innerHTML = '';
+
+        ALL_CRITERIA.forEach(function (item) {
+          const curVal = sc.vals[item.key];
+          let btnsHtml = '';
+          item.scores.forEach(function (score, idx) {
+            const selected = curVal === score;
+            const btnCls = selected
+              ? 'bg-blue-800 text-white border-blue-800 shadow-md scale-[1.02]'
+              : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-300';
+            btnsHtml +=
+              '<button type="button" data-p="' + pOrder + '" data-k="' + item.key + '" data-v="' + score + '" ' +
+              'class="split-score-btn min-w-[64px] sm:min-w-[68px] xl:min-w-[78px] h-[46px] xl:h-[52px] rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center leading-tight ' + btnCls + '">' +
+                '<span class="text-[10px] font-bold ' + (selected ? 'text-blue-200' : 'text-slate-400') + '">' + LEVEL_LABELS[idx] + '</span>' +
+                '<span class="text-sm sm:text-base font-black">' + score + '</span>' +
+              '</button>';
+          });
+
+          const row = document.createElement('div');
+          row.id = 'splitCrit_' + pOrder + '_' + item.key;
+          row.className = 'bg-white rounded-xl border-2 ' + (curVal !== null ? 'border-blue-200' : 'border-slate-200') + ' px-3.5 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs transition';
+          row.innerHTML =
+            '<div class="flex items-center gap-3 min-w-0 flex-1">' +
+              '<span class="px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0 ' + item.badgeCls + '">' + item.domainLabel + '</span>' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-sm font-black text-slate-900">' + item.label + '</span>' +
+                  '<span class="text-xs font-bold text-blue-800">(' + item.max + '점)</span>' +
+                  (item.sub ? '<span class="text-[11px] font-semibold text-slate-500">' + item.sub + '</span>' : '') +
+                '</div>' +
+                '<p class="text-[11px] sm:text-xs text-slate-600 truncate md:whitespace-normal leading-snug mt-0.5">' + item.desc + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-end">' + btnsHtml + '</div>';
+
+          rowsWrap.appendChild(row);
+        });
+
+        rowsWrap.querySelectorAll('.split-score-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const pOrd = Number(btn.getAttribute('data-p'));
+            const key = btn.getAttribute('data-k');
+            const val = Number(btn.getAttribute('data-v'));
+            if (!j.scores) j.scores = {};
+            if (!j.scores[pOrd]) j.scores[pOrd] = {};
+            j.scores[pOrd][key] = val;
+            renderJudgeView();
+            pushToFirebase();
+          });
+        });
+      }
+
+      function renderSplitSummaryTable(j) {
+        const tbody = document.getElementById('splitSummaryTableBody');
+        tbody.innerHTML = '';
+        appData.participants.forEach(function (p, idx) {
+          const pOrder = idx + 1;
+          const sc = getJudgeParticipantScore(j, pOrder);
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-blue-50/50 cursor-pointer transition';
+          tr.innerHTML =
+            '<td class="py-2 px-2 border border-slate-200 font-extrabold">' + pOrder + '번</td>' +
+            '<td class="py-2 px-3 border border-slate-200 text-left font-bold text-slate-900">' + escapeHtml(p.name) + '</td>' +
+            '<td class="py-2 px-2 border border-slate-200 font-bold">' + sc.presSum + '</td>' +
+            '<td class="py-2 px-2 border border-slate-200 font-bold">' + sc.contentSum + '</td>' +
+            '<td class="py-2 px-2 border border-slate-200 font-bold">' + sc.attSum + '</td>' +
+            '<td class="py-2 px-2 border border-slate-200 font-black text-blue-800">' + (sc.filledCount > 0 ? sc.sum + '점' : '-') + '</td>' +
+            '<td class="py-2 px-2 border border-slate-200">' +
+              (sc.isComplete
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">완료</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">' + sc.filledCount + '/7</span>') +
+            '</td>';
+          tr.addEventListener('click', function () {
+            uiState.splitShowSign = false;
+            uiState.selectedStudentOrder = pOrder;
+            renderJudgeView();
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      // [모드 B] 전체 스크롤모드 렌더링
+      function renderJudgeFullView(j) {
+        const listEl = document.getElementById('judgeFullList');
+        listEl.innerHTML = '';
+
+        appData.participants.forEach(function (p, idx) {
+          const pOrder = idx + 1;
+          const sc = getJudgeParticipantScore(j, pOrder);
 
           const card = document.createElement('div');
-          card.className = 'bg-white rounded-2xl shadow-sm border-2 ' + (sc.isComplete ? 'border-emerald-300' : 'border-slate-200') + ' p-4 sm:p-5 space-y-4';
+          card.className = 'bg-white rounded-2xl shadow-sm border-2 ' + (sc.isComplete ? 'border-emerald-300' : 'border-slate-200') + ' p-4 sm:p-5 space-y-3';
 
           let domainsHtml = '';
           SCORE_DOMAINS.forEach(function (dom) {
-            const domScore = dom.id === 'pres' ? sc.presSum : (dom.id === 'content' ? sc.contentSum : sc.attSum);
+            const domScore = dom.id === 'cat1' ? sc.presSum : (dom.id === 'cat2' ? sc.contentSum : sc.attSum);
             let itemsHtml = '';
-
             dom.items.forEach(function (item) {
               const curVal = sc.vals[item.key];
               let btnsHtml = '';
-              item.options.forEach(function (opt) {
-                const selected = curVal === opt.score;
+              item.scores.forEach(function (score, sIdx) {
+                const selected = curVal === score;
                 const btnCls = selected
                   ? 'bg-blue-800 text-white border-blue-800 shadow-sm'
                   : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-200';
                 btnsHtml +=
-                  '<button type="button" data-p="' + pOrder + '" data-k="' + item.key + '" data-v="' + opt.score + '" ' +
-                  (j.submitted ? 'disabled ' : '') +
-                  'class="judge-score-btn py-2 px-1 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center leading-tight ' + btnCls + (j.submitted ? ' opacity-70 cursor-not-allowed' : '') + '">' +
-                    '<span class="text-[10px] font-bold ' + (selected ? 'text-blue-200' : 'text-slate-400') + '">' + opt.grade + '</span>' +
-                    '<span class="text-sm sm:text-base font-black mt-0.5">' + opt.score + '</span>' +
+                  '<button type="button" data-p="' + pOrder + '" data-k="' + item.key + '" data-v="' + score + '" ' +
+                  'class="full-score-btn py-2 px-1 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center leading-tight ' + btnCls + '">' +
+                    '<span class="text-[10px] font-bold ' + (selected ? 'text-blue-200' : 'text-slate-400') + '">' + LEVEL_LABELS[sIdx] + '</span>' +
+                    '<span class="text-sm sm:text-base font-black mt-0.5">' + score + '</span>' +
                   '</button>';
               });
 
               itemsHtml +=
-                '<div id="critBox_' + pOrder + '_' + item.key + '" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all">' +
-                  '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
-                    '<div class="font-extrabold text-xs sm:text-sm text-slate-900">' +
-                      item.label + ' <span class="text-[11px] font-semibold text-slate-500">(' + item.sub + ')</span>' +
+                '<div id="fullCrit_' + pOrder + '_' + item.key + '" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition">' +
+                  '<div class="flex items-center justify-between gap-1 mb-1">' +
+                    '<div class="font-extrabold text-xs sm:text-sm text-slate-900">' + item.label + ' <span class="text-blue-800">(' + item.max + '점)</span> ' +
+                      (item.sub ? '<span class="text-[11px] font-semibold text-slate-500">' + item.sub + '</span>' : '') +
                     '</div>' +
-                    '<span class="text-xs font-extrabold ' + (curVal !== null ? 'text-blue-800' : 'text-slate-400') + '">' +
-                      (curVal !== null ? curVal + '점' : '미선택') +
-                    '</span>' +
+                    '<span class="text-xs font-extrabold ' + (curVal !== null ? 'text-blue-800' : 'text-slate-400') + '">' + (curVal !== null ? curVal + '점' : '미선택') + '</span>' +
                   '</div>' +
-                  '<p class="text-[11px] sm:text-xs text-slate-600 mb-2.5 leading-snug">' + item.desc + '</p>' +
-                  '<div class="grid grid-cols-5 gap-1.5 sm:gap-2">' + btnsHtml + '</div>' +
+                  '<p class="text-[11px] sm:text-xs text-slate-600 mb-2 leading-snug">' + item.desc + '</p>' +
+                  '<div class="grid grid-cols-5 gap-1.5">' + btnsHtml + '</div>' +
                 '</div>';
             });
 
@@ -1273,16 +1610,14 @@
           card.innerHTML =
             '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">' +
               '<div class="flex items-center gap-2.5">' +
-                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center shadow-xs">' + pOrder + '</span>' +
+                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center">' + pOrder + '</span>' +
                 '<span class="font-extrabold text-slate-900 text-base sm:text-lg">' + escapeHtml(p.name) + '</span>' +
               '</div>' +
-              '<div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold">' +
-                '<span class="px-2.5 py-1 rounded-lg border bg-blue-50 text-blue-900 border-blue-200">발표력 ' + sc.presSum + '/50</span>' +
-                '<span class="px-2.5 py-1 rounded-lg border bg-indigo-50 text-indigo-900 border-indigo-200">주제·구성 ' + sc.contentSum + '/40</span>' +
-                '<span class="px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200">태도 ' + sc.attSum + '/10</span>' +
-                '<span class="px-3 py-1 rounded-xl font-black text-xs sm:text-sm ' + (sc.isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') + '">' +
-                  '합계 ' + (sc.filledCount > 0 ? sc.sum : '-') + ' / 100' +
-                '</span>' +
+              '<div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">' +
+                '<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200">발표력 ' + sc.presSum + '/50</span>' +
+                '<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200">주제·구성 ' + sc.contentSum + '/40</span>' +
+                '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">태도 ' + sc.attSum + '/10</span>' +
+                '<span class="px-3 py-1 rounded-xl font-black ' + (sc.isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') + '">합계 ' + (sc.filledCount > 0 ? sc.sum : '-') + ' / 100</span>' +
               '</div>' +
             '</div>' +
             '<div class="space-y-3">' + domainsHtml + '</div>';
@@ -1290,151 +1625,222 @@
           listEl.appendChild(card);
         });
 
-        document.getElementById('judgeProgressText').textContent = '채점 완료 ' + doneCount + ' / ' + totalP + '명';
-
-        listEl.querySelectorAll('.judge-score-btn').forEach(function (btn) {
+        listEl.querySelectorAll('.full-score-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            if (j.submitted) return;
-            const pOrder = Number(btn.getAttribute('data-p'));
+            const pOrd = Number(btn.getAttribute('data-p'));
             const key = btn.getAttribute('data-k');
             const val = Number(btn.getAttribute('data-v'));
             if (!j.scores) j.scores = {};
-            if (!j.scores[pOrder]) j.scores[pOrder] = {};
-            j.scores[pOrder][key] = val;
+            if (!j.scores[pOrd]) j.scores[pOrd] = {};
+            j.scores[pOrd][key] = val;
             renderJudgeView();
             pushToFirebase();
           });
         });
       }
 
-      // 서명 캔버스 초기화
-      let isSigDrawing = false;
-      function initJudgeSignaturePad() {
-        const canvas = document.getElementById('judgeSigCanvas');
-        if (!canvas) return;
+      // ==================== 9. 고해상도 S펜 대응 서명 패드 ====================
+      function setupHiDPICanvas(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
+        const dpr = Math.max(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
         const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0f172a';
+        return { ctx: ctx, width: rect.width, height: rect.height };
+      }
 
-        function getPos(e) {
+      function attachPointerSignature(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        let drawing = false;
+        let lastPt = null;
+
+        function getLocalPt(e) {
           const rect = canvas.getBoundingClientRect();
-          const cx = e.touches ? e.touches[0].clientX : e.clientX;
-          const cy = e.touches ? e.touches[0].clientY : e.clientY;
-          return {
-            x: (cx - rect.left) * (canvas.width / rect.width),
-            y: (cy - rect.top) * (canvas.height / rect.height)
-          };
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
         }
 
-        function start(e) {
-          const j = getJudgeById(uiState.currentJudgeId);
-          if (!j || j.submitted) return;
+        canvas.addEventListener('pointerdown', function (e) {
+          if (uiState.spenOnly && e.pointerType !== 'pen') return;
           e.preventDefault();
-          isSigDrawing = true;
-          const pos = getPos(e);
-          ctx.lineWidth = 3;
+          canvas.setPointerCapture(e.pointerId);
+          drawing = true;
+          uiState.isSigning = true;
+          lastPt = getLocalPt(e);
+
+          const ctx = canvas.getContext('2d');
+          const lw = e.pointerType === 'pen' ? Math.max(1.8, (e.pressure || 0.5) * 4.2) : 2.8;
+          ctx.lineWidth = lw;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.strokeStyle = '#0f172a';
           ctx.beginPath();
-          ctx.moveTo(pos.x, pos.y);
-        }
-
-        function move(e) {
-          if (!isSigDrawing) return;
-          e.preventDefault();
-          const pos = getPos(e);
-          ctx.lineTo(pos.x, pos.y);
+          ctx.moveTo(lastPt.x, lastPt.y);
+          ctx.lineTo(lastPt.x + 0.1, lastPt.y + 0.1);
           ctx.stroke();
-        }
+        });
 
-        function end() {
-          if (!isSigDrawing) return;
-          isSigDrawing = false;
+        canvas.addEventListener('pointermove', function (e) {
+          if (!drawing) return;
+          if (uiState.spenOnly && e.pointerType !== 'pen') return;
+          e.preventDefault();
+          const pt = getLocalPt(e);
+          const ctx = canvas.getContext('2d');
+          const lw = e.pointerType === 'pen' ? Math.max(1.8, (e.pressure || 0.5) * 4.2) : 2.8;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(lastPt.x, lastPt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          lastPt = pt;
+        });
+
+        function finishStroke(e) {
+          if (!drawing) return;
+          drawing = false;
+          uiState.isSigning = false;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
           const j = getJudgeById(uiState.currentJudgeId);
-          if (j && !j.submitted) {
+          if (j) {
             j.signature = canvas.toDataURL('image/png');
             pushToFirebase();
+            if (uiState.judgeMode === 'split') {
+              const b = document.getElementById('sidebarSignBadge');
+              if (b && !j.submitted) {
+                b.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800';
+                b.textContent = '서명 완료';
+              }
+            }
           }
         }
 
-        canvas.addEventListener('mousedown', start);
-        canvas.addEventListener('mousemove', move);
-        window.addEventListener('mouseup', end);
-        canvas.addEventListener('touchstart', start, { passive: false });
-        canvas.addEventListener('touchmove', move, { passive: false });
-        canvas.addEventListener('touchend', end, { passive: false });
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
+      }
 
-        document.getElementById('btnClearJudgeSig').addEventListener('click', function () {
-          const j = getJudgeById(uiState.currentJudgeId);
-          if (!j || j.submitted) return;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          j.signature = '';
-          pushToFirebase();
+      function syncSignatureCanvases() {
+        const j = getJudgeById(uiState.currentJudgeId);
+        ['judgeSigCanvasSplit', 'judgeSigCanvasFull'].forEach(function (id) {
+          const canvas = document.getElementById(id);
+          if (!canvas) return;
+          const info = setupHiDPICanvas(canvas);
+          if (!info) return;
+          info.ctx.clearRect(0, 0, info.width, info.height);
+          if (j && j.signature) {
+            const img = new Image();
+            img.onload = function () {
+              info.ctx.drawImage(img, 0, 0, info.width, info.height);
+            };
+            img.src = j.signature;
+          }
         });
       }
 
-      function restoreJudgeSignatureToCanvas() {
-        const canvas = document.getElementById('judgeSigCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      function clearJudgeSignature() {
         const j = getJudgeById(uiState.currentJudgeId);
-        if (j && j.signature) {
-          const img = new Image();
-          img.onload = function () {
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          };
-          img.src = j.signature;
-        }
+        if (!j) return;
+        j.signature = '';
+        syncSignatureCanvases();
+        pushToFirebase();
+        renderJudgeView();
+      }
+
+      function toggleSpenMode() {
+        uiState.spenOnly = !uiState.spenOnly;
+        const activeCls = 'px-3.5 py-2 rounded-xl border-2 border-blue-800 bg-blue-800 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs';
+        const inactiveCls = 'px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5';
+        const label = uiState.spenOnly
+          ? '<i class="fa-solid fa-pen-fancy text-cyan-300"></i><span>S펜 전용 모드: ON</span>'
+          : '<i class="fa-solid fa-pen-fancy"></i><span>S펜 전용 모드: OFF</span>';
+
+        ['btnToggleSpenSplit', 'btnToggleSpenFull'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.className = uiState.spenOnly ? activeCls : inactiveCls;
+            el.innerHTML = label;
+          }
+        });
+        document.getElementById('spenBadgeSplit').classList.toggle('hidden', !uiState.spenOnly);
+        document.getElementById('spenBadgeFull').classList.toggle('hidden', !uiState.spenOnly);
       }
 
       function submitJudgeScores() {
         const j = getJudgeById(uiState.currentJudgeId);
-        if (!j || j.submitted) return;
+        if (!j) return;
 
-        document.querySelectorAll('.missing-pulse').forEach(function (el) {
-          el.classList.remove('missing-pulse');
+        document.querySelectorAll('.pulse-red').forEach(function (el) {
+          el.classList.remove('pulse-red');
         });
 
-        const missingItems = [];
-        let firstMissingEl = null;
+        const missingList = [];
+        let firstMissing = null;
 
         appData.participants.forEach(function (p, idx) {
           const pOrder = idx + 1;
           const sc = getJudgeParticipantScore(j, pOrder);
           ALL_CRITERIA.forEach(function (item) {
             if (sc.vals[item.key] === null) {
-              missingItems.push(pOrder + '번 ' + p.name + ' - ' + item.label);
-              const box = document.getElementById('critBox_' + pOrder + '_' + item.key);
-              if (box) {
-                box.classList.add('missing-pulse');
-                if (!firstMissingEl) firstMissingEl = box;
-              }
+              missingList.push({ pOrder: pOrder, pName: p.name, key: item.key, label: item.label });
+              if (!firstMissing) firstMissing = { pOrder: pOrder, key: item.key };
             }
           });
         });
 
-        if (missingItems.length > 0) {
-          if (firstMissingEl) {
-            firstMissingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (missingList.length > 0) {
+          if (uiState.judgeMode === 'split') {
+            uiState.splitShowSign = false;
+            uiState.selectedStudentOrder = firstMissing.pOrder;
+            renderJudgeView();
+            setTimeout(function () {
+              const target = document.getElementById('splitCrit_' + firstMissing.pOrder + '_' + firstMissing.key);
+              if (target) {
+                target.classList.add('pulse-red');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }, 60);
+          } else {
+            missingList.forEach(function (m) {
+              const el = document.getElementById('fullCrit_' + m.pOrder + '_' + m.key);
+              if (el) el.classList.add('pulse-red');
+            });
+            const firstEl = document.getElementById('fullCrit_' + firstMissing.pOrder + '_' + firstMissing.key);
+            if (firstEl) firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
+
           showDialog(
-            '미입력 항목 발견 (' + missingItems.length + '건)',
+            '미입력 항목 발견 (' + missingList.length + '건)',
             '빨간색으로 표시된 미입력 항목을 모두 채점해 주세요.\n\n• ' +
-              missingItems.slice(0, 5).join('\n• ') +
-              (missingItems.length > 5 ? '\n외 ' + (missingItems.length - 5) + '건' : ''),
+              missingList.slice(0, 5).map(function (m) { return m.pOrder + '번 ' + m.pName + ' - ' + m.label; }).join('\n• ') +
+              (missingList.length > 5 ? '\n외 ' + (missingList.length - 5) + '건' : ''),
             'warning'
           );
           return;
         }
 
         if (!j.signature) {
-          const sigEl = document.getElementById('judgeSigCanvas');
-          if (sigEl) sigEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          showDialog('자필 서명 필요', '페이지 하단의 서명란에 자필 서명을 입력한 뒤 전송해 주세요.', 'warning');
+          if (uiState.judgeMode === 'split') {
+            uiState.splitShowSign = true;
+            renderJudgeView();
+          } else {
+            const sigEl = document.getElementById('judgeSigCanvasFull');
+            if (sigEl) sigEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showDialog('자필 서명 필요', '서명란에 자필 서명을 입력한 뒤 최종 전송해 주세요.', 'warning');
           return;
         }
 
-        showConfirm('최종 점수 전송', '모든 채점 점수를 집계실로 최종 전송하시겠습니까?\n전송 후에는 수정할 수 없습니다.', async function () {
+        const confirmTitle = j.submitted ? '수정 후 재전송' : '최종 점수 전송';
+        const confirmMsg = j.submitted
+          ? '수정된 채점 점수와 서명을 집계실로 다시 전송하시겠습니까?'
+          : '모든 참가자의 채점 점수와 서명을 집계실로 최종 전송하시겠습니까?';
+
+        showConfirm(confirmTitle, confirmMsg, async function () {
           j.submitted = true;
           j.submittedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
           await pushToFirebase();
@@ -1443,7 +1849,7 @@
         });
       }
 
-      // ==================== 9. 동점자 자동 처리 및 순위 산출 ====================
+      // ==================== 10. 동점자 자동 처리 및 순위 산출 ====================
       function computeRankings() {
         const rows = appData.participants.map(function (p, idx) {
           const pOrder = idx + 1;
@@ -1531,14 +1937,14 @@
 
         rows.forEach(function (r) {
           if (r.submittedCount === 0) return;
-          if (r.isUnresolvedTie) r.tieNote = '협의필요 (발표 ' + r.presTotal + ' · 주제·구성 ' + r.contentTotal + ')';
-          else if (r.hasSameTotal) r.tieNote = '동점처리 (발표 ' + r.presTotal + ' · 주제·구성 ' + r.contentTotal + ')';
+          if (r.isUnresolvedTie) r.tieNote = '협의필요 (발표 ' + r.presTotal + ' · 구성 ' + r.contentTotal + ')';
+          else if (r.hasSameTotal) r.tieNote = '동점처리 (발표 ' + r.presTotal + ' · 구성 ' + r.contentTotal + ')';
         });
 
         return { rows: rows, unresolvedGroups: Object.values(unresolvedGroups) };
       }
 
-      // ==================== 10. 관리자 탭 1: 실시간 집계 및 순위표 ====================
+      // ==================== 11. 관리자 탭 1: 실시간 집계 및 순위표 ====================
       function renderAdminRanking() {
         const statusGrid = document.getElementById('adminJudgeStatusGrid');
         statusGrid.innerHTML = '';
@@ -1549,9 +1955,14 @@
             thEl.innerHTML = escapeHtml(j.name) + '<br/><span class="text-[10px] font-normal text-slate-300">(100점)</span>';
           }
 
-          const badge = j.submitted
-            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">전송 완료</span>'
-            : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">대기 중</span>';
+          let scoredStudents = 0;
+          appData.participants.forEach(function (_, pIdx) {
+            if (getJudgeParticipantScore(j, pIdx + 1).filledCount > 0) scoredStudents++;
+          });
+
+          let badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">대기 중</span>';
+          if (j.submitted) badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">제출 완료</span>';
+          else if (scoredStudents > 0) badge = '<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">채점 중</span>';
 
           const card = document.createElement('div');
           card.className = 'rounded-xl border-2 ' + (j.submitted ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200') + ' p-3.5 flex flex-col justify-between gap-2.5';
@@ -1569,7 +1980,6 @@
             '</div>' +
             '<div class="flex items-center justify-between text-[11px] text-slate-400 no-print">' +
               '<span>' + (j.submittedAt ? '전송: ' + j.submittedAt : '미전송') + '</span>' +
-              (j.submitted ? '<button type="button" data-unlock="' + j.id + '" class="btn-unlock text-rose-600 hover:underline font-bold">잠금 해제</button>' : '') +
             '</div>' +
             '<div class="grid grid-cols-2 gap-1.5 pt-1 no-print">' +
               '<button type="button" data-xls="' + j.id + '" class="btn-xls px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">' +
@@ -1580,18 +1990,6 @@
               '</button>' +
             '</div>';
           statusGrid.appendChild(card);
-        });
-
-        statusGrid.querySelectorAll('.btn-unlock').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const j = getJudgeById(btn.getAttribute('data-unlock'));
-            if (!j) return;
-            showConfirm(j.name + ' 심사위원 잠금 해제', '제출 잠금을 해제하여 수정할 수 있도록 하시겠습니까?', async function () {
-              j.submitted = false;
-              await pushToFirebase();
-              renderAdminRanking();
-            });
-          });
         });
 
         statusGrid.querySelectorAll('.btn-xls').forEach(function (btn) {
@@ -1661,7 +2059,6 @@
         });
       }
 
-      // 참가자 7개 세부 항목별 상세 점수 모달
       function openDetailScoreModal(pNum, pName) {
         document.getElementById('detailModalTitle').textContent = pNum + '번 ' + pName + ' — 7개 세부 항목 점수';
         let rowsHtml = '';
@@ -1718,8 +2115,8 @@
         modal.classList.add('flex');
       }
 
-      // 개별 채점표 HTML 생성 (공식 7개 세부 항목 · A4 가로 1장 맞춤)
-      function buildJudgeSheetHtml(jId) {
+      // 개별 채점표 공식 양식 (7개 세부 항목 · A4 가로 1장 맞춤)
+      function buildJudgeSheetHtml(jId, includeSigImg) {
         const j = getJudgeById(jId);
         if (!j) return '';
         let colsHeader = '';
@@ -1758,10 +2155,14 @@
         });
         bodyRows += '</tr>';
 
+        const sigHtml = (includeSigImg && j.signature)
+          ? '<img src="' + j.signature + '" style="height:28px;vertical-align:middle;margin:0 4px;" alt="서명" />'
+          : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+
         return (
           '<div style="width:100%;font-family:\'Malgun Gothic\',sans-serif;">' +
             '<h2 style="text-align:center;font-size:15pt;font-weight:900;margin:0 0 6px 0;">2026학년도 1학년 프레젠테이션 발표대회 채점표</h2>' +
-            '<div style="text-align:right;font-size:10.5pt;font-weight:bold;margin:0 0 8px 0;">심사위원 : ' + escapeHtml(j.name) + ' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</div>' +
+            '<div style="text-align:right;font-size:10.5pt;font-weight:bold;margin:0 0 8px 0;">심사위원 : ' + escapeHtml(j.name) + ' ' + sigHtml + ' (서명)</div>' +
             '<table style="width:100%;border-collapse:collapse;border:2px solid #0f172a;">' +
               '<thead><tr>' +
                 '<th style="border:1px solid #334155;background:#f1f5f9;padding:5px;font-size:9pt;width:86px;">구분</th>' +
@@ -1779,7 +2180,7 @@
       function exportJudgeSheetExcel(jId) {
         const j = getJudgeById(jId);
         if (!j) return;
-        const html = buildJudgeSheetHtml(jId);
+        const html = buildJudgeSheetHtml(jId, false);
         const doc =
           '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
           '<head><meta charset="UTF-8" />' +
@@ -1803,7 +2204,7 @@
 
       function printJudgeSheetA4(jId) {
         const area = document.getElementById('judgeSheetPrintArea');
-        area.innerHTML = buildJudgeSheetHtml(jId);
+        area.innerHTML = buildJudgeSheetHtml(jId, true);
         document.body.classList.add('printing-judge-sheet');
         window.print();
         setTimeout(function () {
@@ -1853,7 +2254,7 @@
         URL.revokeObjectURL(url);
       }
 
-      // ==================== 11. 관리자 탭 2: 🎲 발표 순번 추첨 ====================
+      // ==================== 12. 관리자 탭 2: 🎲 발표 순번 추첨 ====================
       let audioCtx = null;
       function getAudioCtx() {
         if (!uiState.draw.soundEnabled) return null;
@@ -2071,7 +2472,7 @@
         });
       }
 
-      // ==================== 12. 관리자 탭 3: 명단·심사위원 설정 ====================
+      // ==================== 13. 관리자 탭 3: 명단·심사위원 설정 ====================
       function renderAdminSettings() {
         const jGrid = document.getElementById('judgeSettingsGrid');
         jGrid.innerHTML = '';
@@ -2157,7 +2558,7 @@
             } else {
               const row = {};
               ALL_CRITERIA.forEach(function (item) {
-                row[item.key] = item.options[Math.floor(Math.random() * item.options.length)].score;
+                row[item.key] = item.scores[Math.floor(Math.random() * item.scores.length)];
               });
               j.scores[pOrder] = row;
             }
@@ -2173,7 +2574,7 @@
       }
 
       function resetAllScores() {
-        showConfirm('모든 채점 점수 초기화', '모든 심사위원의 점수, 서명, 제출 상태만 초기화합니다.\n(참가자 명단과 심사위원 정보는 유지됩니다.)', async function () {
+        showConfirm('전체 점수 초기화', '모든 심사위원의 점수, 서명, 제출 상태만 초기화합니다.\n(참가자 명단과 심사위원 정보는 유지됩니다.)', async function () {
           appData.judges.forEach(function (j) {
             j.scores = {};
             j.signature = '';
@@ -2186,7 +2587,7 @@
         });
       }
 
-      // ==================== 13. 이벤트 바인딩 & 부팅 ====================
+      // ==================== 14. 이벤트 바인딩 & 부팅 ====================
       function bindEvents() {
         document.getElementById('btnFullscreen').addEventListener('click', function () {
           if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -2197,11 +2598,11 @@
         });
         document.getElementById('btnHeaderRefresh').addEventListener('click', fetchFromFirebase);
         document.getElementById('btnGoHome').addEventListener('click', function () { showView('home'); });
-        document.getElementById('btnJudgeGoHome').addEventListener('click', function () { showView('home'); });
 
         document.getElementById('btnEnterAdmin').addEventListener('click', enterAdmin);
         document.getElementById('adminPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') enterAdmin(); });
 
+        // 이벤트 위임: 심사위원 입장 버튼
         document.getElementById('judgeSelectGrid').addEventListener('click', function (e) {
           const btn = e.target.closest('.judge-enter-btn');
           if (!btn) return;
@@ -2213,19 +2614,53 @@
         document.getElementById('btnConfirmJudgePin').addEventListener('click', confirmJudgePin);
         document.getElementById('judgePinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmJudgePin(); });
 
+        // 심사위원 모드 토글 및 네비게이션
+        document.getElementById('btnModeSplit').addEventListener('click', function () { setJudgeMode('split'); });
+        document.getElementById('btnModeFull').addEventListener('click', function () { setJudgeMode('full'); });
+
+        document.getElementById('btnPrevStudent').addEventListener('click', function () {
+          if (uiState.selectedStudentOrder > 1) {
+            uiState.selectedStudentOrder--;
+            renderJudgeView();
+          }
+        });
+        document.getElementById('btnNextStudent').addEventListener('click', function () {
+          if (uiState.selectedStudentOrder < appData.participants.length) {
+            uiState.selectedStudentOrder++;
+            renderJudgeView();
+          } else {
+            uiState.splitShowSign = true;
+            renderJudgeView();
+          }
+        });
+        document.getElementById('btnOpenSignTab').addEventListener('click', function () {
+          uiState.splitShowSign = true;
+          renderJudgeView();
+        });
+
+        // 서명 패드 컨트롤
+        document.getElementById('btnToggleSpenSplit').addEventListener('click', toggleSpenMode);
+        document.getElementById('btnToggleSpenFull').addEventListener('click', toggleSpenMode);
+        document.getElementById('btnClearSigSplit').addEventListener('click', clearJudgeSignature);
+        document.getElementById('btnClearSigFull').addEventListener('click', clearJudgeSignature);
+
+        // 임시 저장 및 최종 전송
         document.getElementById('btnTempSaveJudge').addEventListener('click', async function () {
           await pushToFirebase();
           showDialog('임시 저장 완료', '현재까지 입력한 점수가 안전하게 저장되었습니다.', 'success');
         });
-        document.getElementById('btnSubmitJudgeScores').addEventListener('click', submitJudgeScores);
-        document.getElementById('btnSubmitJudgeScoresBottom').addEventListener('click', submitJudgeScores);
+        document.getElementById('btnSubmitJudgeTop').addEventListener('click', submitJudgeScores);
+        document.getElementById('btnSubmitJudgeSplit').addEventListener('click', submitJudgeScores);
+        document.getElementById('btnSubmitJudgeFull').addEventListener('click', submitJudgeScores);
 
+        // 상세 모달 닫기
         document.getElementById('btnCloseDetailModal').addEventListener('click', function () {
           const modal = document.getElementById('detailScoreModal');
           modal.classList.add('hidden');
           modal.classList.remove('flex');
         });
 
+        // 관리자 탭 전환
         document.getElementById('tabBtnRanking').addEventListener('click', function () { switchAdminTab('ranking'); fetchFromFirebase(); });
         document.getElementById('tabBtnDraw').addEventListener('click', function () { switchAdminTab('draw'); });
         document.getElementById('tabBtnSettings').addEventListener('click', function () { switchAdminTab('settings'); });
@@ -2234,6 +2669,7 @@
         document.getElementById('btnExportCsv').addEventListener('click', exportRankingCsv);
         document.getElementById('btnPrintResult').addEventListener('click', function () { window.print(); });
 
+        // 추첨 컨트롤
         document.getElementById('btnDrawSoundToggle').addEventListener('click', function () {
           uiState.draw.soundEnabled = !uiState.draw.soundEnabled;
           this.innerHTML = uiState.draw.soundEnabled
@@ -2250,6 +2686,7 @@
           else if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
         });
 
+        // 설정 컨트롤
         document.getElementById('btnSaveJudges').addEventListener('click', saveJudgesSettings);
         document.getElementById('btnApplyCount').addEventListener('click', applyParticipantCount);
         document.getElementById('btnSaveParticipants').addEventListener('click', saveParticipantsSettings);
@@ -2261,7 +2698,9 @@
         try {
           loadLocal();
           bindEvents();
-          initJudgeSignaturePad();
+          attachPointerSignature('judgeSigCanvasSplit');
+          attachPointerSignature('judgeSigCanvasFull');
+          setJudgeMode(window.innerWidth >= 1024 ? 'split' : 'full');
           showView('home');
           fetchFromFirebase();
           startPolling();
