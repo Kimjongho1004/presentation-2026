@@ -1,0 +1,17 @@
+{
+  "name": "2026학년도 1학년 프레젠테이션 발표대회 심사시스템",
+  "short_name": "발표대회 심사",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.jpg?v=2",
+      "sizes": "192x192 512x512 1024x1024",
+      "purpose": "any maskable"
+    }
+  ]
+}
