@@ -12,7 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Pretendard Font CDN -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <!-- Font Awesome 6 CDN -->
+  <!-- Font Awesome 6.5.1 CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
@@ -162,7 +162,7 @@
 
       <div class="flex items-center gap-2">
         <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-950 text-amber-300 border border-amber-700">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>로컬 모드(연결 재시도)
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>연결 확인 중...
         </span>
         <button id="btnFullscreen" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-xs font-bold transition border border-blue-800 flex items-center gap-1.5" title="전체화면 전환">
           <i class="fa-solid fa-expand"></i><span class="hidden sm:inline">전체화면</span>
@@ -253,21 +253,27 @@
 
     <!-- ==================== 2. 심사위원 채점 화면 ==================== -->
     <section id="viewJudge" class="hidden space-y-4">
-      <!-- 심사위원 상단 상태 바 -->
+      <!-- 심사위원 상단 고정 상태 바 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 sticky top-[62px] z-20">
         <div class="flex flex-wrap items-center gap-2.5">
           <span id="judgeHeaderBadge" class="px-3 py-1 rounded-xl bg-blue-900 text-white font-extrabold text-sm">한영학 심사위원</span>
           <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs sm:text-sm font-bold">
-            <strong id="judgeProgressText">0 / 16명 채점 완료</strong>
+            <strong id="judgeProgressText">채점 완료 0 / 16명</strong>
           </span>
           <span id="judgeSubmittedPill" class="hidden px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">
             <i class="fa-solid fa-lock mr-1"></i>최종 전송 완료 (잠금)
           </span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnTempSaveJudge" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 border border-slate-200">
+            <i class="fa-solid fa-floppy-disk text-blue-700"></i><span>임시 저장</span>
+          </button>
           <button type="button" id="btnSubmitJudgeScores" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
             <i class="fa-solid fa-paper-plane"></i><span>최종 점수 전송</span>
+          </button>
+          <button type="button" id="btnJudgeGoHome" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition">
+            초기화면
           </button>
         </div>
       </div>
@@ -421,10 +427,10 @@
                 <i class="fa-solid fa-dice"></i><span>1명씩 긴장감 추첨</span>
               </button>
               <button type="button" id="btnDrawFullscreen" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-expand"></i><span>프로젝터 화면</span>
+                <i class="fa-solid fa-expand"></i><span>프로젝터 전체화면</span>
               </button>
               <button type="button" id="btnDrawReset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate-left"></i><span>초기화</span>
+                <i class="fa-solid fa-rotate-left"></i><span>추첨 초기화</span>
               </button>
             </div>
           </div>
@@ -475,16 +481,24 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="judgeSettingsGrid"></div>
         </div>
 
-        <!-- 2. 참가자 명단 일괄 설정 (최대 30명) -->
+        <!-- 2. 참가자 인원 및 명단 일괄 설정 (최대 30명) -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-base font-extrabold text-slate-900">2. 참가자 명단 설정 (한 줄에 1명, 최대 30명)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">엑셀이나 메모장에서 복사해 붙여넣은 뒤 저장 버튼을 누르세요.</p>
+              <h3 class="text-base font-extrabold text-slate-900">2. 참가자 명단 설정 (한 줄에 1명, 1~30명)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">엑셀이나 메모장에서 복사해 붙여넣거나 인원수를 조절한 뒤 저장 버튼을 누르세요.</p>
             </div>
-            <button type="button" id="btnSaveParticipants" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-              <i class="fa-solid fa-check mr-1"></i>명단 저장 및 동기화
-            </button>
+            <div class="flex items-center gap-2">
+              <label for="participantCountInput" class="text-xs font-bold text-slate-600">인원수:</label>
+              <input type="number" id="participantCountInput" min="1" max="30" value="16"
+                class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-center" />
+              <button type="button" id="btnApplyCount" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                적용
+              </button>
+              <button type="button" id="btnSaveParticipants" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-check mr-1"></i>명단 저장 및 동기화
+              </button>
+            </div>
           </div>
           <textarea id="participantsBulkTextarea" rows="8" placeholder="10101 김민준&#10;10102 이서연&#10;..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
@@ -494,15 +508,15 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
           <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2.5">3. 모의 테스트 및 점수 초기화</h3>
           <p class="text-xs text-slate-500">
-            <strong>[테스트 점수 채우기]</strong>는 동점자 자동 처리(발표력·PPT·협의필요) 검증용 점수를 생성하며,
-            <strong>[전체 점수 초기화]</strong>는 명단과 심사위원 설정은 유지하고 점수와 서명만 초기화합니다.
+            <strong>[테스트 점수 채우기]</strong>는 7개 세부 항목 및 동점자 처리 검증용 점수를 생성하며,
+            <strong>[모든 채점 점수 초기화]</strong>는 명단과 심사위원 설정은 유지하고 점수와 서명만 초기화합니다.
           </p>
           <div class="flex flex-wrap gap-2.5 pt-1">
             <button type="button" id="btnFillTestScores" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
               <i class="fa-solid fa-flask mr-1.5"></i>테스트 점수 채우기
             </button>
             <button type="button" id="btnResetAllScores" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <i class="fa-solid fa-rotate-left mr-1.5"></i>전체 점수 초기화
+              <i class="fa-solid fa-rotate-left mr-1.5"></i>모든 채점 점수 초기화
             </button>
           </div>
         </div>
@@ -518,6 +532,24 @@
           <i class="fa-solid fa-key"></i>
         </div>
         <div>
+          <h4 id="judgePinModalTitle" class="text-base font-extrabold text-slate-900">심사위원 본인 확인</h4>
+          <p class="text-xs text-slate-500">배정된 4자리 PIN 번호를 입력해 주세요.</p>
+        </div>
+      </div>
+      <input type="password" id="judgePinInput" maxlength="8" inputmode="numeric" placeholder="PIN 4자리 입력"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-800 text-center text-lg font-bold tracking-widest mb-2" />
+      <p id="judgePinError" class="text-xs text-rose-600 font-bold text-center hidden mb-3">PIN 번호가 일치하지 않습니다.</p>
+      <div class="flex gap-2 mt-4">
+        <button type="button" id="btnCancelJudgePin" class="flex-1 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+          취소
+        </button>
+        <button type="button" id="btnConfirmJudgePin" class="flex-1 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm shadow transition">
+          입장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 모달: 참가자 7개 세부 항목 상세 보기 ==================== -->
   <div id="detailScoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 border border-slate-200 max-h-[90vh] flex flex-col">
@@ -573,20 +605,18 @@
       'use strict';
 
       // ==================== 1. 상수 및 Firebase REST API 설정 ====================
-      const FIREBASE_DB_URL = 'https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app';
-      const FIREBASE_ENDPOINT = `${FIREBASE_DB_URL}/presentation2026_v2.json`;
-      const LOCAL_STORAGE_KEY = 'kmmhs_presentation2026_v2_backup';
+      const FIREBASE_DB_URL = "https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v2.json";
+      const LOCAL_STORAGE_KEY = 'presentation2026_v3_cache';
       const ADMIN_PIN = '0010';
       const MAX_PARTICIPANTS = 30;
+      const VALID_SCORE_KEYS = ['p1', 'p2', 'p3', 'c1', 'c2', 'c3', 'a1'];
 
       // 계획서 「Ⅴ 심사 기준」 3개 영역 · 7개 세부 항목 (총 100점)
       const SCORE_DOMAINS = [
         {
           id: 'pres',
           label: '발표력',
-          shortLabel: '발표력',
           max: 50,
-          badgeCls: 'bg-blue-100 text-blue-900 border-blue-200',
           headerCls: 'bg-blue-50/80 border-blue-200 text-blue-950',
           items: [
             {
@@ -636,9 +666,7 @@
         {
           id: 'content',
           label: '주제 선정 및 내용구성',
-          shortLabel: '주제·구성',
           max: 40,
-          badgeCls: 'bg-indigo-100 text-indigo-900 border-indigo-200',
           headerCls: 'bg-indigo-50/80 border-indigo-200 text-indigo-950',
           items: [
             {
@@ -672,7 +700,7 @@
             {
               key: 'c3',
               label: '도구활용도',
-              sub: '10점 · 그래프, 동영상, 신뢰성 있는 Data 등',
+              sub: '10점 · ex. 그래프, 동영상, 신뢰성 있는 Data 등',
               max: 10,
               desc: '주제에 대한 이해를 돕기 위한 이미지나 동영상 등을 사용하였는가?',
               options: [
@@ -688,9 +716,7 @@
         {
           id: 'attitude',
           label: '태도',
-          shortLabel: '태도',
           max: 10,
-          badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-200',
           headerCls: 'bg-emerald-50/80 border-emerald-200 text-emerald-950',
           items: [
             {
@@ -734,16 +760,86 @@
             { id: 'j4', num: 4, name: '김민엽', pin: '1241', submitted: false, submittedAt: '', signature: '', scores: {} }
           ],
           participants: Array.from({ length: 16 }, function (_, i) {
-            return { id: 'p' + (i + 1), num: i + 1, name: (i + 1) + '번 참가자' };
+            return { id: 'p' + (i + 1), order: i + 1, name: (i + 1) + '번 참가자' };
           })
         };
+      }
+
+      // Firebase 객체맵/구버전 3항목 데이터도 안전하게 정규화
+      function normalizeScoresMap(rawScores) {
+        const clean = {};
+        if (!rawScores || typeof rawScores !== 'object') return clean;
+        Object.keys(rawScores).forEach(function (pKey) {
+          const entry = rawScores[pKey];
+          if (!entry || typeof entry !== 'object') return;
+          const row = {};
+          let hasValid = false;
+          VALID_SCORE_KEYS.forEach(function (k) {
+            if (typeof entry[k] === 'number' && !isNaN(entry[k])) {
+              row[k] = entry[k];
+              hasValid = true;
+            }
+          });
+          if (hasValid) clean[pKey] = row;
+        });
+        return clean;
+      }
+
+      function normalizeState(raw) {
+        const defaults = createDefaultState();
+        if (!raw || typeof raw !== 'object') return defaults;
+
+        // judges 정규화 (항상 4명 보장)
+        let rawJudges = [];
+        if (Array.isArray(raw.judges)) {
+          rawJudges = raw.judges.filter(Boolean);
+        } else if (raw.judges && typeof raw.judges === 'object') {
+          rawJudges = Object.values(raw.judges).filter(Boolean);
+        }
+
+        const judges = defaults.judges.map(function (defJ, idx) {
+          const found = rawJudges.find(function (rj) { return rj && (rj.id === defJ.id || rj.num === defJ.num); }) || rawJudges[idx] || {};
+          return {
+            id: defJ.id,
+            num: defJ.num,
+            name: (typeof found.name === 'string' && found.name.trim()) ? found.name.trim() : defJ.name,
+            pin: (found.pin != null && String(found.pin).trim()) ? String(found.pin).trim() : defJ.pin,
+            submitted: Boolean(found.submitted),
+            submittedAt: typeof found.submittedAt === 'string' ? found.submittedAt : '',
+            signature: typeof found.signature === 'string' ? found.signature : '',
+            scores: normalizeScoresMap(found.scores)
+          };
+        });
+
+        // participants 정규화 (항상 1~30명 보장)
+        let rawParts = [];
+        if (Array.isArray(raw.participants)) {
+          rawParts = raw.participants.filter(Boolean);
+        } else if (raw.participants && typeof raw.participants === 'object') {
+          rawParts = Object.values(raw.participants).filter(Boolean);
+        }
+
+        let participants = [];
+        if (rawParts.length > 0) {
+          participants = rawParts.slice(0, MAX_PARTICIPANTS).map(function (rp, idx) {
+            const ord = (typeof rp.order === 'number' && rp.order > 0) ? rp.order : ((typeof rp.num === 'number' && rp.num > 0) ? rp.num : idx + 1);
+            const nm = (typeof rp.name === 'string' && rp.name.trim()) ? rp.name.trim() : (idx + 1) + '번 참가자';
+            return { id: 'p' + (idx + 1), order: ord, name: nm };
+          });
+          participants.sort(function (a, b) { return a.order - b.order; });
+          participants.forEach(function (p, i) { p.order = i + 1; p.id = 'p' + (i + 1); });
+        } else {
+          participants = defaults.participants;
+        }
+
+        return { judges: judges, participants: participants };
       }
 
       // ==================== 2. 런타임 상태 ====================
       let appData = createDefaultState();
       const uiState = {
-        view: 'home', // 'home' | 'judge' | 'admin'
-        adminTab: 'ranking', // 'ranking' | 'draw' | 'settings'
+        view: 'home',
+        adminTab: 'ranking',
         currentJudgeId: null,
         pendingJudgeId: null,
         pollTimer: null,
@@ -784,77 +880,76 @@
         try {
           const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
           if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.judges) && parsed.judges.length === 4 && Array.isArray(parsed.participants)) {
-            appData = parsed;
-          }
-        } catch (e) {}
+          appData = normalizeState(JSON.parse(raw));
+        } catch (e) {
+          appData = createDefaultState();
+        }
       }
 
-      function setConnectionBadge(connected) {
+      function setConnectionBadge(status) {
         const badge = document.getElementById('connectionBadge');
         if (!badge) return;
-        if (connected) {
+        if (status === 'connected') {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700';
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>실시간 연결됨';
-        } else {
+        } else if (status === 'checking') {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-950 text-amber-300 border border-amber-700';
-          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>로컬 모드(연결 재시도)';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>연결 확인 중...';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-950 text-orange-300 border border-orange-700';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-orange-400"></span>로컬 모드(연결 재시도)';
         }
       }
 
       // ==================== 4. Firebase REST API 통신 ====================
       async function fetchFromFirebase() {
         try {
-          const res = await fetch(FIREBASE_ENDPOINT, { cache: 'no-store' });
+          const res = await fetch(FIREBASE_DB_URL, { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const remote = await res.json();
-          setConnectionBadge(true);
+          setConnectionBadge('connected');
 
-          if (remote && Array.isArray(remote.judges) && remote.judges.length === 4 && Array.isArray(remote.participants)) {
-            // 심사위원 채점 중에는 본인 로컬 입력을 덮어쓰지 않도록 보호
-            if (uiState.view === 'judge' && uiState.currentJudgeId) {
-              const myLocal = getJudgeById(uiState.currentJudgeId);
-              appData.participants = remote.participants;
-              appData.judges = remote.judges.map(function (rj) {
-                if (rj.id === uiState.currentJudgeId && myLocal) {
-                  return Object.assign({}, rj, {
-                    scores: myLocal.scores || rj.scores || {},
-                    signature: myLocal.signature || rj.signature || ''
-                  });
-                }
-                return Object.assign({ scores: {} }, rj);
-              });
-            } else {
-              appData = {
-                judges: remote.judges.map(function (rj) { return Object.assign({ scores: {} }, rj); }),
-                participants: remote.participants
-              };
-            }
-            saveLocal();
-            renderCurrentView();
-          } else if (remote === null) {
-            // 최초 비어있는 DB라면 기본 상태를 업로드
+          if (remote === null) {
             await pushToFirebase();
+            return;
           }
+
+          const normalized = normalizeState(remote);
+          if (uiState.view === 'judge' && uiState.currentJudgeId) {
+            const myLocal = getJudgeById(uiState.currentJudgeId);
+            appData.participants = normalized.participants;
+            appData.judges = normalized.judges.map(function (rj) {
+              if (rj.id === uiState.currentJudgeId && myLocal) {
+                return Object.assign({}, rj, {
+                  scores: Object.keys(myLocal.scores || {}).length > 0 ? myLocal.scores : rj.scores,
+                  signature: myLocal.signature || rj.signature
+                });
+              }
+              return rj;
+            });
+          } else {
+            appData = normalized;
+          }
+          saveLocal();
+          renderCurrentView();
         } catch (err) {
-          setConnectionBadge(false);
+          setConnectionBadge('offline');
         }
       }
 
       async function pushToFirebase() {
         saveLocal();
         try {
-          const res = await fetch(FIREBASE_ENDPOINT, {
+          const res = await fetch(FIREBASE_DB_URL, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(appData)
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          setConnectionBadge(true);
+          setConnectionBadge('connected');
           return true;
         } catch (err) {
-          setConnectionBadge(false);
+          setConnectionBadge('offline');
           return false;
         }
       }
@@ -953,7 +1048,7 @@
 
       function renderCurrentView() {
         if (uiState.view === 'home') {
-          renderHomeView();
+          renderHome();
         } else if (uiState.view === 'judge') {
           renderJudgeView();
         } else if (uiState.view === 'admin') {
@@ -980,8 +1075,9 @@
       }
 
       // ==================== 7. 초기화면 렌더링 & PIN 인증 ====================
-      function renderHomeView() {
+      function renderHome() {
         const grid = document.getElementById('judgeSelectGrid');
+        if (!grid) return;
         grid.innerHTML = '';
 
         appData.judges.forEach(function (j) {
@@ -1060,8 +1156,8 @@
       }
 
       // ==================== 8. 심사위원 채점 뷰 & 서명 패드 ====================
-      function getJudgeParticipantScore(judge, pNum) {
-        const sc = (judge && judge.scores && judge.scores[pNum]) || {};
+      function getJudgeParticipantScore(judge, pOrder) {
+        const sc = (judge && judge.scores && judge.scores[pOrder]) || {};
         const vals = {};
         let filledCount = 0;
 
@@ -1118,8 +1214,8 @@
         listEl.innerHTML = '';
 
         appData.participants.forEach(function (p, idx) {
-          const pNum = idx + 1;
-          const sc = getJudgeParticipantScore(j, pNum);
+          const pOrder = idx + 1;
+          const sc = getJudgeParticipantScore(j, pOrder);
           if (sc.isComplete) doneCount++;
 
           const card = document.createElement('div');
@@ -1139,7 +1235,7 @@
                   ? 'bg-blue-800 text-white border-blue-800 shadow-sm'
                   : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-200';
                 btnsHtml +=
-                  '<button type="button" data-p="' + pNum + '" data-k="' + item.key + '" data-v="' + opt.score + '" ' +
+                  '<button type="button" data-p="' + pOrder + '" data-k="' + item.key + '" data-v="' + opt.score + '" ' +
                   (j.submitted ? 'disabled ' : '') +
                   'class="judge-score-btn py-2 px-1 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center leading-tight ' + btnCls + (j.submitted ? ' opacity-70 cursor-not-allowed' : '') + '">' +
                     '<span class="text-[10px] font-bold ' + (selected ? 'text-blue-200' : 'text-slate-400') + '">' + opt.grade + '</span>' +
@@ -1148,7 +1244,7 @@
               });
 
               itemsHtml +=
-                '<div id="critBox_' + pNum + '_' + item.key + '" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all">' +
+                '<div id="critBox_' + pOrder + '_' + item.key + '" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-all">' +
                   '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
                     '<div class="font-extrabold text-xs sm:text-sm text-slate-900">' +
                       item.label + ' <span class="text-[11px] font-semibold text-slate-500">(' + item.sub + ')</span>' +
@@ -1175,7 +1271,7 @@
           card.innerHTML =
             '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">' +
               '<div class="flex items-center gap-2.5">' +
-                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center shadow-xs">' + pNum + '</span>' +
+                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center shadow-xs">' + pOrder + '</span>' +
                 '<span class="font-extrabold text-slate-900 text-base sm:text-lg">' + escapeHtml(p.name) + '</span>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold">' +
@@ -1183,7 +1279,7 @@
                 '<span class="px-2.5 py-1 rounded-lg border bg-indigo-50 text-indigo-900 border-indigo-200">주제·구성 ' + sc.contentSum + '/40</span>' +
                 '<span class="px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200">태도 ' + sc.attSum + '/10</span>' +
                 '<span class="px-3 py-1 rounded-xl font-black text-xs sm:text-sm ' + (sc.isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') + '">' +
-                  '총점 ' + (sc.filledCount > 0 ? sc.sum : '-') + ' / 100' +
+                  '합계 ' + (sc.filledCount > 0 ? sc.sum : '-') + ' / 100' +
                 '</span>' +
               '</div>' +
             '</div>' +
@@ -1192,17 +1288,17 @@
           listEl.appendChild(card);
         });
 
-        document.getElementById('judgeProgressText').textContent = doneCount + ' / ' + totalP + '명 채점 완료';
+        document.getElementById('judgeProgressText').textContent = '채점 완료 ' + doneCount + ' / ' + totalP + '명';
 
         listEl.querySelectorAll('.judge-score-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             if (j.submitted) return;
-            const pNum = Number(btn.getAttribute('data-p'));
+            const pOrder = Number(btn.getAttribute('data-p'));
             const key = btn.getAttribute('data-k');
             const val = Number(btn.getAttribute('data-v'));
             if (!j.scores) j.scores = {};
-            if (!j.scores[pNum]) j.scores[pNum] = {};
-            j.scores[pNum][key] = val;
+            if (!j.scores[pOrder]) j.scores[pOrder] = {};
+            j.scores[pOrder][key] = val;
             renderJudgeView();
             pushToFirebase();
           });
@@ -1213,6 +1309,7 @@
       let isSigDrawing = false;
       function initJudgeSignaturePad() {
         const canvas = document.getElementById('judgeSigCanvas');
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
 
         function getPos(e) {
@@ -1275,6 +1372,7 @@
 
       function restoreJudgeSignatureToCanvas() {
         const canvas = document.getElementById('judgeSigCanvas');
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const j = getJudgeById(uiState.currentJudgeId);
@@ -1291,7 +1389,6 @@
         const j = getJudgeById(uiState.currentJudgeId);
         if (!j || j.submitted) return;
 
-        // 이전 빨간 펄스 제거
         document.querySelectorAll('.missing-pulse').forEach(function (el) {
           el.classList.remove('missing-pulse');
         });
@@ -1300,12 +1397,12 @@
         let firstMissingEl = null;
 
         appData.participants.forEach(function (p, idx) {
-          const pNum = idx + 1;
-          const sc = getJudgeParticipantScore(j, pNum);
+          const pOrder = idx + 1;
+          const sc = getJudgeParticipantScore(j, pOrder);
           ALL_CRITERIA.forEach(function (item) {
             if (sc.vals[item.key] === null) {
-              missingItems.push(pNum + '번 ' + p.name + ' - ' + item.label);
-              const box = document.getElementById('critBox_' + pNum + '_' + item.key);
+              missingItems.push(pOrder + '번 ' + p.name + ' - ' + item.label);
+              const box = document.getElementById('critBox_' + pOrder + '_' + item.key);
               if (box) {
                 box.classList.add('missing-pulse');
                 if (!firstMissingEl) firstMissingEl = box;
@@ -1327,6 +1424,7 @@
           );
           return;
         }
+
         if (!j.signature) {
           const sigEl = document.getElementById('judgeSigCanvas');
           if (sigEl) sigEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1346,7 +1444,7 @@
       // ==================== 9. 동점자 자동 처리 및 순위 산출 ====================
       function computeRankings() {
         const rows = appData.participants.map(function (p, idx) {
-          const pNum = idx + 1;
+          const pOrder = idx + 1;
           const jScores = {};
           let grandTotal = 0;
           let presTotal = 0;
@@ -1356,7 +1454,7 @@
 
           appData.judges.forEach(function (j) {
             if (j.submitted) {
-              const sc = getJudgeParticipantScore(j, pNum);
+              const sc = getJudgeParticipantScore(j, pOrder);
               jScores[j.id] = sc.sum;
               grandTotal += sc.sum;
               presTotal += sc.presSum;
@@ -1369,7 +1467,7 @@
           });
 
           return {
-            num: pNum,
+            num: pOrder,
             name: p.name,
             jScores: jScores,
             grandTotal: grandTotal,
@@ -1618,7 +1716,7 @@
         modal.classList.add('flex');
       }
 
-      // 개별 채점표 HTML 생성 (공식 7개 세부 항목 · A4 가로 1장 맞춤 엑셀 & 인쇄 공용)
+      // 개별 채점표 HTML 생성 (공식 7개 세부 항목 · A4 가로 1장 맞춤)
       function buildJudgeSheetHtml(jId) {
         const j = getJudgeById(jId);
         if (!j) return '';
@@ -1918,7 +2016,7 @@
         if (uiState.draw.isDrawing) return;
         const total = appData.participants.length;
         if (uiState.draw.drawnList.length === total) {
-          showDialog('추첨 완료', '모든 참가자의 순번 추첨이 완료되었습니다. 다시 하려면 [초기화]를 눌러주세요.', 'info');
+          showDialog('추첨 완료', '모든 참가자의 순번 추첨이 완료되었습니다. 다시 하려면 [추첨 초기화]를 눌러주세요.', 'info');
           return;
         }
         if (uiState.draw.remainingList.length === 0) {
@@ -1963,7 +2061,7 @@
         if (uiState.draw.drawnList.length !== total) return;
         showConfirm('추첨 순번 확정 반영', '추첨된 1번~' + total + '번 순서를 심사 시스템의 공식 발표 순서로 확정 반영하시겠습니까?', async function () {
           appData.participants = uiState.draw.drawnList.map(function (item, idx) {
-            return { id: 'p' + (idx + 1), num: idx + 1, name: item.name };
+            return { id: 'p' + (idx + 1), order: idx + 1, name: item.name };
           });
           await pushToFirebase();
           renderAdminRanking();
@@ -1985,7 +2083,26 @@
           jGrid.appendChild(box);
         });
 
+        document.getElementById('participantCountInput').value = appData.participants.length;
         document.getElementById('participantsBulkTextarea').value = appData.participants.map(function (p) { return p.name; }).join('\n');
+      }
+
+      function applyParticipantCount() {
+        let cnt = parseInt(document.getElementById('participantCountInput').value, 10);
+        if (isNaN(cnt) || cnt < 1) cnt = 1;
+        if (cnt > MAX_PARTICIPANTS) cnt = MAX_PARTICIPANTS;
+        document.getElementById('participantCountInput').value = cnt;
+
+        const existing = document.getElementById('participantsBulkTextarea').value
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+
+        const next = [];
+        for (let i = 0; i < cnt; i++) {
+          next.push(existing[i] || ((i + 1) + '번 참가자'));
+        }
+        document.getElementById('participantsBulkTextarea').value = next.join('\n');
       }
 
       async function saveJudgesSettings() {
@@ -2011,8 +2128,9 @@
           return;
         }
         appData.participants = lines.map(function (name, i) {
-          return { id: 'p' + (i + 1), num: i + 1, name: name };
+          return { id: 'p' + (i + 1), order: i + 1, name: name };
         });
+        document.getElementById('participantCountInput').value = lines.length;
         resetDraw();
         await pushToFirebase();
         showDialog('명단 저장 완료', '총 ' + lines.length + '명의 참가자 명단이 저장 및 동기화되었습니다.', 'success');
@@ -2025,21 +2143,21 @@
         appData.judges.forEach(function (j) {
           j.scores = {};
           appData.participants.forEach(function (_, idx) {
-            const pNum = idx + 1;
-            if (pNum === 1) {
-              j.scores[pNum] = { p1: 20, p2: 20, p3: 10, c1: 18, c2: 10, c3: 10, a1: 10 }; // 98점
-            } else if (pNum === 2) {
-              j.scores[pNum] = { p1: 20, p2: 18, p3: 10, c1: 18, c2: 9, c3: 9, a1: 10 }; // 94점 (발표력 48)
-            } else if (pNum === 3) {
-              j.scores[pNum] = { p1: 18, p2: 18, p3: 10, c1: 20, c2: 9, c3: 9, a1: 10 }; // 94점 (발표력 46 -> 동점처리)
-            } else if (pNum === 4 || pNum === 5) {
-              j.scores[pNum] = { p1: 18, p2: 18, p3: 9, c1: 18, c2: 9, c3: 9, a1: 9 }; // 90점 (4·5번 완전동점 -> 협의필요)
+            const pOrder = idx + 1;
+            if (pOrder === 1) {
+              j.scores[pOrder] = { p1: 20, p2: 20, p3: 10, c1: 18, c2: 10, c3: 10, a1: 10 };
+            } else if (pOrder === 2) {
+              j.scores[pOrder] = { p1: 20, p2: 18, p3: 10, c1: 18, c2: 9, c3: 9, a1: 10 };
+            } else if (pOrder === 3) {
+              j.scores[pOrder] = { p1: 18, p2: 18, p3: 10, c1: 20, c2: 9, c3: 9, a1: 10 };
+            } else if (pOrder === 4 || pOrder === 5) {
+              j.scores[pOrder] = { p1: 18, p2: 18, p3: 9, c1: 18, c2: 9, c3: 9, a1: 9 };
             } else {
               const row = {};
               ALL_CRITERIA.forEach(function (item) {
                 row[item.key] = item.options[Math.floor(Math.random() * item.options.length)].score;
               });
-              j.scores[pNum] = row;
+              j.scores[pOrder] = row;
             }
           });
           j.signature = testSig;
@@ -2053,7 +2171,7 @@
       }
 
       function resetAllScores() {
-        showConfirm('전체 점수 초기화', '모든 심사위원의 점수, 서명, 제출 상태만 초기화합니다.\n(참가자 명단과 심사위원 정보는 유지됩니다.)', async function () {
+        showConfirm('모든 채점 점수 초기화', '모든 심사위원의 점수, 서명, 제출 상태만 초기화합니다.\n(참가자 명단과 심사위원 정보는 유지됩니다.)', async function () {
           appData.judges.forEach(function (j) {
             j.scores = {};
             j.signature = '';
@@ -2077,6 +2195,7 @@
         });
         document.getElementById('btnHeaderRefresh').addEventListener('click', fetchFromFirebase);
         document.getElementById('btnGoHome').addEventListener('click', function () { showView('home'); });
+        document.getElementById('btnJudgeGoHome').addEventListener('click', function () { showView('home'); });
 
         document.getElementById('btnEnterAdmin').addEventListener('click', enterAdmin);
         document.getElementById('adminPinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') enterAdmin(); });
@@ -2085,8 +2204,13 @@
         document.getElementById('btnConfirmJudgePin').addEventListener('click', confirmJudgePin);
         document.getElementById('judgePinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmJudgePin(); });
 
+        document.getElementById('btnTempSaveJudge').addEventListener('click', async function () {
+          await pushToFirebase();
+          showDialog('임시 저장 완료', '현재까지 입력한 점수가 안전하게 저장되었습니다.', 'success');
+        });
         document.getElementById('btnSubmitJudgeScores').addEventListener('click', submitJudgeScores);
         document.getElementById('btnSubmitJudgeScoresBottom').addEventListener('click', submitJudgeScores);
+
         document.getElementById('btnCloseDetailModal').addEventListener('click', function () {
           const modal = document.getElementById('detailScoreModal');
           modal.classList.add('hidden');
@@ -2118,6 +2242,7 @@
         });
 
         document.getElementById('btnSaveJudges').addEventListener('click', saveJudgesSettings);
+        document.getElementById('btnApplyCount').addEventListener('click', applyParticipantCount);
         document.getElementById('btnSaveParticipants').addEventListener('click', saveParticipantsSettings);
         document.getElementById('btnFillTestScores').addEventListener('click', fillTestScores);
         document.getElementById('btnResetAllScores').addEventListener('click', resetAllScores);
@@ -2128,9 +2253,7 @@
           loadLocal();
           bindEvents();
           initJudgeSignaturePad();
-          // 즉시 기본 UI 렌더링 (절대 빈 화면이나 연결 대기 멈춤 방지)
           showView('home');
-          // 비동기 Firebase 실시간 동기화 시작
           fetchFromFirebase();
           startPolling();
         } catch (err) {
