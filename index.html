@@ -6,8 +6,16 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#172554" />
-  <title>2026학년도 1학년 프레젠테이션 발표대회 심사시스템 | 한국의료마이스터고등학교</title>
+  <meta name="apple-mobile-web-app-title" content="발표대회 심사" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>2026 발표대회 심사 | 한국의료마이스터고등학교</title>
+
+  <!-- 앱 아이콘 및 파비콘 -->
+  <link rel="icon" href="./icon.jpg?v=2" />
+  <link rel="apple-touch-icon" href="./icon.jpg?v=2" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json?v=2" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -179,7 +187,8 @@
   <header class="h-14 bg-blue-950 text-white shadow-md no-print sticky top-0 z-30 border-b border-blue-900 shrink-0">
     <div class="max-w-[1440px] h-full mx-auto px-4 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center font-bold text-base shadow shrink-0">
+        <img src="./icon.jpg?v=2" alt="앱 아이콘" class="w-9 h-9 rounded-xl object-cover shadow shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="w-9 h-9 rounded-xl bg-blue-700 items-center justify-center font-bold text-base shadow shrink-0" style="display:none;">
           <i class="fa-solid fa-award text-amber-300"></i>
         </div>
         <div class="min-w-0">
