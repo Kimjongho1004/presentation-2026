@@ -738,6 +738,11 @@
           <h4 id="dialogTitle" class="text-base font-black text-slate-900">안내</h4>
           <p id="dialogMessage" class="text-xs sm:text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
         </div>
+      </div>
+      <div id="dialogButtons" class="flex items-center justify-end gap-2 pt-1"></div>
+    </div>
+  </div>
+
   <!-- ==================== 시네마/레이더 10초 카운트다운 오버레이 (#radarOverlay) ==================== -->
   <div id="radarOverlay" class="radar-overlay fixed inset-0 z-[80] hidden flex-col items-center justify-center gap-6 p-4">
     <div class="text-cyan-300 text-xs sm:text-sm font-extrabold tracking-[0.25em] uppercase">PRESENTATION ORDER DRAW</div>
@@ -1403,6 +1408,12 @@
         document.getElementById('viewJudge').classList.toggle('hidden', viewName !== 'judge');
         document.getElementById('viewAdmin').classList.toggle('hidden', viewName !== 'admin');
         document.getElementById('btnGoHome').classList.toggle('hidden', viewName === 'home');
+
+        if (viewName === 'home') renderHomeView();
+        else if (viewName === 'judge') renderJudgeView();
+        else if (viewName === 'admin') renderAdminView();
+      }
+
       function renderActiveViewSafely(participantsOrPhotosChanged) {
         if (ui.view === 'home') {
           if (!ui.pinModalOpen) renderHomeView();
