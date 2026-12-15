@@ -123,20 +123,36 @@
       text-shadow: 0 0 28px rgba(34, 211, 238, 0.9), 0 0 60px rgba(6, 182, 212, 0.65);
       animation: countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .radar-number.urgent {
+      color: #fb7185;
+      text-shadow: 0 0 32px rgba(244, 63, 94, 0.95), 0 0 68px rgba(245, 158, 11, 0.75);
+    }
+    .radar-dial.urgent {
+      border-color: rgba(251, 113, 133, 0.88);
+      box-shadow: 0 0 48px rgba(244, 63, 94, 0.45), inset 0 0 34px rgba(245, 158, 11, 0.25);
+    }
 
     /* 추첨 카드 등장 애니메이션 */
     @keyframes cardFlipIn {
-      0% { transform: translateY(10px) scale(0.95); opacity: 0; }
+      0% { transform: translateY(10px) scale(0.92); opacity: 0; }
+      65% { transform: translateY(-2px) scale(1.03); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
     .draw-card-in {
-      animation: cardFlipIn 0.32s ease-out forwards;
+      animation: cardFlipIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .slot-highlight {
       border-color: #22d3ee !important;
       background-color: rgba(34, 211, 238, 0.2) !important;
       box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
       transform: scale(1.03);
+    }
+    @keyframes slotWaitPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
+    }
+    .slot-waiting {
+      animation: slotWaitPulse 1.6s ease-in-out infinite;
     }
 
     /* 스크롤바 스타일링 */
@@ -461,7 +477,7 @@
                 <i class="fa-solid fa-volume-high mr-1"></i>효과음 ON
               </button>
               <button type="button" id="btnDrawAll" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-cyan-500/20 transition">
-                <i class="fa-solid fa-bolt mr-1"></i>전체 일괄 추첨 (3·2·1)
+                <i class="fa-solid fa-bolt mr-1"></i>전체 일괄 추첨 (10초)
               </button>
               <button type="button" id="btnDrawOne" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/20 transition">
                 <i class="fa-solid fa-dice mr-1"></i>1명씩 긴장감 추첨
@@ -473,6 +489,17 @@
                 <i class="fa-solid fa-rotate-left mr-1"></i>추첨 초기화
               </button>
             </div>
+          </div>
+
+          <!-- 순차 공개 진행 배너 -->
+          <div id="drawProgressBanner" class="hidden rounded-xl bg-cyan-950/60 border border-cyan-500/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-cyan-200 text-sm font-extrabold">
+              <i class="fa-solid fa-spinner fa-spin text-cyan-400 text-base"></i>
+              <span id="drawProgressText">1번 발표자 배정 중...</span>
+            </div>
+            <button type="button" id="btnSkipReveal" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/40 text-xs font-extrabold transition">
+              <i class="fa-solid fa-forward-fast mr-1"></i>즉시 전체 공개
+            </button>
           </div>
 
           <!-- 추첨 완료 확정 배너 -->
@@ -711,22 +738,22 @@
           <h4 id="dialogTitle" class="text-base font-black text-slate-900">안내</h4>
           <p id="dialogMessage" class="text-xs sm:text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
         </div>
-      </div>
-      <div id="dialogButtons" class="flex justify-end gap-2 pt-1"></div>
-    </div>
-  </div>
-
-  <!-- ==================== 시네마/레이더 3·2·1 카운트다운 오버레이 (#radarOverlay) ==================== -->
+  <!-- ==================== 시네마/레이더 10초 카운트다운 오버레이 (#radarOverlay) ==================== -->
   <div id="radarOverlay" class="radar-overlay fixed inset-0 z-[80] hidden flex-col items-center justify-center gap-6 p-4">
     <div class="text-cyan-300 text-xs sm:text-sm font-extrabold tracking-[0.25em] uppercase">PRESENTATION ORDER DRAW</div>
-    <div class="radar-dial">
+    <div id="radarDialBox" class="radar-dial">
       <div class="radar-inner-ring"></div>
       <div class="radar-crosshair-h"></div>
       <div class="radar-crosshair-v"></div>
       <div class="radar-sweep"></div>
-      <div id="radarCountNumber" class="radar-number">3</div>
+      <div id="radarCountNumber" class="radar-number">10</div>
     </div>
-    <div id="radarSubLabel" class="text-slate-300 text-sm font-bold">발표 순번을 추첨하고 있습니다...</div>
+    <div class="text-center space-y-2">
+      <div id="radarSubLabel" class="text-slate-300 text-sm sm:text-base font-bold">발표 순번을 추첨하고 있습니다...</div>
+      <div id="radarTicker" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-extrabold tracking-wide min-w-[200px] justify-center">
+        후보 무작위 섞는 중...
+      </div>
+    </div>
   </div>
 
   <!-- 토스트 알림 컨테이너 -->
@@ -895,6 +922,8 @@
       let pendingSinglePhotoTarget = null;
       let saveDebounceTimer = null;
       let pollTimer = null;
+      let lastServerHash = '';
+      let lastParticipantsHash = '';
 
       const ui = {
         view: 'home', // 'home' | 'judge' | 'admin'
@@ -909,6 +938,10 @@
         draw: {
           soundOn: true,
           isRunning: false,
+          skipReveal: false,
+          cancelToken: 0,
+          slotMode: false, // true: 1~N 고정 슬롯 순차 채우기 모드
+          totalSlots: 0,
           drawnList: [],
           remainingList: []
         }
@@ -1090,32 +1123,54 @@
           const remote = await res.json();
           setConnStatus('connected');
 
+          let dataChanged = false;
+          let participantsChanged = false;
+
           if (remote && typeof remote === 'object') {
             const norm = normalizeState(remote);
-            if (ui.view === 'judge' && ui.currentJudgeId) {
-              const myScores = state.scores[ui.currentJudgeId] || {};
-              const mySub = state.submissions[ui.currentJudgeId] || { submitted: false, submittedAt: '', signature: '' };
-              state.judges = norm.judges;
-              state.participants = norm.participants;
-              state.adminPin = norm.adminPin;
-              state.photoVersion = norm.photoVersion;
-              state.scores = norm.scores;
-              state.submissions = norm.submissions;
-              if (Object.keys(myScores).length > 0) state.scores[ui.currentJudgeId] = myScores;
-              if (mySub.submitted || mySub.signature) state.submissions[ui.currentJudgeId] = mySub;
-            } else {
-              state = norm;
+            const newHash = JSON.stringify(norm);
+            const newPListHash = JSON.stringify(norm.participants);
+
+            if (newHash !== lastServerHash) {
+              dataChanged = true;
+              lastServerHash = newHash;
             }
-            saveLocalState();
+            if (newPListHash !== lastParticipantsHash) {
+              participantsChanged = true;
+              lastParticipantsHash = newPListHash;
+            }
+
+            if (dataChanged) {
+              if (ui.view === 'judge' && ui.currentJudgeId) {
+                const myScores = state.scores[ui.currentJudgeId] || {};
+                const mySub = state.submissions[ui.currentJudgeId] || { submitted: false, submittedAt: '', signature: '' };
+                state.judges = norm.judges;
+                state.participants = norm.participants;
+                state.adminPin = norm.adminPin;
+                state.photoVersion = norm.photoVersion;
+                state.scores = norm.scores;
+                state.submissions = norm.submissions;
+                if (Object.keys(myScores).length > 0) state.scores[ui.currentJudgeId] = myScores;
+                if (mySub.submitted || mySub.signature) state.submissions[ui.currentJudgeId] = mySub;
+              } else {
+                state = norm;
+              }
+              saveLocalState();
+            }
           }
 
           // 사진 버전이 변경되었거나 최초 로드 시 사진 DB fetch
           const remoteVer = state.photoVersion || 0;
+          let photosChanged = false;
           if (remoteVer !== cachedPhotoVersion || (!photosLoadedOnce && remoteVer > 0)) {
             await fetchPhotosFromFirebase(remoteVer);
+            photosChanged = true;
           }
 
-          renderActiveViewSafely();
+          // 실제 변경이 있을 때만 화면 갱신 (깜빡임 방지)
+          if (dataChanged || photosChanged) {
+            renderActiveViewSafely(participantsChanged || photosChanged);
+          }
         } catch (err) {
           setConnStatus('offline');
         }
@@ -1348,21 +1403,21 @@
         document.getElementById('viewJudge').classList.toggle('hidden', viewName !== 'judge');
         document.getElementById('viewAdmin').classList.toggle('hidden', viewName !== 'admin');
         document.getElementById('btnGoHome').classList.toggle('hidden', viewName === 'home');
-
-        if (viewName === 'home') renderHomeView();
-        else if (viewName === 'judge') renderJudgeView();
-        else if (viewName === 'admin') renderAdminView();
-      }
-
-      function renderActiveViewSafely() {
+      function renderActiveViewSafely(participantsOrPhotosChanged) {
         if (ui.view === 'home') {
           if (!ui.pinModalOpen) renderHomeView();
         } else if (ui.view === 'judge') {
           renderJudgeView();
         } else if (ui.view === 'admin') {
-          if (ui.adminTab === 'ranking') renderAdminRanking();
-          else if (ui.adminTab === 'draw' && !ui.draw.isRunning) renderDrawGrid();
-          else if (ui.adminTab === 'settings') {
+          if (ui.adminTab === 'ranking') {
+            renderAdminRanking();
+          } else if (ui.adminTab === 'draw') {
+            // 추첨 중이거나 이미 추첨 결과가 화면에 표시된 경우, 또는 명단 변경이 없으면 절대 재렌더링하지 않음 (깜빡임 완전 차단)
+            if (!ui.draw.isRunning && ui.draw.drawnList.length === 0 && participantsOrPhotosChanged) {
+              initDrawState();
+              renderDrawGrid();
+            }
+          } else if (ui.adminTab === 'settings') {
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
             if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
               renderAdminSettings();
@@ -2004,31 +2059,67 @@
       }
 
       function initDrawState() {
+        ui.draw.slotMode = false;
+        ui.draw.totalSlots = state.participants.length;
         ui.draw.drawnList = [];
         ui.draw.remainingList = state.participants.map(function (p, idx) {
           return { id: p.id, name: p.name, origNum: idx + 1 };
         });
+        const progBanner = document.getElementById('drawProgressBanner');
+        if (progBanner) progBanner.classList.add('hidden');
         document.getElementById('drawSubtitle').textContent = '등록된 참가자 ' + state.participants.length + '명의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다.';
+      }
+
+      function buildConfirmedDrawCardInner(item, orderNum) {
+        return '<div class="flex items-center justify-between">' +
+            '<span class="px-2.5 py-0.5 rounded-lg bg-cyan-400 text-slate-950 font-black text-xs">' + orderNum + '번 발표</span>' +
+            '<span class="text-[10px] text-cyan-300 font-bold"><i class="fa-solid fa-check"></i> 확정</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2.5 my-0.5">' +
+            buildAvatarHtml(item.name, 'w-10 h-10', 'text-xs') +
+            '<div class="text-sm sm:text-base font-black text-white truncate">' + escapeHtml(item.name) + '</div>' +
+          '</div>' +
+          '<div class="text-[11px] text-slate-400">기존 ' + item.origNum + '번</div>';
       }
 
       function renderDrawGrid() {
         const grid = document.getElementById('drawResultGrid');
         if (!grid) return;
-        const complete = ui.draw.remainingList.length === 0 && ui.draw.drawnList.length > 0;
+        const complete = !ui.draw.isRunning && ui.draw.remainingList.length === 0 && ui.draw.drawnList.length > 0;
         document.getElementById('drawCompleteBanner').classList.toggle('hidden', !complete);
 
         let html = '';
+
+        // 10초 일괄 추첨 시: 1번~N번 고정 슬롯을 미리 깔아두고 순차 채우기
+        if (ui.draw.slotMode) {
+          for (let i = 0; i < ui.draw.totalSlots; i++) {
+            const item = ui.draw.drawnList[i];
+            if (item) {
+              html += '<div id="drawSlot_' + i + '" class="draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2">' +
+                buildConfirmedDrawCardInner(item, i + 1) +
+              '</div>';
+            } else {
+              html += '<div id="drawSlot_' + i + '" class="rounded-xl border border-slate-700/80 bg-slate-800/35 p-3.5 flex flex-col justify-between gap-2 min-h-[108px] transition-all duration-150">' +
+                '<div class="flex items-center justify-between">' +
+                  '<span class="px-2.5 py-0.5 rounded-lg bg-slate-700 text-slate-300 font-extrabold text-xs">' + (i + 1) + '번 발표</span>' +
+                  '<span class="text-[10px] text-slate-500 font-bold">대기</span>' +
+                '</div>' +
+                '<div class="slot-waiting flex items-center gap-2.5 my-1 text-slate-500">' +
+                  '<div class="w-9 h-9 rounded-full bg-slate-700/60 border border-slate-600/50 flex items-center justify-center text-xs font-black">?</div>' +
+                  '<div class="text-xs font-bold">배정 대기 중...</div>' +
+                '</div>' +
+                '<div class="text-[11px] text-slate-600">순번 추첨 대기</div>' +
+              '</div>';
+            }
+          }
+          grid.innerHTML = html;
+          return;
+        }
+
+        // 기본 / 1명씩 추첨 모드
         ui.draw.drawnList.forEach(function (item, idx) {
           html += '<div class="draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2">' +
-            '<div class="flex items-center justify-between">' +
-              '<span class="px-2.5 py-0.5 rounded-lg bg-cyan-400 text-slate-950 font-black text-xs">' + (idx + 1) + '번 발표</span>' +
-              '<span class="text-[10px] text-cyan-300 font-bold"><i class="fa-solid fa-check"></i> 확정</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-2.5 my-0.5">' +
-              buildAvatarHtml(item.name, 'w-10 h-10', 'text-xs') +
-              '<div class="text-sm sm:text-base font-black text-white truncate">' + escapeHtml(item.name) + '</div>' +
-            '</div>' +
-            '<div class="text-[11px] text-slate-400">기존 ' + item.origNum + '번</div>' +
+            buildConfirmedDrawCardInner(item, idx + 1) +
           '</div>';
         });
 
@@ -2049,33 +2140,66 @@
         grid.innerHTML = html;
       }
 
-      function runRadarCountdown(labelText) {
+      function runRadarCountdown(labelText, startSeconds, token) {
         return new Promise(function (resolve) {
           const overlay = document.getElementById('radarOverlay');
+          const dialBox = document.getElementById('radarDialBox');
           const numEl = document.getElementById('radarCountNumber');
           const subEl = document.getElementById('radarSubLabel');
+          const tickerEl = document.getElementById('radarTicker');
+
           subEl.textContent = labelText || '발표 순번을 추첨하고 있습니다...';
           overlay.classList.remove('hidden');
           overlay.classList.add('flex');
 
-          let count = 3;
+          // 후보 이름 빠른 롤링 티커
+          const names = state.participants.map(function (p) { return p.name; });
+          const tickerTimer = setInterval(function () {
+            if (names.length > 0 && tickerEl) {
+              const rnd = names[Math.floor(Math.random() * names.length)];
+              tickerEl.textContent = '🎲 ' + rnd;
+            }
+          }, 85);
+
+          let count = startSeconds || 10;
+          function cleanup(completed) {
+            clearInterval(tickerTimer);
+            dialBox.classList.remove('urgent');
+            numEl.classList.remove('urgent');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            resolve(completed);
+          }
+
           function tick() {
+            if (token !== ui.draw.cancelToken) {
+              cleanup(false);
+              return;
+            }
+            const isUrgent = count <= 3;
+            dialBox.classList.toggle('urgent', isUrgent);
+            numEl.classList.toggle('urgent', isUrgent);
             numEl.textContent = String(count);
             numEl.style.animation = 'none';
             void numEl.offsetWidth;
             numEl.style.animation = 'countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
-            playTone(count === 1 ? 880 : 660, 0.18, 'sine');
+
+            // 3·2·1 구간에서 음정 상승으로 긴장감 강조
+            const freq = count === 1 ? 980 : (count === 2 ? 840 : (count === 3 ? 740 : 540));
+            playTone(freq, isUrgent ? 0.22 : 0.14, isUrgent ? 'triangle' : 'sine');
 
             if (count > 1) {
               count--;
-              setTimeout(tick, 900);
+              setTimeout(tick, 1000);
             } else {
               setTimeout(function () {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('flex');
-                playFanfare();
-                resolve();
-              }, 850);
+                if (token !== ui.draw.cancelToken) {
+                  cleanup(false);
+                  return;
+                }
+                playTone(1174.66, 0.28, 'triangle');
+                cleanup(true);
+              }, 950);
             }
           }
           tick();
@@ -2084,12 +2208,24 @@
 
       async function handleDrawAll() {
         if (ui.draw.isRunning) return;
+        const token = ++ui.draw.cancelToken;
         ui.draw.isRunning = true;
+        ui.draw.skipReveal = false;
+
+        // 1. 1~N번 빈 대기 슬롯으로 초기화
         initDrawState();
+        ui.draw.slotMode = true;
+        ui.draw.totalSlots = state.participants.length;
         renderDrawGrid();
 
-        await runRadarCountdown('전체 참가자 발표 순번을 추첨합니다...');
+        // 2. 10초 레이더 카운트다운
+        const finishedCountdown = await runRadarCountdown('10초 후 1번 발표자부터 순서대로 공개됩니다!', 10, token);
+        if (!finishedCountdown || token !== ui.draw.cancelToken) {
+          ui.draw.isRunning = false;
+          return;
+        }
 
+        // 3. 피셔-예이츠 무작위 셔플
         const pool = ui.draw.remainingList.slice();
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -2097,14 +2233,63 @@
           pool[i] = pool[j];
           pool[j] = tmp;
         }
-        ui.draw.drawnList = pool;
+
+        const progBanner = document.getElementById('drawProgressBanner');
+        const progText = document.getElementById('drawProgressText');
+        progBanner.classList.remove('hidden');
+
+        // 4. 1번부터 N번까지 한 자리씩 순차 채우기
+        for (let i = 0; i < pool.length; i++) {
+          if (token !== ui.draw.cancelToken) {
+            ui.draw.isRunning = false;
+            progBanner.classList.add('hidden');
+            return;
+          }
+
+          const picked = pool[i];
+          const slotEl = document.getElementById('drawSlot_' + i);
+
+          if (!ui.draw.skipReveal) {
+            progText.textContent = (i + 1) + '번 발표자 배정 중... (' + (i + 1) + ' / ' + pool.length + ')';
+            if (slotEl) {
+              slotEl.classList.add('slot-highlight');
+              slotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            playTone(480 + Math.min(i * 18, 420), 0.08, 'sine');
+            await new Promise(function (r) { setTimeout(r, 170); });
+          }
+
+          if (token !== ui.draw.cancelToken) {
+            ui.draw.isRunning = false;
+            progBanner.classList.add('hidden');
+            return;
+          }
+
+          ui.draw.drawnList.push(picked);
+          if (slotEl) {
+            slotEl.className = 'draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2';
+            slotEl.innerHTML = buildConfirmedDrawCardInner(picked, i + 1);
+          }
+
+          if (!ui.draw.skipReveal) {
+            playTone(720 + Math.min(i * 15, 340), 0.12, 'triangle');
+            await new Promise(function (r) { setTimeout(r, 270); });
+          }
+        }
+
         ui.draw.remainingList = [];
-        renderDrawGrid();
         ui.draw.isRunning = false;
+        progBanner.classList.add('hidden');
+        document.getElementById('drawCompleteBanner').classList.remove('hidden');
+        playFanfare();
       }
 
       async function handleDrawOne() {
         if (ui.draw.isRunning) return;
+        if (ui.draw.slotMode) {
+          initDrawState();
+          renderDrawGrid();
+        }
         if (ui.draw.remainingList.length === 0) {
           initDrawState();
           renderDrawGrid();
@@ -2538,8 +2723,13 @@
         });
         document.getElementById('btnDrawAll').addEventListener('click', handleDrawAll);
         document.getElementById('btnDrawOne').addEventListener('click', handleDrawOne);
+        document.getElementById('btnSkipReveal').addEventListener('click', function () {
+          ui.draw.skipReveal = true;
+        });
         document.getElementById('btnDrawReset').addEventListener('click', function () {
-          if (ui.draw.isRunning) return;
+          ui.draw.cancelToken++;
+          ui.draw.isRunning = false;
+          ui.draw.skipReveal = false;
           initDrawState();
           renderDrawGrid();
         });
