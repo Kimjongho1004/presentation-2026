@@ -82,7 +82,7 @@
     .top-btn:hover { background: rgba(255,255,255,0.25); }
 
     /* Container & Cards */
-    .container { max-width: 1360px; margin: 0 auto; padding: 24px 20px 60px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 64px; }
     .card {
       background: #fff; border-radius: 18px; border: 1px solid var(--slate-200);
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); padding: 24px;
@@ -141,7 +141,6 @@
     .badge-green { background: var(--green-100); color: #166534; }
     .badge-red { background: var(--red-100); color: #991b1b; }
     .badge-amber { background: var(--amber-100); color: #92400e; }
-    .badge-purple { background: var(--purple-100); color: #5b21b6; }
     .info-box {
       background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: 12px;
       padding: 14px 16px; font-size: 13px; color: var(--slate-700);
@@ -165,6 +164,12 @@
     .avatar-sm { width: 34px; height: 34px; font-size: 12px; }
     .avatar-md { width: 42px; height: 42px; font-size: 14px; }
     .avatar-lg { width: 64px; height: 64px; font-size: 20px; cursor: pointer; border-color: var(--blue-500); }
+    .avatar-draw {
+      width: 62px; height: 62px; font-size: 20px;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      background: #1e293b; color: #e2e8f0;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+    }
 
     /* Judge Workspace */
     .judge-toolbar {
@@ -226,9 +231,7 @@
     }
     .criteria-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .criteria-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
-    .cat-pill {
-      padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #fff;
-    }
+    .cat-pill { padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #fff; }
     .cat-pres { background: #1d4ed8; }
     .cat-ppt { background: #6d28d9; }
     .cat-att { background: #0f766e; }
@@ -262,9 +265,7 @@
     /* Ranking Table */
     .judge-status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (max-width: 900px) { .judge-status-grid { grid-template-columns: repeat(2, 1fr); } }
-    .status-card {
-      background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px 16px;
-    }
+    .status-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px 16px; }
     .table-wrap { overflow-x: auto; }
     table.rank-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     table.rank-table th, table.rank-table td {
@@ -274,23 +275,35 @@
     table.rank-table tbody tr { cursor: pointer; transition: background 0.12s; }
     table.rank-table tbody tr:hover { background: var(--blue-50); }
     .td-student { display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 800; white-space: nowrap; }
-    .award-pill {
-      display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap;
-    }
+    .award-pill { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap; }
     .award-1 { background: #fef08a; color: #854d0e; }
     .award-2 { background: #e2e8f0; color: #334155; }
     .award-3 { background: #ffedd5; color: #9a3412; }
     .award-4 { background: #eff6ff; color: #1d4ed8; }
 
-    /* Draw Stage */
+    /* ==================== Draw Stage & Projector Mode ==================== */
+    body.projector-mode { background: #0b132b; }
+    body.projector-mode .topbar,
+    body.projector-mode .admin-header-bar { display: none !important; }
+    body.projector-mode .container { max-width: none; padding: 0; }
+    body.projector-mode .draw-stage {
+      min-height: 100vh; border-radius: 0; border: none; padding: 24px 36px 76px;
+    }
+    body.projector-mode .avatar-draw { width: 70px; height: 70px; font-size: 22px; }
+    body.projector-mode .draw-name-main { font-size: 25px; }
+    body.projector-mode .draw-name-dept { font-size: 14px; }
+    body.projector-mode .order-tag { font-size: 13px; padding: 4px 11px; }
+
     .draw-stage {
       background: linear-gradient(145deg, #0b132b 0%, #111c3a 55%, #0f172a 100%);
-      color: #fff; border-radius: 20px; padding: 24px; border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35); position: relative;
+      color: #fff; border-radius: 20px; padding: 22px 24px 28px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+      position: relative;
+      overflow: hidden;
     }
-    .draw-stage:fullscreen { border-radius: 0; padding: 28px 36px; overflow-y: auto; }
     .draw-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;
     }
     .draw-pill {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
@@ -305,69 +318,239 @@
     .draw-btn:hover { background: rgba(255,255,255,0.18); }
     .draw-btn-cyan { background: linear-gradient(90deg, #0284c7, #06b6d4); border-color: #38bdf8; }
     .draw-btn-purple { background: linear-gradient(90deg, #6366f1, #8b5cf6); border-color: #a78bfa; }
+
     .draw-confirm-banner {
       background: rgba(22, 163, 74, 0.16); border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+      border-radius: 14px; padding: 10px 16px; margin-bottom: 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .draw-countdown-box {
-      background: rgba(2, 6, 23, 0.72); border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px; padding: 26px 20px; margin-bottom: 18px; text-align: center;
-    }
-    .countdown-num {
-      font-size: 74px; font-weight: 900; line-height: 1; color: #38bdf8;
-      text-shadow: 0 0 28px rgba(56, 189, 248, 0.7);
-    }
-    .countdown-num.urgent { color: #fb923c; text-shadow: 0 0 32px rgba(251, 146, 60, 0.85); transform: scale(1.08); }
-    .countdown-ticker {
-      margin-top: 12px; font-size: 20px; font-weight: 800; color: #e2e8f0; min-height: 30px;
-    }
-    .draw-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
-    }
-    @media (max-width: 1200px) { .draw-grid { grid-template-columns: repeat(4, 1fr); } }
-    @media (max-width: 780px) { .draw-grid { grid-template-columns: repeat(2, 1fr); } }
-    .draw-card {
-      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
-      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
-    }
-    .draw-card.empty { border-style: dashed; border-color: rgba(148, 163, 184, 0.3); opacity: 0.75; }
-    .draw-card.just-revealed { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.5); transform: scale(1.03); }
-    .draw-card.clickable { cursor: pointer; }
-    .draw-card.clickable:hover { transform: translateY(-2px); border-color: #38bdf8; box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28); }
-    .draw-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .order-tag {
-      background: #0284c7; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 3px 9px; border-radius: 7px;
-    }
-    .confirm-tag { font-size: 11px; font-weight: 700; color: #38bdf8; }
-    .draw-student-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .draw-student-name { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .draw-orig { font-size: 11px; color: #94a3b8; }
 
-    /* Presentation Launcher Badges & Bar (Integrated v2) */
-    .ppt-launch-badge {
-      margin-top: 2px; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    /* Clean Large Card Grid */
+    .draw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    @media (max-width: 1200px) { .draw-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 860px) { .draw-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 580px) { .draw-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .draw-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(56, 189, 248, 0.34);
+      border-radius: 16px;
+      padding: 13px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
-    .ppt-launch-badge.ready { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
-    .ppt-launch-badge.done { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
-    .ppt-launch-badge.missing { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px dashed rgba(148, 163, 184, 0.35); }
+    .draw-card.empty {
+      border-style: dashed; border-color: rgba(148, 163, 184, 0.28); opacity: 0.72;
+      min-height: 118px; justify-content: space-between;
+    }
+    .draw-card.just-revealed {
+      border-color: #38bdf8;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.65);
+      transform: scale(1.035);
+    }
+    .draw-card.clickable { cursor: pointer; }
+    .draw-card.clickable:hover {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      background: rgba(18, 33, 62, 0.96);
+      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.25);
+    }
+    .draw-card.is-done {
+      background: rgba(12, 34, 28, 0.72);
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+    .draw-card.is-done .draw-student-body { opacity: 0.6; }
+    .draw-card.is-done:hover .draw-student-body { opacity: 0.9; }
+
+    .draw-card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 26px;
+    }
+    .order-tag {
+      background: #0284c7; color: #fff; font-size: 12px; font-weight: 800;
+      padding: 3px 10px; border-radius: 8px; letter-spacing: -0.2px;
+    }
+    .draw-card.is-done .order-tag { background: #15803d; }
+
+    .done-toggle-btn {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.6);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .done-toggle-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.8);
+      transform: scale(1.04);
+    }
+
+    .draw-student-body {
+      display: flex; align-items: center; gap: 13px; min-width: 0; transition: opacity 0.15s;
+    }
+    .draw-name-wrap { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+    .draw-name-dept {
+      font-size: 13px; font-weight: 700; color: #93c5fd; line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .draw-name-main {
+      font-size: 22px; font-weight: 900; color: #ffffff; letter-spacing: -0.3px; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ==================== Radar Film-Leader Countdown Overlay ==================== */
+    .radar-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9992;
+      background: rgba(11, 20, 38, 0.76);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      animation: radarFadeIn 0.25s ease-out;
+    }
+    @keyframes radarFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .radar-hud {
+      position: relative;
+      width: min(64vw, 64vh, 410px);
+      height: min(64vw, 64vh, 410px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radar-crosshair-v {
+      position: absolute;
+      top: -42px; bottom: -42px; left: 50%;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.42) 15%, rgba(56, 189, 248, 0.42) 85%, transparent 100%);
+      pointer-events: none;
+    }
+    .radar-crosshair-h {
+      position: absolute;
+      left: -42px; right: -42px; top: 50%;
+      height: 1px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.42) 15%, rgba(56, 189, 248, 0.42) 85%, transparent 100%);
+      pointer-events: none;
+    }
+    .radar-outer-circle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.34);
+      background: radial-gradient(circle, rgba(14, 116, 144, 0.24) 0%, rgba(14, 116, 144, 0.16) 68%, rgba(34, 211, 238, 0.22) 100%);
+      box-shadow: 0 0 60px rgba(6, 182, 212, 0.2), inset 0 0 40px rgba(34, 211, 238, 0.12);
+      overflow: hidden;
+    }
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(34, 211, 238, 0.44) 0deg,
+        rgba(34, 211, 238, 0.22) 28deg,
+        rgba(34, 211, 238, 0.06) 62deg,
+        rgba(34, 211, 238, 0) 92deg,
+        transparent 360deg
+      );
+      animation: radarSpin 1s linear infinite;
+    }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-inner-dashed {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(56, 189, 248, 0.5);
+      pointer-events: none;
+    }
+    .radar-pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, 0.7);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .radar-pulse-ring.pulse { animation: radarPulse 0.85s ease-out; }
+    @keyframes radarPulse {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    .radar-number {
+      position: relative;
+      z-index: 2;
+      font-family: 'Pretendard', 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
+      font-size: clamp(104px, 19vh, 172px);
+      font-weight: 900;
+      line-height: 1;
+      color: #22d3ee;
+      text-shadow:
+        0 0 22px rgba(34, 211, 238, 0.9),
+        0 0 54px rgba(6, 182, 212, 0.65),
+        0 0 90px rgba(14, 165, 233, 0.35);
+      user-select: none;
+    }
+    .radar-number.tick { animation: numPop 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .radar-number.urgent {
+      color: #67e8f9;
+      text-shadow:
+        0 0 28px rgba(34, 211, 238, 1),
+        0 0 70px rgba(34, 211, 238, 0.85),
+        0 0 120px rgba(6, 182, 212, 0.65);
+    }
+    @keyframes numPop {
+      0% { transform: scale(1.24); opacity: 0.55; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .radar-footer { display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
+    .radar-ticker {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      font-size: 17px;
+      font-weight: 800;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    /* Presentation Launcher Floating Bar */
     #pptLauncherBar {
       position: fixed; right: 18px; bottom: 18px; z-index: 9990;
       display: none; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 10px 14px; border-radius: 14px;
-      background: rgba(15, 23, 42, 0.96); color: #f8fafc;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); font-size: 13px;
+      padding: 9px 14px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); font-size: 12px;
     }
-    #pptLauncherBar .ppt-dot { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+    #pptLauncherBar .ppt-dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
     #pptLauncherBar.connected .ppt-dot { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
     #pptLauncherBar.local-mode .ppt-dot { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
     #pptLauncherBar button {
       background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     #pptLauncherBar button.primary { background: #0284c7; border-color: #38bdf8; }
     #pptLauncherBar button:hover { background: rgba(56, 189, 248, 0.35); }
@@ -384,9 +567,7 @@
       text-align: center; background: var(--blue-50); cursor: pointer; transition: all 0.15s;
     }
     .drop-zone.dragover { background: var(--blue-100); border-color: var(--navy-800); }
-    .photo-preview-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px;
-    }
+    .photo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
     .photo-tile {
       background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px;
       padding: 10px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -419,7 +600,7 @@
       background: #fff; touch-action: none; cursor: crosshair;
     }
     #appToast {
-      position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
       z-index: 9999; background: #0f172a; color: #fff; padding: 12px 20px;
       border-radius: 12px; border: 1px solid #38bdf8; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
       font-size: 14px; font-weight: 700; display: none; max-width: 92vw; text-align: center;
@@ -466,7 +647,6 @@
       </div>
 
       <div class="home-grid">
-        <!-- 심사위원 입장 -->
         <div class="card">
           <div class="section-head">
             <div class="icon-box icon-blue">👤</div>
@@ -485,7 +665,6 @@
           </div>
         </div>
 
-        <!-- 담당자 집계실 -->
         <div class="card">
           <div class="section-head">
             <div class="icon-box icon-dark">📊</div>
@@ -526,7 +705,6 @@
         </div>
       </div>
 
-      <!-- 분할 모드 -->
       <div id="judgeSplitWrap" class="judge-split">
         <aside class="student-list-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
@@ -539,7 +717,6 @@
         <div id="judgeScorePanel" class="score-panel"></div>
       </div>
 
-      <!-- 전체 스크롤 모드 -->
       <div id="judgeScrollWrap" class="hidden" style="display:flex;flex-direction:column;gap:16px;"></div>
     </section>
 
@@ -586,50 +763,67 @@
         </div>
       </div>
 
-      <!-- 탭 2: 발표 순번 추첨 (+ 발표자료 원클릭 실행 연동) -->
+      <!-- 탭 2: 발표 순번 추첨 (+ 대형 카드 & 레이더 카운트다운) -->
       <div id="admin-tab-draw" class="hidden">
         <div id="drawStage" class="draw-stage">
           <div class="draw-top">
             <div>
-              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
                 <span class="draw-pill">RANDOM ORDER DRAW</span>
-                <h2 style="font-size:21px;font-weight:900;">🎲 발표 순번 랜덤 추첨</h2>
+                <h2 style="font-size:21px;font-weight:900;">🎲 발표 순번표</h2>
               </div>
-              <div id="drawSubDesc" style="font-size:13px;color:#94a3b8;">등록된 참가자의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다. 카드를 클릭하면 발표자료가 바로 실행됩니다.</div>
+              <div id="drawSubDesc" style="font-size:13px;color:#94a3b8;">학생 카드를 클릭하면 발표자료가 바로 실행됩니다.</div>
             </div>
             <div class="draw-actions">
               <button type="button" id="btnToggleSound" class="draw-btn" onclick="toggleDrawSound()">🔊 효과음 ON</button>
               <button type="button" class="draw-btn draw-btn-cyan" onclick="startBatchDraw()">⚡ 전체 일괄 추첨 (10초)</button>
-              <button type="button" class="draw-btn draw-btn-purple" onclick="drawOneByOne()">🎲 1명씩 긴장감 추첨</button>
-              <button type="button" class="draw-btn" onclick="toggleDrawFullscreen()">⛶ 프로젝터 전체화면</button>
+              <button type="button" class="draw-btn draw-btn-purple" onclick="drawOneByOne()">🎲 1명씩 추첨</button>
+              <button type="button" id="btnProjectorFs" class="draw-btn" onclick="toggleDrawFullscreen()">⛶ 프로젝터 전체화면</button>
               <button type="button" class="draw-btn" onclick="resetDrawStage()">↺ 추첨 초기화</button>
             </div>
           </div>
 
-          <!-- 10초 레이더 카운트다운 -->
-          <div id="drawCountdownBox" class="draw-countdown-box hidden">
-            <div style="font-size:13px;font-weight:700;color:#7dd3fc;margin-bottom:8px;">발표 순번 무작위 추첨 진행 중...</div>
-            <div id="drawCountdownNum" class="countdown-num">10</div>
-            <div id="drawCountdownTicker" class="countdown-ticker">참가자 셔플 중...</div>
-            <div style="margin-top:14px;">
-              <button type="button" class="draw-btn" onclick="skipDrawAnimation()">⏩ 즉시 전체 공개</button>
-            </div>
-          </div>
-
-          <!-- 추첨 완료 확정 배너 -->
           <div id="drawConfirmBanner" class="draw-confirm-banner hidden">
-            <div style="font-size:14px;font-weight:800;color:#86efac;">✓ 모든 참가자의 발표 순번 추첨이 완료되었습니다! (학생 카드 클릭 시 발표자료 실행)</div>
+            <div style="font-size:14px;font-weight:800;color:#86efac;">✓ 발표 순번 추첨이 완료되었습니다!</div>
             <button type="button" class="btn btn-success btn-sm" onclick="applyDrawOrderToSystem()">✓ 이 순번을 심사 시스템에 확정 반영</button>
           </div>
 
           <div id="drawCardsGrid" class="draw-grid"></div>
+
+          <!-- 10초 레이더 필름 카운트다운 오버레이 -->
+          <div id="drawRadarOverlay" class="radar-overlay hidden">
+            <div class="radar-hud">
+              <div class="radar-crosshair-v"></div>
+              <div class="radar-crosshair-h"></div>
+              <div class="radar-outer-circle">
+                <div class="radar-sweep"></div>
+              </div>
+              <div class="radar-inner-dashed"></div>
+              <div id="radarPulseRing" class="radar-pulse-ring"></div>
+              <div id="drawCountdownNum" class="radar-number">10</div>
+            </div>
+            <div class="radar-footer">
+              <div id="drawCountdownTicker" class="radar-ticker">참가자 무작위 추첨 중...</div>
+              <button type="button" class="draw-btn" onclick="skipDrawAnimation()">⏩ 즉시 전체 공개</button>
+            </div>
+          </div>
+
+          <!-- 발표자료 원클릭 실행 플로팅 바 -->
+          <div id="pptLauncherBar">
+            <span class="ppt-dot"></span>
+            <span id="pptLauncherStatus">발표자료 미연결</span>
+            <button type="button" id="pptBtnPickFolder" class="primary">폴더 선택</button>
+            <button type="button" id="pptBtnRefresh">실행기 재연결</button>
+            <button type="button" id="pptBtnFiles">파일 목록</button>
+            <button type="button" id="pptBtnResetDone">완료 초기화</button>
+            <input type="file" id="pptFolderInput" webkitdirectory directory multiple class="hidden" />
+          </div>
         </div>
       </div>
 
       <!-- 탭 3: 명단·심사위원·사진 설정 -->
       <div id="admin-tab-settings" class="hidden">
         <div class="settings-grid">
-          <!-- 1. 참가자 명단 -->
           <div class="card settings-section">
             <h3>1. 참가자 명단 관리</h3>
             <p class="settings-desc">한 줄에 한 명씩 입력하세요. (예: 기계 김종문) 저장 시 모든 심사위원 태블릿에 자동 반영됩니다.</p>
@@ -639,7 +833,6 @@
             </div>
           </div>
 
-          <!-- 2. 심사위원 및 PIN -->
           <div class="card settings-section">
             <h3>2. 심사위원 및 비밀번호(PIN) 설정</h3>
             <p class="settings-desc">심사위원 성함과 개별 4자리 PIN, 관리자 PIN을 설정합니다.</p>
@@ -653,7 +846,6 @@
             </div>
           </div>
 
-          <!-- 3. 학생 사진 일괄 등록 -->
           <div class="card settings-section">
             <h3>3. 학생 사진 일괄 등록 및 태블릿 동기화</h3>
             <p class="settings-desc">GitHub에는 사진이 업로드되지 않으며, 자동 축소 압축(200×200px JPEG, 장당 약 10KB) 후 Firebase를 통해 태블릿에 즉시 동기화됩니다. 대회 종료 후 <b>[사진 전체 삭제]</b>로 서버에서 즉시 파기할 수 있습니다.</p>
@@ -675,7 +867,6 @@
             <div id="photoPreviewGrid" class="photo-preview-grid"></div>
           </div>
 
-          <!-- 4. 모의 테스트 및 점수 초기화 -->
           <div class="card settings-section">
             <h3>4. 모의 테스트 및 점수 초기화</h3>
             <p class="settings-desc"><b>[테스트 점수 채우기]</b>는 7개 세부 항목 및 동점자 처리 검증용 점수를 생성하며, <b>[전체 점수 초기화]</b>는 명단·심사위원·사진은 유지하고 점수와 서명만 초기화합니다.</p>
@@ -689,19 +880,7 @@
     </section>
   </main>
 
-  <!-- ==================== 발표자료 원클릭 실행 플로팅 바 (추첨 화면 전용) ==================== -->
-  <div id="pptLauncherBar">
-    <span class="ppt-dot"></span>
-    <span id="pptLauncherStatus">발표자료 미연결</span>
-    <button type="button" id="pptBtnPickFolder" class="primary">폴더 선택(PDF·영상)</button>
-    <button type="button" id="pptBtnRefresh">실행기 재연결</button>
-    <button type="button" id="pptBtnFiles">파일 목록</button>
-    <button type="button" id="pptBtnResetDone">완료 초기화</button>
-    <input type="file" id="pptFolderInput" webkitdirectory directory multiple class="hidden" />
-  </div>
-
   <!-- ==================== 모달 모음 ==================== -->
-  <!-- 심사위원 PIN 입력 모달 -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:400px;">
       <div class="modal-hdr">
@@ -719,7 +898,6 @@
     </div>
   </div>
 
-  <!-- 자필 서명 및 최종 전송 모달 -->
   <div id="signModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-hdr">
@@ -737,7 +915,6 @@
     </div>
   </div>
 
-  <!-- 참가자 세부 채점 내역 모달 -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal-box wide">
       <div class="modal-hdr">
@@ -754,7 +931,6 @@
     </div>
   </div>
 
-  <!-- 사진 확대 모달 -->
   <div id="photoModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('photoModal')">
     <div class="modal-box" style="max-width:360px;text-align:center;">
       <div class="modal-hdr">
@@ -767,18 +943,16 @@
     </div>
   </div>
 
-  <!-- 발표자료 파일 목록 모달 -->
   <div id="pptFileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('pptFileModal')">
     <div class="modal-box">
       <div class="modal-hdr" style="background:var(--navy-800);color:#fff;">
-        <strong>인식된 발표자료 목록 (클릭 시 즉시 실행)</strong>
+        <strong id="pptFileModalTitle">인식된 발표자료 목록 (클릭 시 즉시 실행)</strong>
         <button type="button" class="close-x" style="background:rgba(255,255,255,0.15);color:#fff;border:none;" onclick="closeModal('pptFileModal')">✕</button>
       </div>
       <div id="pptFileModalBody" class="modal-body"></div>
     </div>
   </div>
 
-  <!-- 커스텀 알림/확인 모달 -->
   <div id="customDialogModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-hdr">
@@ -834,11 +1008,11 @@
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let serverRawKeys = { studentsKey: 'students' };
     let photosMap = {};
-    let currentView = 'home'; // home | judge | admin
+    let currentView = 'home';
     let currentJudgeId = null;
     let currentStudentId = null;
-    let judgeViewMode = 'split'; // split | scroll
-    let adminTab = 'rank'; // rank | draw | settings
+    let judgeViewMode = 'split';
+    let adminTab = 'rank';
     let pendingJudgeId = null;
     let lastServerHash = '';
     let isSaving = false;
@@ -848,11 +1022,12 @@
     let drawSlots = [];
     let drawAnimating = false;
     let drawCompleted = false;
+    let drawNeedsConfirm = false;
     let drawTimers = [];
     let drawPendingResult = [];
     let audioCtx = null;
 
-    // 발표자료 연동 상태 (v2)
+    // 발표자료 연동 상태
     const ALLOWED_EXTS = new Set(['pptx', 'ppt', 'ppsx', 'pps', 'pdf', 'mp4', 'mov', 'avi', 'wmv', 'show', 'hwp', 'hwpx', 'jpg', 'jpeg', 'png']);
     const BROWSER_VIEWABLE = new Set(['pdf', 'mp4', 'mov', 'jpg', 'jpeg', 'png']);
     const EXT_PRIORITY = { pptx: 1, ppsx: 2, ppt: 3, pdf: 4, mp4: 5, show: 6, mov: 7 };
@@ -870,13 +1045,21 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function formatStudentNameParts(fullName) {
+      const clean = nfc(fullName || '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return { dept: parts.slice(0, -1).join(' '), name: parts[parts.length - 1] };
+      }
+      return { dept: '', name: clean };
+    }
     function showToast(msg, isError) {
       const el = document.getElementById('appToast');
       el.textContent = msg;
       el.style.borderColor = isError ? '#f87171' : '#38bdf8';
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
     }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -957,7 +1140,7 @@
       openModal('photoModal');
     }
 
-    // ================= 4. Firebase 동기화 (스키마 호환) =================
+    // ================= 4. Firebase 동기화 =================
     function normalizeLoadedState(raw) {
       if (!raw || typeof raw !== 'object') return JSON.parse(JSON.stringify(DEFAULT_STATE));
       const studentsRaw = Array.isArray(raw.students) ? raw.students : (Array.isArray(raw.participants) ? raw.participants : DEFAULT_STATE.students);
@@ -1026,10 +1209,7 @@
           await syncPhotosFromServer(false);
         }
 
-        // 발표 순번 추첨 탭 활성 중에는 깜빡임 방지 (재렌더링 차단)
-        if (isPolling && currentView === 'admin' && adminTab === 'draw') return;
-        // 설정 탭에서 사용자가 입력 중일 때는 덮어쓰기 방지
-        if (isPolling && currentView === 'admin' && adminTab === 'settings') return;
+        if (isPolling && currentView === 'admin' && (adminTab === 'draw' || adminTab === 'settings')) return;
 
         renderCurrentViewSafe(false);
       } catch {
@@ -1108,18 +1288,9 @@
         });
         const avg = state.judges.length ? (totalSum / state.judges.length) : 0;
         return {
-          student: st,
-          orderNum: idx + 1,
-          perJudge,
-          totalSum,
-          presSum,
-          pptSum,
-          attSum,
-          avg,
-          scoredJudgeCount,
-          rank: idx + 1,
-          isTie: false,
-          award: ''
+          student: st, orderNum: idx + 1, perJudge,
+          totalSum, presSum, pptSum, attSum, avg, scoredJudgeCount,
+          rank: idx + 1, isTie: false, award: ''
         };
       });
 
@@ -1163,11 +1334,13 @@
       document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
       document.getElementById('view-judge').classList.toggle('hidden', viewName !== 'judge');
       document.getElementById('view-admin').classList.toggle('hidden', viewName !== 'admin');
+      if (viewName !== 'admin') document.body.classList.remove('projector-mode');
       updateLauncherBarVisibility();
       renderCurrentViewSafe(true);
     }
     function exitToHome() {
       currentJudgeId = null;
+      if (document.fullscreenElement) document.exitFullscreen?.();
       showView('home');
     }
     function renderCurrentViewSafe(allowDrawRender) {
@@ -1259,11 +1432,8 @@
       document.getElementById('judgeProgressText').textContent = `${doneCount} / ${totalN}명 (${pct}%)`;
       document.getElementById('judgeProgressBar').style.width = pct + '%';
 
-      if (judgeViewMode === 'split') {
-        renderJudgeSplit(judge);
-      } else {
-        renderJudgeScroll(judge);
-      }
+      if (judgeViewMode === 'split') renderJudgeSplit(judge);
+      else renderJudgeScroll(judge);
     }
     function renderJudgeSplit(judge) {
       const listEl = document.getElementById('judgeStudentList');
@@ -1386,26 +1556,18 @@
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#0f172a';
-
       const getPos = e => {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+        return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
       };
       canvas.addEventListener('pointerdown', e => {
-        signDrawing = true;
-        signHasInk = true;
+        signDrawing = true; signHasInk = true;
         canvas.setPointerCapture(e.pointerId);
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
+        const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
       });
       canvas.addEventListener('pointermove', e => {
         if (!signDrawing) return;
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
+        const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke();
       });
       const endDraw = () => { signDrawing = false; };
       canvas.addEventListener('pointerup', endDraw);
@@ -1425,12 +1587,8 @@
       openModal('signModal');
     }
     async function submitJudgeFinal() {
-      if (!signHasInk) {
-        showToast('서명란에 자필 서명을 입력해 주세요.', true);
-        return;
-      }
-      const dataUrl = document.getElementById('signCanvas').toDataURL('image/png');
-      state.signatures[currentJudgeId] = dataUrl;
+      if (!signHasInk) { showToast('서명란에 자필 서명을 입력해 주세요.', true); return; }
+      state.signatures[currentJudgeId] = document.getElementById('signCanvas').toDataURL('image/png');
       state.submitted[currentJudgeId] = new Date().toLocaleTimeString('ko-KR');
       await saveToServer(false);
       closeModal('signModal');
@@ -1443,6 +1601,7 @@
       adminTab = tab;
       updateAdminTabButtons();
       updateLauncherBarVisibility();
+      if (tab !== 'draw') document.body.classList.remove('projector-mode');
       if (tab === 'rank') renderAdminRank();
       else if (tab === 'draw') {
         initDrawSlotsIfEmpty();
@@ -1458,7 +1617,6 @@
       });
     }
     function renderAdminRank() {
-      // 심사위원별 진행 현황
       const statusGrid = document.getElementById('adminJudgeStatusGrid');
       statusGrid.innerHTML = state.judges.map((j, idx) => {
         const doneN = state.students.filter(st => getStudentJudgeStats(j.id, st.id).complete).length;
@@ -1475,9 +1633,7 @@
           </div>`;
       }).join('');
 
-      // 테이블 헤더
-      const headEl = document.getElementById('rankTableHead');
-      headEl.innerHTML = `
+      document.getElementById('rankTableHead').innerHTML = `
         <th>순위</th>
         <th>시상 등급</th>
         <th>순번</th>
@@ -1487,8 +1643,7 @@
         <th>평균</th>`;
 
       const rankings = computeRankings();
-      const bodyEl = document.getElementById('rankTableBody');
-      bodyEl.innerHTML = rankings.map(r => {
+      document.getElementById('rankTableBody').innerHTML = rankings.map(r => {
         let awardCls = '';
         if (r.award.startsWith('1등')) awardCls = 'award-1';
         else if (r.award.startsWith('2등')) awardCls = 'award-2';
@@ -1523,30 +1678,21 @@
       if (!st) return;
       document.getElementById('detailModalPhoto').innerHTML = renderAvatarHtml(st, 'avatar-md', true);
       document.getElementById('detailModalTitle').textContent = `${orderNum}번 ${st.name} — 7개 세부 항목 점수`;
-
       const judgeTotals = state.judges.map(j => getStudentJudgeStats(j.id, st.id).total);
-      let rowsHtml = CRITERIA.map((c, idx) => {
-        const cells = state.judges.map(j => {
-          const v = getCritVal(getScoreObj(j.id, st.id), c, idx);
-          return `<td><b>${v !== null ? v : '-'}</b></td>`;
-        }).join('');
-        return `
-          <tr>
-            <td style="color:var(--slate-500);font-weight:700;">${c.cat}</td>
-            <td style="text-align:left;font-weight:800;">${c.name}</td>
-            ${cells}
-          </tr>`;
-      }).join('');
-
+      const rowsHtml = CRITERIA.map((c, idx) => `
+        <tr>
+          <td style="color:var(--slate-500);font-weight:700;">${c.cat}</td>
+          <td style="text-align:left;font-weight:800;">${c.name}</td>
+          ${state.judges.map(j => {
+            const v = getCritVal(getScoreObj(j.id, st.id), c, idx);
+            return `<td><b>${v !== null ? v : '-'}</b></td>`;
+          }).join('')}
+        </tr>`).join('');
       document.getElementById('detailModalBody').innerHTML = `
         <div class="table-wrap">
           <table class="rank-table">
             <thead>
-              <tr>
-                <th>구분</th>
-                <th style="text-align:left;">세부 항목</th>
-                ${state.judges.map(j => `<th>${escapeHtml(j.name)}</th>`).join('')}
-              </tr>
+              <tr><th>구분</th><th style="text-align:left;">세부 항목</th>${state.judges.map(j => `<th>${escapeHtml(j.name)}</th>`).join('')}</tr>
             </thead>
             <tbody>
               ${rowsHtml}
@@ -1564,20 +1710,12 @@
       const headers = ['순위', '협의여부', '시상등급', '순번', '참가자', ...state.judges.map(j => j.name), '발표력총점', '주제구성총점', '태도총점', '총점', '평균'];
       const lines = [headers.join(',')];
       rankings.forEach(r => {
-        const vals = [
-          r.totalSum > 0 ? r.rank : '-',
-          r.isTie ? '협의필요' : '',
-          r.award,
-          r.orderNum,
+        lines.push([
+          r.totalSum > 0 ? r.rank : '-', r.isTie ? '협의필요' : '', r.award, r.orderNum,
           '"' + r.student.name.replace(/"/g, '""') + '"',
           ...state.judges.map(j => r.perJudge[j.id]?.total ?? 0),
-          r.presSum,
-          r.pptSum,
-          r.attSum,
-          r.totalSum,
-          r.avg.toFixed(1)
-        ];
-        lines.push(vals.join(','));
+          r.presSum, r.pptSum, r.attSum, r.totalSum, r.avg.toFixed(1)
+        ].join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1586,7 +1724,7 @@
       a.click();
     }
 
-    // ================= 10. 발표 순번 추첨 (10초 카운트다운 + 순차 공개) =================
+    // ================= 10. 발표 순번 추첨 (레이더 카운트다운 + 순차 공개) =================
     function playBeep(freq, dur, type) {
       if (!drawSoundOn) return;
       try {
@@ -1608,9 +1746,20 @@
       document.getElementById('btnToggleSound').textContent = drawSoundOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
     }
     function toggleDrawFullscreen() {
-      const stage = document.getElementById('drawStage');
-      if (!document.fullscreenElement) stage.requestFullscreen?.();
-      else document.exitFullscreen?.();
+      const entering = !document.body.classList.contains('projector-mode');
+      if (entering) {
+        document.body.classList.add('projector-mode');
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      } else {
+        document.body.classList.remove('projector-mode');
+        if (document.fullscreenElement) document.exitFullscreen?.();
+      }
+      updateProjectorButtonLabel();
+    }
+    function updateProjectorButtonLabel() {
+      const btn = document.getElementById('btnProjectorFs');
+      if (!btn) return;
+      btn.textContent = document.body.classList.contains('projector-mode') ? '✕ 전체화면 나가기' : '⛶ 프로젝터 전체화면';
     }
     function clearDrawTimers() {
       drawTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
@@ -1626,8 +1775,9 @@
       clearDrawTimers();
       drawAnimating = false;
       drawCompleted = false;
+      drawNeedsConfirm = false;
       drawSlots = Array(state.students.length).fill(null);
-      document.getElementById('drawCountdownBox').classList.add('hidden');
+      document.getElementById('drawRadarOverlay').classList.add('hidden');
       renderDrawStage();
     }
     function shuffleArray(arr) {
@@ -1638,45 +1788,57 @@
       }
       return copy;
     }
+    function triggerRadarTickVisual(sec) {
+      const numEl = document.getElementById('drawCountdownNum');
+      const pulseEl = document.getElementById('radarPulseRing');
+      numEl.textContent = sec;
+      numEl.classList.remove('tick');
+      pulseEl.classList.remove('pulse');
+      void numEl.offsetWidth;
+      numEl.classList.add('tick');
+      pulseEl.classList.add('pulse');
+      numEl.classList.toggle('urgent', sec <= 3);
+    }
     function startBatchDraw() {
       if (!state.students.length) return;
       clearDrawTimers();
       drawAnimating = true;
       drawCompleted = false;
-      drawSlots = Array(state.students.length).fill(null);
+      drawNeedsConfirm = true;
       drawPendingResult = shuffleArray(state.students);
+
+      // 레이더 오버레이 뒤로 학생 사진 카드들이 흐릿하게 비치도록 배경에 유지
+      if (drawSlots.every(x => !x)) {
+        drawSlots = state.students.map(s => ({ ...s }));
+      }
       renderDrawStage();
 
-      const box = document.getElementById('drawCountdownBox');
-      const numEl = document.getElementById('drawCountdownNum');
+      const overlay = document.getElementById('drawRadarOverlay');
       const tickerEl = document.getElementById('drawCountdownTicker');
-      box.classList.remove('hidden');
+      overlay.classList.remove('hidden');
 
       let sec = 10;
-      numEl.textContent = sec;
-      numEl.classList.remove('urgent');
-      playBeep(520, 0.1);
+      triggerRadarTickVisual(sec);
+      playBeep(520, 0.11);
 
       const rollInt = setInterval(() => {
         const rnd = state.students[Math.floor(Math.random() * state.students.length)];
         if (rnd) tickerEl.textContent = `🎲 ${rnd.name}`;
-      }, 85);
+      }, 90);
       drawTimers.push(rollInt);
 
       const countInt = setInterval(() => {
         sec--;
         if (sec > 0) {
-          numEl.textContent = sec;
-          if (sec <= 3) {
-            numEl.classList.add('urgent');
-            playBeep(880, 0.14, 'triangle');
-          } else {
-            playBeep(540, 0.09);
-          }
+          triggerRadarTickVisual(sec);
+          if (sec <= 3) playBeep(880, 0.14, 'triangle');
+          else playBeep(540, 0.1);
         } else {
           clearInterval(countInt);
           clearInterval(rollInt);
-          box.classList.add('hidden');
+          overlay.classList.add('hidden');
+          drawSlots = Array(state.students.length).fill(null);
+          renderDrawStage();
           revealSlotsSequentially(0);
         }
       }, 1000);
@@ -1693,12 +1855,12 @@
       drawSlots[idx] = drawPendingResult[idx];
       playBeep(660 + (idx % 6) * 45, 0.08);
       renderDrawStage(idx);
-      const t = setTimeout(() => revealSlotsSequentially(idx + 1), 300);
+      const t = setTimeout(() => revealSlotsSequentially(idx + 1), 280);
       drawTimers.push(t);
     }
     function skipDrawAnimation() {
       clearDrawTimers();
-      document.getElementById('drawCountdownBox').classList.add('hidden');
+      document.getElementById('drawRadarOverlay').classList.add('hidden');
       if (drawPendingResult.length === state.students.length) {
         drawSlots = drawPendingResult.slice();
       }
@@ -1711,6 +1873,7 @@
       if (drawSlots.length !== state.students.length || drawSlots.every(Boolean)) {
         drawSlots = Array(state.students.length).fill(null);
         drawCompleted = false;
+        drawNeedsConfirm = true;
       }
       const nextIdx = drawSlots.findIndex(x => !x);
       if (nextIdx === -1) return;
@@ -1734,7 +1897,7 @@
           playBeep(920, 0.16, 'triangle');
           renderDrawStage(nextIdx);
         }
-      }, 90);
+      }, 85);
       drawTimers.push(intId);
     }
     async function applyDrawOrderToSystem() {
@@ -1743,57 +1906,83 @@
         return;
       }
       state.students = drawSlots.map(s => ({ ...s }));
+      drawNeedsConfirm = false;
       await saveToServer(false);
+      renderDrawStage();
       showToast('추첨된 발표 순번이 모든 심사위원 태블릿에 확정 반영되었습니다!');
     }
     function renderDrawStage(highlightIdx) {
-      document.getElementById('drawSubDesc').textContent = `등록된 참가자 ${state.students.length}명의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다. 확정 카드를 클릭하면 학생 발표자료가 바로 실행됩니다.`;
-      document.getElementById('drawConfirmBanner').classList.toggle('hidden', !drawCompleted || drawAnimating);
+      document.getElementById('drawSubDesc').textContent = `총 ${state.students.length}명 · 카드 클릭 시 자료 실행, [✓ 발표 완료] 클릭 시 미발표로 되돌림`;
+      document.getElementById('drawConfirmBanner').classList.toggle('hidden', !(drawCompleted && drawNeedsConfirm && !drawAnimating));
 
       const grid = document.getElementById('drawCardsGrid');
       const total = state.students.length;
       if (drawSlots.length !== total) drawSlots = state.students.map(s => ({ ...s }));
+      const doneSet = getDoneSet();
 
       grid.innerHTML = drawSlots.map((st, idx) => {
         if (!st) {
           return `
             <div class="draw-card empty">
               <div class="draw-card-top">
-                <span class="order-tag">${idx + 1}번 발표</span>
-                <span style="font-size:11px;color:#64748b;">대기 중</span>
+                <span class="order-tag">${idx + 1}번</span>
+                <span style="font-size:12px;color:#64748b;font-weight:700;">대기 중</span>
               </div>
-              <div style="padding:14px 0;text-align:center;color:#64748b;font-weight:800;font-size:15px;">?</div>
+              <div style="padding:12px 0;text-align:center;color:#64748b;font-weight:900;font-size:22px;">?</div>
             </div>`;
         }
         const hlCls = highlightIdx === idx ? 'just-revealed' : '';
         const clickCls = !drawAnimating ? 'clickable' : '';
-        const badgeHtml = buildLauncherBadgeHtml(st.name);
+        const isDone = doneSet.has(nfc(st.name));
+        const doneCls = isDone ? 'is-done' : '';
+        const np = formatStudentNameParts(st.name);
+        const doneBtnHtml = isDone
+          ? `<button type="button" class="done-toggle-btn" title="클릭하면 미발표 상태로 되돌립니다" onclick="togglePresentedUndo(event, '${escapeHtml(st.name)}')">✓ 발표 완료</button>`
+          : '';
+
         return `
-          <div class="draw-card ${hlCls} ${clickCls}" data-draw-student="${escapeHtml(st.name)}" onclick="onDrawCardClick('${escapeHtml(st.name)}')">
+          <div class="draw-card ${hlCls} ${clickCls} ${doneCls}" data-draw-student="${escapeHtml(st.name)}" onclick="onDrawCardClick('${escapeHtml(st.name)}')">
             <div class="draw-card-top">
-              <span class="order-tag">${idx + 1}번 발표</span>
-              <span class="confirm-tag">✓ 확정</span>
+              <span class="order-tag">${idx + 1}번</span>
+              ${doneBtnHtml}
             </div>
-            <div class="draw-student-row">
-              ${renderAvatarHtml(st, 'avatar-sm', false)}
-              <div style="min-width:0;">
-                <div class="draw-student-name">${escapeHtml(st.name)}</div>
-                <div class="draw-orig">기존 ${st.origNum ?? (idx + 1)}번</div>
+            <div class="draw-student-body">
+              ${renderAvatarHtml(st, 'avatar-draw', false)}
+              <div class="draw-name-wrap">
+                ${np.dept ? `<span class="draw-name-dept">${escapeHtml(np.dept)}</span>` : ''}
+                <span class="draw-name-main">${escapeHtml(np.name)}</span>
               </div>
             </div>
-            <div class="ppt-badge-slot" data-badge-student="${escapeHtml(st.name)}">${badgeHtml}</div>
           </div>`;
       }).join('');
       updateLauncherBarUI();
     }
 
-    // ================= 11. 발표자료 원클릭 실행 연동 (v2 네이티브 통합) =================
+    // ================= 11. 발표자료 원클릭 실행 & 완료/되돌리기 =================
     function getDoneSet() {
       try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]')); }
       catch { return new Set(); }
     }
     function saveDoneSet(set) {
       try { localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(set))); } catch {}
+    }
+    function markPresented(studentName) {
+      if (!studentName) return;
+      const done = getDoneSet();
+      done.add(nfc(studentName));
+      saveDoneSet(done);
+      renderDrawStage();
+    }
+    function togglePresentedUndo(event, studentName) {
+      if (event) event.stopPropagation();
+      const done = getDoneSet();
+      const key = nfc(studentName);
+      if (done.has(key)) {
+        done.delete(key);
+        saveDoneSet(done);
+        renderDrawStage();
+        showToast(`[${studentName}] 미발표 상태로 되돌렸습니다.`);
+      }
     }
     function getActiveFiles() {
       if (launcherConnected && launcherFiles.length > 0) return launcherFiles;
@@ -1826,29 +2015,6 @@
       }
       return best;
     }
-    function buildLauncherBadgeHtml(studentName) {
-      const hasAnySource = launcherConnected || localFiles.length > 0;
-      const fileObj = findBestFileForStudent(studentName);
-      const isDone = getDoneSet().has(nfc(studentName));
-      if (!hasAnySource) {
-        return `<div class="ppt-launch-badge missing"><span>발표자료 미연결</span><span>폴더/.bat</span></div>`;
-      }
-      if (fileObj) {
-        const extUpper = fileObj.ext.toUpperCase();
-        return isDone
-          ? `<div class="ppt-launch-badge done"><span>✓ 발표완료 (재실행)</span><span>${extUpper}</span></div>`
-          : `<div class="ppt-launch-badge ready"><span>▶ 클릭하여 발표 시작</span><span>${extUpper}</span></div>`;
-      }
-      return `<div class="ppt-launch-badge missing"><span>연결된 자료 없음</span><span>파일명 확인</span></div>`;
-    }
-    function refreshDrawBadgesOnly() {
-      document.querySelectorAll('.ppt-badge-slot').forEach(slot => {
-        const sName = slot.dataset.badgeStudent;
-        const html = buildLauncherBadgeHtml(sName);
-        if (slot.innerHTML !== html) slot.innerHTML = html;
-      });
-      updateLauncherBarUI();
-    }
     function updateLauncherBarVisibility() {
       const bar = document.getElementById('pptLauncherBar');
       bar.style.display = (currentView === 'admin' && adminTab === 'draw') ? 'flex' : 'none';
@@ -1862,24 +2028,24 @@
       bar.classList.remove('connected', 'local-mode');
       if (launcherConnected) {
         bar.classList.add('connected');
-        statusEl.textContent = `PC 실행기 연결됨(PPT·PDF) · 파일 ${activeFiles.length}개 / 매칭 ${matched}명`;
+        statusEl.textContent = `실행기 연결 · ${activeFiles.length}개 (매칭 ${matched}명)`;
       } else if (localFiles.length > 0) {
         bar.classList.add('local-mode');
-        statusEl.textContent = `폴더 연결됨(PDF·영상) · 파일 ${localFiles.length}개 / 매칭 ${matched}명`;
+        statusEl.textContent = `폴더 연결 · ${localFiles.length}개 (매칭 ${matched}명)`;
       } else {
-        statusEl.textContent = '발표자료 미연결 (폴더 선택 또는 발표실행기.bat 실행)';
+        statusEl.textContent = '발표자료 미연결';
       }
     }
     function onDrawCardClick(studentName) {
       if (drawAnimating) return;
       if (!launcherConnected && localFiles.length === 0) {
-        showToast('우측 하단 [폴더 선택(PDF·영상)]을 누르거나 발표자료 폴더의 [발표실행기.bat]을 먼저 켜주세요.', true);
+        showToast('우측 하단 [폴더 선택]을 누르거나 발표자료 폴더의 [발표실행기.bat]을 켜주세요.', true);
         return;
       }
       const fileObj = findBestFileForStudent(studentName);
       if (!fileObj) {
-        showToast(`[${studentName}] 이름과 일치하는 파일이 없습니다. 파일 목록에서 직접 선택해 주세요.`, true);
-        openFileListModal();
+        showToast(`[${studentName}] 일치하는 파일이 없어 파일 목록을 엽니다.`, true);
+        openFileListModal(studentName);
         return;
       }
       openFileAction(fileObj, studentName);
@@ -1887,16 +2053,11 @@
     async function openFileAction(fileObj, studentLabel) {
       if (launcherConnected && fileObj.source === 'pc') {
         try {
-          showToast(`🚀 [${studentLabel || fileObj.name}] 자료 실행 중... (${fileObj.name})`);
+          showToast(`🚀 [${studentLabel || fileObj.name}] 발표자료 실행 중...`);
           const res = await fetch(LAUNCHER_URL + '/open?file=' + encodeURIComponent(fileObj.rel), { method: 'GET', mode: 'cors' });
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || '실행 실패');
-          if (studentLabel) {
-            const done = getDoneSet();
-            done.add(nfc(studentLabel));
-            saveDoneSet(done);
-            refreshDrawBadgesOnly();
-          }
+          if (studentLabel) markPresented(studentLabel);
         } catch {
           showToast('실행 오류: 발표실행기.bat 창이 켜져 있는지 확인해 주세요.', true);
         }
@@ -1911,26 +2072,25 @@
           }
           const win = window.open(url, '_blank');
           if (!win) {
-            showToast('브라우저 팝업 차단을 해제해 주셔야 발표 자료가 새 탭으로 열립니다.', true);
+            showToast('브라우저 팝업 차단을 해제해 주셔야 발표 자료가 열립니다.', true);
             return;
           }
-          showToast(`[${studentLabel || fileObj.name}] 자료를 새 탭으로 열었습니다.`);
-          if (studentLabel) {
-            const done = getDoneSet();
-            done.add(nfc(studentLabel));
-            saveDoneSet(done);
-            refreshDrawBadgesOnly();
-          }
+          showToast(`[${studentLabel || fileObj.name}] 발표자료를 열었습니다.`);
+          if (studentLabel) markPresented(studentLabel);
         } else {
-          showToast(`PPT(${fileObj.ext.toUpperCase()}) 파일은 폴더의 [발표실행기.bat]을 함께 켜야 파워포인트로 바로 실행됩니다.`, true);
+          showToast(`PPT(${fileObj.ext.toUpperCase()}) 파일은 폴더의 [발표실행기.bat]을 함께 켜야 바로 실행됩니다.`, true);
         }
       }
     }
-    function openFileListModal() {
+    function openFileListModal(targetStudentName) {
+      const titleEl = document.getElementById('pptFileModalTitle');
+      titleEl.textContent = targetStudentName
+        ? `[${targetStudentName}] 실행할 발표자료 선택`
+        : '인식된 발표자료 목록 (클릭 시 즉시 실행)';
       const body = document.getElementById('pptFileModalBody');
       const files = getActiveFiles();
       if (!launcherConnected && localFiles.length === 0) {
-        body.innerHTML = '<div style="padding:18px;color:var(--slate-600);text-align:center;line-height:1.6;">아직 연결된 발표자료 폴더가 없습니다.<br>• <b>PDF/영상</b>: 우측 하단 <b>[폴더 선택(PDF·영상)]</b> 버튼 클릭<br>• <b>PPT 슬라이드 쇼 포함 전체</b>: 자료 폴더의 <b>발표실행기.bat</b> 실행</div>';
+        body.innerHTML = '<div style="padding:18px;color:var(--slate-600);text-align:center;line-height:1.6;">아직 연결된 발표자료 폴더가 없습니다.<br>• <b>PDF/영상</b>: 우측 하단 <b>[폴더 선택]</b> 클릭<br>• <b>PPT 포함 전체</b>: 자료 폴더의 <b>발표실행기.bat</b> 실행</div>';
       } else if (!files.length) {
         body.innerHTML = '<div style="padding:18px;color:var(--slate-500);text-align:center;">선택된 폴더에서 인식된 발표자료(PPT, PDF, MP4 등)가 없습니다.</div>';
       } else {
@@ -1943,7 +2103,7 @@
           btn.type = 'button';
           btn.className = 'btn btn-primary btn-sm';
           btn.textContent = '▶ 실행';
-          btn.onclick = () => { closeModal('pptFileModal'); openFileAction(f, f.name); };
+          btn.onclick = () => { closeModal('pptFileModal'); openFileAction(f, targetStudentName || f.name); };
           row.appendChild(btn);
           body.appendChild(row);
         });
@@ -1971,7 +2131,7 @@
         launcherConnected = false;
         launcherFiles = [];
       }
-      refreshDrawBadgesOnly();
+      updateLauncherBarUI();
     }
 
     // ================= 12. 관리자 설정 & 학생 사진 일괄 등록 =================
@@ -2014,7 +2174,6 @@
       await saveToServer(false);
       showToast('심사위원 정보 및 PIN이 저장되었습니다.');
     }
-
     function renderPhotoPreviewGrid() {
       let matched = 0;
       const grid = document.getElementById('photoPreviewGrid');
@@ -2079,13 +2238,9 @@
       for (let i = 0; i < files.length; i++) {
         prog.textContent = `사진 압축 및 매칭 중... ${Math.round(((i + 1) / files.length) * 100)}% (${i + 1}/${files.length})`;
         const st = matchFileToStudent(files[i].name);
-        if (!st) {
-          unmatched.push(files[i].name);
-          continue;
-        }
+        if (!st) { unmatched.push(files[i].name); continue; }
         try {
-          const dataUrl = await compressPortraitImage(files[i]);
-          photosMap[nfc(st.name)] = dataUrl;
+          photosMap[nfc(st.name)] = await compressPortraitImage(files[i]);
           uploaded++;
         } catch {
           unmatched.push(files[i].name);
@@ -2135,9 +2290,7 @@
         state.scores[j.id] = {};
         state.students.forEach(st => {
           const obj = {};
-          CRITERIA.forEach(c => {
-            obj[c.id] = c.steps[Math.floor(Math.random() * 4)];
-          });
+          CRITERIA.forEach(c => { obj[c.id] = c.steps[Math.floor(Math.random() * 4)]; });
           state.scores[j.id][st.id] = obj;
         });
       });
@@ -2155,11 +2308,17 @@
     }
 
     // ================= 13. 이벤트 바인딩 및 앱 초기화 =================
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('projector-mode');
+      }
+      updateProjectorButtonLabel();
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       loadCachedPhotos();
       initSignatureCanvas();
 
-      // 사진 파일 입력 & 드래그앤드롭
       const photoInput = document.getElementById('photoBatchInput');
       photoInput.addEventListener('change', e => { handleBatchPhotos(e.target.files); e.target.value = ''; });
       const dz = document.getElementById('photoDropZone');
@@ -2167,7 +2326,6 @@
       dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
       dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); handleBatchPhotos(e.dataTransfer.files); });
 
-      // 발표자료 런처 바 버튼
       const folderInput = document.getElementById('pptFolderInput');
       document.getElementById('pptBtnPickFolder').addEventListener('click', () => { folderInput.value = ''; folderInput.click(); });
       folderInput.addEventListener('change', e => {
@@ -2183,7 +2341,7 @@
           parsed.push({ name: nfc(file.name), rel: nfc(file.webkitRelativePath || file.name), ext, file, source: 'local' });
         }
         localFiles = parsed;
-        refreshDrawBadgesOnly();
+        updateLauncherBarUI();
         if (parsed.length) {
           const hasPpt = parsed.some(f => f.ext === 'pptx' || f.ext === 'ppt');
           showToast(`폴더에서 ${parsed.length}개 자료를 연결했습니다.` + (hasPpt && !launcherConnected ? ' (PPTX는 발표실행기.bat을 함께 켜주세요)' : ''));
@@ -2196,14 +2354,13 @@
           showToast(launcherConnected ? `PC 발표실행기와 연결되었습니다. (${launcherFiles.length}개 파일)` : '발표실행기.bat이 감지되지 않았습니다. 폴더 내 실행기를 켜주세요.', !launcherConnected);
         });
       });
-      document.getElementById('pptBtnFiles').addEventListener('click', openFileListModal);
+      document.getElementById('pptBtnFiles').addEventListener('click', () => openFileListModal(''));
       document.getElementById('pptBtnResetDone').addEventListener('click', () => {
         localStorage.removeItem(DONE_KEY);
-        refreshDrawBadgesOnly();
-        showToast('발표완료 표시를 초기화했습니다.');
+        renderDrawStage();
+        showToast('발표완료 표시를 모두 초기화했습니다.');
       });
 
-      // 최초 로드 및 4초 주기 자동 동기화
       renderHome();
       loadFromServer(false);
       setInterval(() => loadFromServer(true), 4000);
