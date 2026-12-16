@@ -1,529 +1,560 @@
-<!-- ==================== 발표자료(PPT·PDF·MP4) 원클릭 실행 연동 모듈 ==================== -->
-<!-- 사용법: 기존 index.html 맨 아래의 </body> 태그 바로 위에 이 코드 전체를 붙여넣으세요. -->
-<style>
-  #pptLauncherBar {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 9990;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.94);
-    color: #f8fafc;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    font-family: 'Pretendard', '맑은 고딕', sans-serif;
-    font-size: 13px;
-    backdrop-filter: blur(8px);
-  }
-  #pptLauncherBar .ppt-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background: #94a3b8;
-    flex-shrink: 0;
-  }
-  #pptLauncherBar.connected .ppt-dot {
-    background: #22c55e;
-    box-shadow: 0 0 10px #22c55e;
-  }
-  #pptLauncherBar button {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  #pptLauncherBar button:hover {
-    background: rgba(56, 189, 248, 0.3);
-  }
-  [data-ppt-card="1"] {
-    cursor: pointer !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
-  }
-  [data-ppt-card="1"]:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28) !important;
-    border-color: #38bdf8 !important;
-  }
-  .ppt-launch-badge {
-    margin-top: 8px;
-    padding: 4px 9px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    line-height: 1.3;
-  }
-  .ppt-launch-badge.ready {
-    background: rgba(14, 165, 233, 0.22);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-  }
-  .ppt-launch-badge.done {
-    background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
-    border: 1px solid rgba(34, 197, 94, 0.45);
-  }
-  .ppt-launch-badge.missing {
-    background: rgba(148, 163, 184, 0.14);
-    color: #94a3b8;
-    border: 1px dashed rgba(148, 163, 184, 0.35);
-  }
-  #pptToast {
-    position: fixed;
-    left: 50%;
-    bottom: 84px;
-    transform: translateX(-50%);
-    z-index: 9999;
-    background: #0f172a;
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 12px;
-    border: 1px solid #38bdf8;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-    font-size: 14px;
-    font-weight: 600;
-    display: none;
-  }
-  #pptFileModal {
-    position: fixed;
-    inset: 0;
-    z-index: 9995;
-    background: rgba(2, 6, 23, 0.7);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  #pptFileModal .ppt-modal-box {
-    width: 100%;
-    max-width: 560px;
-    max-height: 80vh;
-    background: #ffffff;
-    color: #0f172a;
-    border-radius: 16px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
-  }
-  #pptFileModal .ppt-modal-hdr {
-    padding: 16px 20px;
-    background: #1e3a8a;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-weight: 700;
-    font-size: 15px;
-  }
-  #pptFileModal .ppt-modal-body {
-    padding: 14px 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  #pptFileModal .ppt-file-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    background: #f8fafc;
-    font-size: 13px;
-  }
-  #pptFileModal .ppt-open-btn {
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  #pptFileModal .ppt-open-btn:hover {
-    background: #1d4ed8;
-  }
-</style>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 발표대회 심사 | 한국의료마이스터고등학교</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <style>
+    :root {
+      --navy-950: #0f172a;
+      --navy-900: #172554;
+      --navy-800: #1e3a8a;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --green-600: #16a34a;
+      --green-100: #dcfce7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --purple-600: #7c3aed;
+      --purple-100: #ede9fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background: #f1f5f9;
+      color: var(--slate-900);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    button, input, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
 
-<div id="pptLauncherBar">
-  <span class="ppt-dot"></span>
-  <span id="pptLauncherStatus">발표실행기 연결 대기 중...</span>
-  <button type="button" id="pptBtnRefresh">새로고침</button>
-  <button type="button" id="pptBtnFiles">파일 목록</button>
-  <button type="button" id="pptBtnResetDone">완료 초기화</button>
-</div>
-<div id="pptToast"></div>
-<div id="pptFileModal">
-  <div class="ppt-modal-box">
-    <div class="ppt-modal-hdr">
-      <span>폴더 내 인식된 발표자료 목록 (클릭 시 즉시 실행)</span>
-      <button type="button" id="pptModalClose" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, #172554 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-logo {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.35); background: #fff; flex-shrink: 0;
+    }
+    .topbar-sub { font-size: 11px; color: #bfdbfe; font-weight: 600; }
+    .topbar-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #facc15; }
+    .sync-pill.online .sync-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .sync-pill.offline .sync-dot { background: #f87171; }
+    .top-btn {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .top-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* Container & Cards */
+    .container { max-width: 1360px; margin: 0 auto; padding: 24px 20px 60px; }
+    .card {
+      background: #fff; border-radius: 18px; border: 1px solid var(--slate-200);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); padding: 24px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--blue-600); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-dark { background: var(--navy-950); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--slate-700); border-color: var(--slate-300); }
+    .btn-outline:hover { background: var(--slate-50); }
+    .btn-success { background: var(--green-600); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--red-600); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Home View */
+    .hero-card { margin-bottom: 20px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-50); color: var(--navy-800); border: 1px solid var(--blue-100);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero-title { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .hero-desc { color: var(--slate-600); font-size: 14px; }
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
+    .section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; flex-shrink: 0;
+    }
+    .icon-blue { background: var(--blue-600); color: #fff; }
+    .icon-dark { background: var(--navy-950); color: #fff; }
+    .judge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 560px) { .judge-grid { grid-template-columns: 1fr; } }
+    .judge-card {
+      text-align: left; background: var(--slate-50); border: 1.5px solid var(--slate-200);
+      border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .judge-card:hover { border-color: var(--blue-500); background: var(--blue-50); transform: translateY(-1px); }
+    .judge-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .judge-name { font-size: 16px; font-weight: 800; color: var(--slate-900); }
+    .judge-meta { font-size: 12px; color: var(--slate-500); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-blue { background: var(--blue-100); color: var(--navy-800); }
+    .badge-green { background: var(--green-100); color: #166534; }
+    .badge-red { background: var(--red-100); color: #991b1b; }
+    .badge-amber { background: var(--amber-100); color: #92400e; }
+    .badge-purple { background: var(--purple-100); color: #5b21b6; }
+    .info-box {
+      background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: 12px;
+      padding: 14px 16px; font-size: 13px; color: var(--slate-700);
+    }
+    .info-box strong { color: var(--navy-800); display: block; margin-bottom: 6px; }
+    .info-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .admin-login-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .input {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--slate-300);
+      font-size: 15px; outline: none; background: #fff;
+    }
+    .input:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    /* Avatar */
+    .avatar {
+      border-radius: 50%; object-fit: cover; object-position: center 20%;
+      background: var(--slate-200); color: var(--slate-600);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; flex-shrink: 0; border: 1.5px solid var(--slate-200);
+    }
+    .avatar-sm { width: 34px; height: 34px; font-size: 12px; }
+    .avatar-md { width: 42px; height: 42px; font-size: 14px; }
+    .avatar-lg { width: 64px; height: 64px; font-size: 20px; cursor: pointer; border-color: var(--blue-500); }
+
+    /* Judge Workspace */
+    .judge-toolbar {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 16px;
+      padding: 12px 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .judge-toolbar-left, .judge-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .judge-tag {
+      background: var(--navy-800); color: #fff; padding: 7px 14px; border-radius: 10px;
+      font-size: 14px; font-weight: 800;
+    }
+    .judge-split {
+      display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 960px) { .judge-split { grid-template-columns: 1fr; } }
+    .student-list-panel {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 16px;
+      padding: 14px; max-height: calc(100vh - 180px); display: flex; flex-direction: column;
+    }
+    .progress-bar-wrap { height: 7px; background: var(--slate-200); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-bar-fill { height: 100%; background: var(--blue-600); transition: width 0.25s; }
+    .student-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .student-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 12px; border: 1.5px solid transparent; background: var(--slate-50);
+      cursor: pointer; text-align: left; width: 100%; transition: all 0.12s;
+    }
+    .student-item:hover { background: var(--blue-50); }
+    .student-item.active { background: var(--blue-50); border-color: var(--blue-600); box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12); }
+    .student-num-box {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--slate-200); color: var(--slate-700);
+      font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .student-item.active .student-num-box { background: var(--blue-600); color: #fff; }
+    .student-item.done .student-num-box { background: var(--green-600); color: #fff; }
+    .student-item-info { flex: 1; min-width: 0; }
+    .student-item-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .student-item-sub { font-size: 11px; color: var(--slate-500); }
+    .student-item-score { font-size: 16px; font-weight: 900; color: var(--navy-800); flex-shrink: 0; }
+
+    /* Scoring Panel */
+    .score-panel { display: flex; flex-direction: column; gap: 14px; }
+    .active-student-card {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 16px; padding: 16px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .active-student-left { display: flex; align-items: center; gap: 14px; }
+    .active-student-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 38px; height: 38px; padding: 0 10px; border-radius: 10px;
+      background: var(--navy-800); color: #fff; font-size: 16px; font-weight: 900;
+    }
+    .total-score-box { text-align: right; }
+    .total-score-val { font-size: 30px; font-weight: 900; color: var(--blue-600); line-height: 1; }
+    .criteria-card {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .criteria-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .criteria-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
+    .cat-pill {
+      padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #fff;
+    }
+    .cat-pres { background: #1d4ed8; }
+    .cat-ppt { background: #6d28d9; }
+    .cat-att { background: #0f766e; }
+    .step-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .step-btn {
+      padding: 11px 6px; border-radius: 10px; border: 1.5px solid var(--slate-200);
+      background: var(--slate-50); cursor: pointer; transition: all 0.12s;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .step-btn:hover { border-color: var(--blue-500); background: var(--blue-50); }
+    .step-btn.selected {
+      background: var(--blue-600); border-color: var(--navy-800); color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); transform: translateY(-1px);
+    }
+    .step-btn .step-lbl { font-size: 12px; font-weight: 700; opacity: 0.85; }
+    .step-btn .step-num { font-size: 18px; font-weight: 900; }
+
+    /* Admin Dashboard */
+    .admin-header-bar {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 16px;
+      padding: 16px 20px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--slate-200);
+      background: var(--slate-50); color: var(--slate-700); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+
+    /* Ranking Table */
+    .judge-status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .judge-status-grid { grid-template-columns: repeat(2, 1fr); } }
+    .status-card {
+      background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px 16px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table.rank-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.rank-table th, table.rank-table td {
+      padding: 12px 10px; border-bottom: 1px solid var(--slate-200); text-align: center;
+    }
+    table.rank-table th { background: var(--slate-50); font-weight: 800; color: var(--slate-700); white-space: nowrap; }
+    table.rank-table tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.rank-table tbody tr:hover { background: var(--blue-50); }
+    .td-student { display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 800; white-space: nowrap; }
+    .award-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .award-1 { background: #fef08a; color: #854d0e; }
+    .award-2 { background: #e2e8f0; color: #334155; }
+    .award-3 { background: #ffedd5; color: #9a3412; }
+    .award-4 { background: #eff6ff; color: #1d4ed8; }
+
+    /* Draw Stage */
+    .draw-stage {
+      background: linear-gradient(145deg, #0b132b 0%, #111c3a 55%, #0f172a 100%);
+      color: #fff; border-radius: 20px; padding: 24px; border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35); position: relative;
+    }
+    .draw-stage:fullscreen { border-radius: 0; padding: 28px 36px; overflow-y: auto; }
+    .draw-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px;
+    }
+    .draw-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.6px; margin-right: 8px;
+    }
+    .draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .draw-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .draw-btn:hover { background: rgba(255,255,255,0.18); }
+    .draw-btn-cyan { background: linear-gradient(90deg, #0284c7, #06b6d4); border-color: #38bdf8; }
+    .draw-btn-purple { background: linear-gradient(90deg, #6366f1, #8b5cf6); border-color: #a78bfa; }
+    .draw-confirm-banner {
+      background: rgba(22, 163, 74, 0.16); border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .draw-countdown-box {
+      background: rgba(2, 6, 23, 0.72); border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px; padding: 26px 20px; margin-bottom: 18px; text-align: center;
+    }
+    .countdown-num {
+      font-size: 74px; font-weight: 900; line-height: 1; color: #38bdf8;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.7);
+    }
+    .countdown-num.urgent { color: #fb923c; text-shadow: 0 0 32px rgba(251, 146, 60, 0.85); transform: scale(1.08); }
+    .countdown-ticker {
+      margin-top: 12px; font-size: 20px; font-weight: 800; color: #e2e8f0; min-height: 30px;
+    }
+    .draw-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+    }
+    @media (max-width: 1200px) { .draw-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 780px) { .draw-grid { grid-template-columns: repeat(2, 1fr); } }
+    .draw-card {
+      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .draw-card.empty { border-style: dashed; border-color: rgba(148, 163, 184, 0.3); opacity: 0.75; }
+    .draw-card.just-revealed { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.5); transform: scale(1.03); }
+    .draw-card.clickable { cursor: pointer; }
+    .draw-card.clickable:hover { transform: translateY(-2px); border-color: #38bdf8; box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28); }
+    .draw-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .order-tag {
+      background: #0284c7; color: #fff; font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 7px;
+    }
+    .confirm-tag { font-size: 11px; font-weight: 700; color: #38bdf8; }
+    .draw-student-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .draw-student-name { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .draw-orig { font-size: 11px; color: #94a3b8; }
+
+    /* Presentation Launcher Badges & Bar (Integrated v2) */
+    .ppt-launch-badge {
+      margin-top: 2px; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .ppt-launch-badge.ready { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+    .ppt-launch-badge.done { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .ppt-launch-badge.missing { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px dashed rgba(148, 163, 184, 0.35); }
+    #pptLauncherBar {
+      position: fixed; right: 18px; bottom: 18px; z-index: 9990;
+      display: none; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96); color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); font-size: 13px;
+    }
+    #pptLauncherBar .ppt-dot { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+    #pptLauncherBar.connected .ppt-dot { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    #pptLauncherBar.local-mode .ppt-dot { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+    #pptLauncherBar button {
+      background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #pptLauncherBar button.primary { background: #0284c7; border-color: #38bdf8; }
+    #pptLauncherBar button:hover { background: rgba(56, 189, 248, 0.35); }
+
+    /* Settings Tab */
+    .settings-grid { display: flex; flex-direction: column; gap: 20px; }
+    .settings-section h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .settings-desc { font-size: 13px; color: var(--slate-600); margin-bottom: 12px; }
+    .judge-edit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .judge-edit-grid { grid-template-columns: 1fr; } }
+    .judge-edit-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; background: var(--slate-50); padding: 10px; border-radius: 10px; border: 1px solid var(--slate-200); }
+    .drop-zone {
+      border: 2px dashed var(--blue-500); border-radius: 14px; padding: 24px;
+      text-align: center; background: var(--blue-50); cursor: pointer; transition: all 0.15s;
+    }
+    .drop-zone.dragover { background: var(--blue-100); border-color: var(--navy-800); }
+    .photo-preview-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .photo-tile {
+      background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px;
+      padding: 10px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9995; background: rgba(2, 6, 23, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 88vh; background: #fff; color: var(--slate-900);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.35);
+    }
+    .modal-box.wide { max-width: 820px; }
+    .modal-hdr {
+      padding: 16px 20px; border-bottom: 1px solid var(--slate-200);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; }
+    .modal-ftr { padding: 14px 20px; border-top: 1px solid var(--slate-200); display: flex; justify-content: flex-end; gap: 8px; }
+    .close-x {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--slate-200);
+      background: var(--slate-50); font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .sign-canvas {
+      width: 100%; height: 220px; border: 2px dashed var(--slate-300); border-radius: 12px;
+      background: #fff; touch-action: none; cursor: crosshair;
+    }
+    #appToast {
+      position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%);
+      z-index: 9999; background: #0f172a; color: #fff; padding: 12px 20px;
+      border-radius: 12px; border: 1px solid #38bdf8; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      font-size: 14px; font-weight: 700; display: none; max-width: 92vw; text-align: center;
+    }
+    .file-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--slate-200); border-radius: 10px;
+      background: var(--slate-50); font-size: 13px; margin-bottom: 8px;
+    }
+    @media print {
+      .topbar, .admin-header-bar, .no-print, #pptLauncherBar { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <img src="icon.jpg" alt="로고" class="topbar-logo" onerror="this.style.display='none'" />
+      <div style="min-width:0;">
+        <div class="topbar-sub">한국의료마이스터고등학교 학년부</div>
+        <div class="topbar-title">2026학년도 1학년 프레젠테이션 발표대회 심사시스템</div>
+      </div>
     </div>
-    <div class="ppt-modal-body" id="pptFileModalBody"></div>
-  </div>
-</div>
+    <div class="topbar-right">
+      <div id="syncPill" class="sync-pill">
+        <span class="sync-dot"></span>
+        <span id="syncText">연결 확인 중...</span>
+      </div>
+      <button type="button" class="top-btn" onclick="toggleFullscreen()">⛶ 전체화면</button>
+      <button type="button" class="top-btn" onclick="manualRefresh()" title="서버에서 최신 데이터 불러오기">↻</button>
+    </div>
+  </header>
 
-<script>
-(function () {
-  const LAUNCHER_URL = 'http://127.0.0.1:8765';
-  const DONE_KEY = 'presentation2026_presented_set_v1';
-  const EXT_PRIORITY = { pptx: 1, ppsx: 2, ppt: 3, pdf: 4, mp4: 5, show: 6, mov: 7 };
+  <main class="container">
+    <!-- ==================== 1. 홈(입장) 화면 ==================== -->
+    <section id="view-home">
+      <div class="card hero-card">
+        <div class="hero-badge">📅 2026. 12. 18.(금) 1~3교시 · 성실관 1층 마이스터룸</div>
+        <h1 class="hero-title">『My Dream &amp; Career Roadmap』 발표대회</h1>
+        <p class="hero-desc">심사위원별 개별 PIN으로 독립 채점하며, 최종 전송 시 담당자 집계실에서 실시간 순위가 자동 산출됩니다.</p>
+      </div>
 
-  let launcherConnected = false;
-  let launcherFiles = [];
-  let toastTimer = null;
-  let syncScheduled = false;
+      <div class="home-grid">
+        <!-- 심사위원 입장 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="icon-box icon-blue">👤</div>
+            <div>
+              <h2 style="font-size:19px;font-weight:900;">심사위원 입장</h2>
+              <div style="font-size:13px;color:var(--slate-500);">본인 성함(번호) 터치 후 배정된 PIN 4자리 입력</div>
+            </div>
+          </div>
+          <div id="homeJudgeGrid" class="judge-grid"></div>
+          <div class="info-box">
+            <strong>ⓘ 원터치 채점 안내</strong>
+            <ul>
+              <li>각 항목의 5단계 배점 버튼(최상~미흡)을 터치하면 즉시 자동 저장됩니다.</li>
+              <li>모든 참가자 채점 완료 후 상단 <b>[자필 서명 및 최종 전송]</b>을 눌러주세요.</li>
+            </ul>
+          </div>
+        </div>
 
-  const bar = document.getElementById('pptLauncherBar');
-  const statusEl = document.getElementById('pptLauncherStatus');
-  const toastEl = document.getElementById('pptToast');
-  const modalEl = document.getElementById('pptFileModal');
-  const modalBody = document.getElementById('pptFileModalBody');
+        <!-- 담당자 집계실 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="icon-box icon-dark">📊</div>
+            <div>
+              <h2 style="font-size:19px;font-weight:900;">담당자(관리자) 집계실</h2>
+              <div style="font-size:13px;color:var(--slate-500);">실시간 합산·순위 확인, 발표 순번 추첨 및 명단·사진 관리</div>
+            </div>
+          </div>
+          <label style="display:block;font-size:13px;font-weight:700;color:var(--slate-700);margin-bottom:8px;">관리자 비밀번호 (PIN 4자리)</label>
+          <div class="admin-login-row">
+            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="PIN 입력" onkeydown="if(event.key==='Enter') loginAdmin()" />
+            <button type="button" class="btn btn-dark" style="white-space:nowrap;" onclick="loginAdmin()">집계실 입장 →</button>
+          </div>
+          <div class="info-box">
+            <strong>🛡️ 자동 시상 등급 (정원 20% · 총 17명)</strong>
+            <ul>
+              <li>1등(1명·10매), 2등(2명·6매), 3등(5명·4매), 장려상(9명·2매) 자동 배정</li>
+              <li>동점자 우선순위: ① 발표력(50) → ② 주제·구성(40) → ③ 심사위원 협의</li>
+              <li>명단·사진·순번 저장 시 모든 심사위원 태블릿에 실시간 반영됩니다.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  function nfc(str) {
-    return (str || '').normalize('NFC');
-  }
+    <!-- ==================== 2. 심사위원 채점 화면 ==================== -->
+    <section id="view-judge" class="hidden">
+      <div class="judge-toolbar">
+        <div class="judge-toolbar-left">
+          <span id="judgeHeaderBadge" class="judge-tag">심사위원</span>
+          <span id="judgeProgressPill" class="badge badge-blue" style="font-size:13px;padding:7px 12px;">채점 완료 0 / 0명</span>
+        </div>
+        <div class="judge-toolbar-right">
+          <button type="button" id="btnModeSplit" class="btn btn-primary btn-sm" onclick="setJudgeMode('split')">집중 분할모드</button>
+          <button type="button" id="btnModeScroll" class="btn btn-outline btn-sm" onclick="setJudgeMode('scroll')">전체 스크롤모드</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="openSignatureModal()">✍ 자필 서명 및 최종 전송</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exitToHome()">나가기</button>
+        </div>
+      </div>
 
-  function compact(str) {
-    return nfc(str).replace(/[\s_\-\.\/\\()\[\]]+/g, '').toLowerCase();
-  }
+      <!-- 분할 모드 -->
+      <div id="judgeSplitWrap" class="judge-split">
+        <aside class="student-list-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+            <span>참가자 채점 현황</span>
+            <span id="judgeProgressText" style="color:var(--blue-600);">0 / 0명 (0%)</span>
+          </div>
+          <div class="progress-bar-wrap"><div id="judgeProgressBar" class="progress-bar-fill" style="width:0%"></div></div>
+          <div id="judgeStudentList" class="student-scroll"></div>
+        </aside>
+        <div id="judgeScorePanel" class="score-panel"></div>
+      </div>
 
-  function getDoneSet() {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
-    } catch {
-      return new Set();
-    }
-  }
+      <!-- 전체 스크롤 모드 -->
+      <div id="judgeScrollWrap" class="hidden" style="display:flex;flex-direction:column;gap:16px;"></div>
+    </section>
 
-  function saveDoneSet(set) {
-    try {
-      localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(set)));
-    } catch {}
-  }
-
-  function showToast(msg, isError) {
-    toastEl.textContent = msg;
-    toastEl.style.borderColor = isError ? '#f87171' : '#38bdf8';
-    toastEl.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.style.display = 'none';
-    }, 3200);
-  }
-
-  function isElementVisible(el) {
-    if (!el) return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden') return false;
-    const rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  }
-
-  function isDrawScreenVisible() {
-    const candidates = document.querySelectorAll('h1, h2, h3, div, span');
-    for (const el of candidates) {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes('발표 순번 랜덤 추첨')) {
-        if (isElementVisible(el)) return true;
-      }
-    }
-    return false;
-  }
-
-  function extractStudentNameFromCard(card) {
-    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (!node.parentElement) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement.closest('[data-ppt-badge="1"]')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    const chunks = [];
-    let n;
-    while ((n = walker.nextNode())) {
-      const t = nfc(n.nodeValue).trim();
-      if (!t) continue;
-      if (/^\d+\s*번\s*발표$/.test(t)) continue;
-      if (/^[✓✔]?\s*확정$/.test(t)) continue;
-      if (/^기존\s*\d+\s*번$/.test(t)) continue;
-      if (/^(대기|추첨|준비|\?+|\d+)$/.test(t)) continue;
-      chunks.push(t);
-    }
-    return chunks.join(' ').trim();
-  }
-
-  function findBestFileForStudent(studentLabel) {
-    if (!studentLabel || !launcherFiles.length) return null;
-    const cleanLabel = nfc(studentLabel).trim();
-    const labelCompact = compact(cleanLabel);
-    const tokens = cleanLabel.split(/[\s_\-\/]+/).filter(Boolean);
-    const pureName = tokens.length ? tokens[tokens.length - 1] : cleanLabel;
-    const pureCompact = compact(pureName);
-
-    let best = null;
-    let bestScore = -1;
-
-    for (const f of launcherFiles) {
-      const baseNoExt = nfc(f.name).replace(/\.[^.]+$/, '');
-      const baseCompact = compact(baseNoExt);
-      let score = 0;
-
-      if (labelCompact.length >= 2 && baseCompact === labelCompact) {
-        score = 120;
-      } else if (labelCompact.length >= 2 && baseCompact.includes(labelCompact)) {
-        score = 100;
-      } else if (tokens.length >= 2 && tokens.every(tk => baseCompact.includes(compact(tk)))) {
-        score = 90;
-      } else if (pureCompact.length >= 2 && baseCompact.includes(pureCompact)) {
-        score = 70;
-      }
-
-      if (score > 0) {
-        const extRank = 20 - (EXT_PRIORITY[f.ext] || 15);
-        const total = score * 10 + extRank;
-        if (total > bestScore) {
-          bestScore = total;
-          best = f;
-        }
-      }
-    }
-    return best;
-  }
-
-  async function openFileOnPC(fileObj, studentLabel) {
-    try {
-      showToast('🚀 [' + (studentLabel || fileObj.name) + '] 자료 실행 중... (' + fileObj.name + ')');
-      const res = await fetch(LAUNCHER_URL + '/open?file=' + encodeURIComponent(fileObj.rel), {
-        method: 'GET',
-        mode: 'cors'
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || '파일 실행 실패');
-      }
-      if (studentLabel) {
-        const done = getDoneSet();
-        done.add(nfc(studentLabel));
-        saveDoneSet(done);
-        decorateDrawCards();
-      }
-    } catch (err) {
-      showToast('실행 오류: 발표실행기.bat이 켜져 있는지 확인해 주세요.', true);
-    }
-  }
-
-  function findDrawCards() {
-    const cards = [];
-    const seen = new Set();
-    const allEls = document.querySelectorAll('div, button, li, article');
-    for (const el of allEls) {
-      if (el.children.length === 0 && el.textContent && /^\s*\d+\s*번\s*발표\s*$/.test(el.textContent)) {
-        if (!isElementVisible(el)) continue;
-        // Walk upward to find the card wrapper (contains exactly one "N번 발표")
-        let cur = el.parentElement;
-        let card = null;
-        for (let depth = 0; depth < 4 && cur; depth++) {
-          const matches = (cur.textContent || '').match(/\d+\s*번\s*발표/g);
-          if (matches && matches.length === 1) {
-            card = cur;
-          } else {
-            break;
-          }
-          cur = cur.parentElement;
-        }
-        if (card && !seen.has(card)) {
-          seen.add(card);
-          cards.push(card);
-        }
-      }
-    }
-    return cards;
-  }
-
-  function decorateDrawCards() {
-    const visible = isDrawScreenVisible();
-    bar.style.display = visible ? 'flex' : 'none';
-    if (!visible) return;
-
-    const cards = findDrawCards();
-    const doneSet = getDoneSet();
-    let matchedCount = 0;
-
-    for (const card of cards) {
-      const studentName = extractStudentNameFromCard(card);
-      if (!studentName || studentName.includes('추첨') || studentName.includes('대기')) continue;
-
-      const fileObj = findBestFileForStudent(studentName);
-      if (fileObj) matchedCount++;
-
-      card.setAttribute('data-ppt-card', '1');
-      card.dataset.pptStudent = studentName;
-      card.dataset.pptFileRel = fileObj ? fileObj.rel : '';
-      card.dataset.pptFileName = fileObj ? fileObj.name : '';
-      card.dataset.pptFileExt = fileObj ? fileObj.ext : '';
-
-      let badge = card.querySelector(':scope > [data-ppt-badge="1"]');
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.setAttribute('data-ppt-badge', '1');
-        badge.className = 'ppt-launch-badge';
-        card.appendChild(badge);
-      }
-
-      const isDone = doneSet.has(nfc(studentName));
-      if (!launcherConnected) {
-        badge.className = 'ppt-launch-badge missing';
-        badge.innerHTML = '<span>PC 실행기 대기 중</span><span>.bat 실행</span>';
-        card.title = '발표용 PC에서 발표실행기.bat을 실행해 주세요.';
-      } else if (fileObj) {
-        badge.className = isDone ? 'ppt-launch-badge done' : 'ppt-launch-badge ready';
-        const extUpper = fileObj.ext.toUpperCase();
-        badge.innerHTML = isDone
-          ? '<span>✓ 발표완료 (재실행)</span><span>' + extUpper + '</span>'
-          : '<span>▶ 클릭하여 발표 시작</span><span>' + extUpper + '</span>';
-        card.title = '연결된 파일: ' + fileObj.rel;
-      } else {
-        badge.className = 'ppt-launch-badge missing';
-        badge.innerHTML = '<span>연결된 자료 없음</span><span>파일명 확인</span>';
-        card.title = '폴더에서 "' + studentName + '" 이름이 포함된 파일을 찾지 못했습니다.';
-      }
-
-      if (!card.dataset.pptBound) {
-        card.dataset.pptBound = '1';
-        card.addEventListener('click', function (e) {
-          if (e.target.closest('button, input, a')) return;
-          const sName = card.dataset.pptStudent;
-          const rel = card.dataset.pptFileRel;
-          const fName = card.dataset.pptFileName;
-          const ext = card.dataset.pptFileExt;
-
-          if (!launcherConnected) {
-            showToast('발표자료 폴더 안의 [발표실행기.bat]을 먼저 더블클릭해 켜주세요.', true);
-            return;
-          }
-          if (!rel) {
-            showToast('[' + sName + '] 학생 이름과 일치하는 발표자료 파일이 폴더에 없습니다.', true);
-            openFileListModal();
-            return;
-          }
-          openFileOnPC({ rel, name: fName, ext }, sName);
-        });
-      }
-    }
-
-    if (launcherConnected) {
-      bar.classList.add('connected');
-      statusEl.textContent = '발표실행기 연결됨 · 폴더 ' + launcherFiles.length + '개 / 매칭 ' + matchedCount + '명';
-    } else {
-      bar.classList.remove('connected');
-      statusEl.textContent = '발표실행기 미연결 (발표자료 폴더에서 발표실행기.bat 실행)';
-    }
-  }
-
-  function openFileListModal() {
-    modalBody.innerHTML = '';
-    if (!launcherConnected) {
-      modalBody.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">발표실행기.bat이 아직 실행되지 않았습니다.<br>학생 자료가 들어 있는 폴더에서 <b>발표실행기.bat</b>을 더블클릭해 실행해 주세요.</div>';
-    } else if (!launcherFiles.length) {
-      modalBody.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">폴더 안에서 인식된 발표자료(PPT, PDF, MP4 등)가 없습니다.</div>';
-    } else {
-      launcherFiles.forEach(f => {
-        const row = document.createElement('div');
-        row.className = 'ppt-file-row';
-        row.innerHTML = '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>[' + f.ext.toUpperCase() + ']</b> ' + f.rel + '</div>';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ppt-open-btn';
-        btn.textContent = '▶ 실행';
-        btn.onclick = () => {
-          modalEl.style.display = 'none';
-          openFileOnPC(f, f.name);
-        };
-        row.appendChild(btn);
-        modalBody.appendChild(row);
-      });
-    }
-    modalEl.style.display = 'flex';
-  }
-
-  async function pollLauncher() {
-    try {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 1800);
-      const res = await fetch(LAUNCHER_URL + '/files', {
-        method: 'GET',
-        mode: 'cors',
-        signal: ctrl.signal
-      });
-      clearTimeout(tid);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      launcherConnected = true;
-      launcherFiles = Array.isArray(data.files) ? data.files : (data.files ? [data.files] : []);
-    } catch {
-      launcherConnected = false;
-      launcherFiles = [];
-    }
-    decorateDrawCards();
-  }
-
-  function scheduleDecorate() {
-    if (syncScheduled) return;
-    syncScheduled = true;
-    requestAnimationFrame(() => {
-      syncScheduled = false;
-      decorateDrawCards();
-    });
-  }
-
-  document.getElementById('pptBtnRefresh').addEventListener('click', () => {
-    pollLauncher().then(() => {
-      showToast(launcherConnected ? '폴더 내 자료 목록을 새로고침했습니다. (' + launcherFiles.length + '개)' : '발표실행기가 감지되지 않았습니다.', !launcherConnected);
-    });
-  });
-  document.getElementById('pptBtnFiles').addEventListener('click', openFileListModal);
-  document.getElementById('pptBtnResetDone').addEventListener('click', () => {
-    localStorage.removeItem(DONE_KEY);
-    decorateDrawCards();
-    showToast('발표완료 표시를 초기화했습니다.');
-  });
-  document.getElementById('pptModalClose').addEventListener('click', () => {
-    modalEl.style.display = 'none';
-  });
-  modalEl.addEventListener('click', (e) => {
-    if (e.target === modalEl) modalEl.style.display = 'none';
-  });
-
-  const observer = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      if (m.target && m.target.closest && (m.target.closest('#pptLauncherBar') || m.target.closest('#pptFileModal') || m.target.closest('#pptToast') || m.target.closest('[data-ppt-badge="1"]'))) {
-        continue;
-      }
-      scheduleDecorate();
-      break;
-    }
-  });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-
-  pollLauncher();
-  setInterval(pollLauncher, 4000);
-})();
-</script>
-<!-- ==================== 발표자료 연동 모듈 끝 ==================== -->
+    <!-- ==================== 3. 관리자 대시보드 ==================== -->
+    <section id="view-admin" class="hidden">
+      <div class="admin-header-bar">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="badge" style="background:var(--navy-950);color:#fff;">관리자 전용</span>
+            <h2 style="font-size:19px;font-weight:900;">집계실 실시간 대시보드</h2>
+          </div>
+          <div style="font-size:12px;color:var(--slate-500);">4초마다 Firebase 서버와 자동 동기화됩니다.</div>
+        </div>
+        <div class="tab-group">
+          <button type="button" id="tabBtnRank" class="tab-btn active" onclick="setAdminTab('rank')">📊 실시간 집계 및 순위표</button>
+          <button type="button" id="tabBtnDraw" class="tab-btn" onclick="setAdminTab('draw')">🎲 발표 순번 추첨</button>
+          <button type="button" id="tabBtnSettings" class="tab-btn" onclick="setAdminTab('settings')">⚙️ 명단·심사위원 설정</button>
+          <button type="
