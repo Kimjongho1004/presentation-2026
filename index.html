@@ -412,24 +412,58 @@
     }
     .draw-card.is-done .order-tag { background: #15803d; }
 
-    .draw-done-row {
+    .draw-bottom-row {
       display: flex;
-      justify-content: flex-end;
-      min-height: 22px;
       align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 22px;
     }
+    .file-status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .file-status-tag.ppt {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .file-status-tag.pdf {
+      background: rgba(167, 139, 250, 0.18);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+    .file-status-tag.media {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    .file-status-tag.none {
+      background: rgba(148, 163, 184, 0.1);
+      color: #64748b;
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+    }
+
     .done-toggle-btn {
       background: rgba(34, 197, 94, 0.22);
       color: #86efac;
       border: 1px solid rgba(74, 222, 128, 0.65);
       border-radius: 999px;
-      padding: 2px 9px;
+      padding: 2px 8px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 3px;
+      white-space: nowrap;
       transition: all 0.15s;
     }
     .done-toggle-btn:hover {
@@ -444,7 +478,7 @@
       position: fixed;
       inset: 0;
       z-index: 9992;
-      background: rgba(11, 20, 38, 0.76);
+      background: rgba(11, 20, 38, 0.78);
       backdrop-filter: blur(9px);
       -webkit-backdrop-filter: blur(9px);
       display: flex;
@@ -453,6 +487,10 @@
       justify-content: center;
       gap: 26px;
       animation: radarFadeIn 0.25s ease-out;
+      transition: background 0.3s ease;
+    }
+    .radar-overlay.urgent-mode {
+      background: rgba(34, 10, 16, 0.82);
     }
     @keyframes radarFadeIn {
       from { opacity: 0; }
@@ -490,6 +528,7 @@
       background: radial-gradient(circle, rgba(14, 116, 144, 0.24) 0%, rgba(14, 116, 144, 0.16) 68%, rgba(34, 211, 238, 0.22) 100%);
       box-shadow: 0 0 60px rgba(6, 182, 212, 0.2), inset 0 0 40px rgba(34, 211, 238, 0.12);
       overflow: hidden;
+      transition: all 0.25s ease;
     }
     .radar-sweep {
       position: absolute;
@@ -515,6 +554,7 @@
       border-radius: 50%;
       border: 1.5px dashed rgba(56, 189, 248, 0.5);
       pointer-events: none;
+      transition: border-color 0.25s ease;
     }
     .radar-pulse-ring {
       position: absolute;
@@ -526,8 +566,8 @@
     }
     .radar-pulse-ring.pulse { animation: radarPulse 0.85s ease-out; }
     @keyframes radarPulse {
-      0% { transform: scale(0.96); opacity: 0.75; }
-      100% { transform: scale(1.16); opacity: 0; }
+      0% { transform: scale(0.96); opacity: 0.78; }
+      100% { transform: scale(1.18); opacity: 0; }
     }
     .radar-number {
       position: relative;
@@ -542,15 +582,51 @@
         0 0 54px rgba(6, 182, 212, 0.65),
         0 0 90px rgba(14, 165, 233, 0.35);
       user-select: none;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
     }
     .radar-number.tick { animation: numPop 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-    .radar-number.urgent {
-      color: #67e8f9;
-      text-shadow:
-        0 0 28px rgba(34, 211, 238, 1),
-        0 0 70px rgba(34, 211, 238, 0.85),
-        0 0 120px rgba(6, 182, 212, 0.65);
+
+    /* 3·2·1 Red Tension Mode */
+    .radar-overlay.urgent-mode .radar-crosshair-v {
+      background: linear-gradient(180deg, transparent 0%, rgba(248, 113, 113, 0.55) 15%, rgba(248, 113, 113, 0.55) 85%, transparent 100%);
     }
+    .radar-overlay.urgent-mode .radar-crosshair-h {
+      background: linear-gradient(90deg, transparent 0%, rgba(248, 113, 113, 0.55) 15%, rgba(248, 113, 113, 0.55) 85%, transparent 100%);
+    }
+    .radar-overlay.urgent-mode .radar-outer-circle {
+      border-color: rgba(248, 113, 113, 0.62);
+      background: radial-gradient(circle, rgba(185, 28, 28, 0.3) 0%, rgba(153, 27, 27, 0.2) 68%, rgba(239, 68, 68, 0.28) 100%);
+      box-shadow: 0 0 70px rgba(239, 68, 68, 0.35), inset 0 0 46px rgba(248, 113, 113, 0.2);
+    }
+    .radar-overlay.urgent-mode .radar-sweep {
+      background: conic-gradient(
+        from 0deg,
+        rgba(248, 113, 113, 0.54) 0deg,
+        rgba(239, 68, 68, 0.28) 28deg,
+        rgba(239, 68, 68, 0.08) 62deg,
+        rgba(239, 68, 68, 0) 92deg,
+        transparent 360deg
+      );
+    }
+    .radar-overlay.urgent-mode .radar-inner-dashed {
+      border-color: rgba(248, 113, 113, 0.68);
+    }
+    .radar-overlay.urgent-mode .radar-pulse-ring {
+      border-color: rgba(248, 113, 113, 0.9);
+    }
+    .radar-overlay.urgent-mode .radar-number {
+      color: #ff4d4f;
+      text-shadow:
+        0 0 26px rgba(239, 68, 68, 1),
+        0 0 68px rgba(220, 38, 38, 0.9),
+        0 0 120px rgba(185, 28, 28, 0.72);
+    }
+    .radar-overlay.urgent-mode .radar-ticker {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      background: rgba(69, 10, 10, 0.68);
+    }
+
     @keyframes numPop {
       0% { transform: scale(1.24); opacity: 0.55; }
       100% { transform: scale(1); opacity: 1; }
@@ -566,6 +642,7 @@
       font-weight: 800;
       min-width: 200px;
       text-align: center;
+      transition: all 0.25s ease;
     }
 
     /* Presentation Launcher Floating Bar */
@@ -795,7 +872,7 @@
         </div>
       </div>
 
-      <!-- 탭 2: 발표 순번 추첨 (+ 대형 사진·이름 카드 & 레이더 카운트다운) -->
+      <!-- 탭 2: 발표 순번 추첨 (+ 대형 카드 · 자료상태 배지 · 3초 붉은 레이더 카운트다운) -->
       <div id="admin-tab-draw" class="hidden">
         <div id="drawStage" class="draw-stage">
           <div class="draw-top">
@@ -822,7 +899,7 @@
 
           <div id="drawCardsGrid" class="draw-grid"></div>
 
-          <!-- 10초 레이더 필름 카운트다운 오버레이 -->
+          <!-- 10초 레이더 필름 카운트다운 오버레이 (3·2·1 붉은 긴장감 전환) -->
           <div id="drawRadarOverlay" class="radar-overlay hidden">
             <div class="radar-hud">
               <div class="radar-crosshair-v"></div>
@@ -1756,7 +1833,7 @@
       a.click();
     }
 
-    // ================= 10. 발표 순번 추첨 (레이더 카운트다운 + 순차 공개) =================
+    // ================= 10. 발표 순번 추첨 (레이더 카운트다운 + 3초 붉은 전환 + 순차 공개) =================
     function playBeep(freq, dur, type) {
       if (!drawSoundOn) return;
       try {
@@ -1809,7 +1886,9 @@
       drawCompleted = false;
       drawNeedsConfirm = false;
       drawSlots = Array(state.students.length).fill(null);
-      document.getElementById('drawRadarOverlay').classList.add('hidden');
+      const ov = document.getElementById('drawRadarOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('urgent-mode');
       renderDrawStage();
     }
     function shuffleArray(arr) {
@@ -1821,15 +1900,16 @@
       return copy;
     }
     function triggerRadarTickVisual(sec) {
+      const overlay = document.getElementById('drawRadarOverlay');
       const numEl = document.getElementById('drawCountdownNum');
       const pulseEl = document.getElementById('radarPulseRing');
+      overlay.classList.toggle('urgent-mode', sec <= 3);
       numEl.textContent = sec;
       numEl.classList.remove('tick');
       pulseEl.classList.remove('pulse');
       void numEl.offsetWidth;
       numEl.classList.add('tick');
       pulseEl.classList.add('pulse');
-      numEl.classList.toggle('urgent', sec <= 3);
     }
     function startBatchDraw() {
       if (!state.students.length) return;
@@ -1846,7 +1926,7 @@
 
       const overlay = document.getElementById('drawRadarOverlay');
       const tickerEl = document.getElementById('drawCountdownTicker');
-      overlay.classList.remove('hidden');
+      overlay.classList.remove('hidden', 'urgent-mode');
 
       let sec = 10;
       triggerRadarTickVisual(sec);
@@ -1868,6 +1948,7 @@
           clearInterval(countInt);
           clearInterval(rollInt);
           overlay.classList.add('hidden');
+          overlay.classList.remove('urgent-mode');
           drawSlots = Array(state.students.length).fill(null);
           renderDrawStage();
           revealSlotsSequentially(0);
@@ -1891,7 +1972,9 @@
     }
     function skipDrawAnimation() {
       clearDrawTimers();
-      document.getElementById('drawRadarOverlay').classList.add('hidden');
+      const overlay = document.getElementById('drawRadarOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('urgent-mode');
       if (drawPendingResult.length === state.students.length) {
         drawSlots = drawPendingResult.slice();
       }
@@ -1964,7 +2047,7 @@
                 <div class="draw-name-block">
                   <span style="font-size:20px;color:#475569;font-weight:800;">추첨 대기</span>
                 </div>
-                <div class="draw-done-row"></div>
+                <div class="draw-bottom-row"></div>
               </div>
             </div>`;
         }
@@ -1973,6 +2056,7 @@
         const isDone = doneSet.has(nfc(st.name));
         const doneCls = isDone ? 'is-done' : '';
         const np = formatStudentNameParts(st.name);
+        const fileStatusHtml = buildFileStatusTagHtml(st.name);
         const doneBtnHtml = isDone
           ? `<button type="button" class="done-toggle-btn" title="클릭하면 미발표 상태로 되돌립니다" onclick="togglePresentedUndo(event, '${escapeHtml(st.name)}')">✓ 발표 완료</button>`
           : '';
@@ -1990,14 +2074,17 @@
               <div class="draw-name-block">
                 <span class="draw-name-main">${escapeHtml(np.name)}</span>
               </div>
-              <div class="draw-done-row">${doneBtnHtml}</div>
+              <div class="draw-bottom-row">
+                <span class="file-status-slot" data-file-student="${escapeHtml(st.name)}">${fileStatusHtml}</span>
+                ${doneBtnHtml}
+              </div>
             </div>
           </div>`;
       }).join('');
       updateLauncherBarUI();
     }
 
-    // ================= 11. 발표자료 원클릭 실행 & 완료/되돌리기 =================
+    // ================= 11. 발표자료 원클릭 실행, 자료상태 배지 & 완료 토글 =================
     function getDoneSet() {
       try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]')); }
       catch { return new Set(); }
@@ -2053,6 +2140,31 @@
         }
       }
       return best;
+    }
+    function buildFileStatusTagHtml(studentName) {
+      const fileObj = findBestFileForStudent(studentName);
+      if (!fileObj) {
+        return `<span class="file-status-tag none">자료없음</span>`;
+      }
+      const ext = (fileObj.ext || '').toLowerCase();
+      if (ext === 'pptx' || ext === 'ppt' || ext === 'ppsx' || ext === 'pps') {
+        return `<span class="file-status-tag ppt" title="${escapeHtml(fileObj.rel)}">자료PPT</span>`;
+      }
+      if (ext === 'pdf') {
+        return `<span class="file-status-tag pdf" title="${escapeHtml(fileObj.rel)}">자료PDF</span>`;
+      }
+      if (ext === 'mp4' || ext === 'mov' || ext === 'avi' || ext === 'wmv') {
+        return `<span class="file-status-tag media" title="${escapeHtml(fileObj.rel)}">자료${ext.toUpperCase()}</span>`;
+      }
+      return `<span class="file-status-tag ppt" title="${escapeHtml(fileObj.rel)}">자료${ext.toUpperCase()}</span>`;
+    }
+    function refreshFileStatusTags() {
+      document.querySelectorAll('.file-status-slot').forEach(slot => {
+        const sName = slot.dataset.fileStudent;
+        const nextHtml = buildFileStatusTagHtml(sName);
+        if (slot.innerHTML !== nextHtml) slot.innerHTML = nextHtml;
+      });
+      updateLauncherBarUI();
     }
     function updateLauncherBarVisibility() {
       const bar = document.getElementById('pptLauncherBar');
@@ -2170,7 +2282,7 @@
         launcherConnected = false;
         launcherFiles = [];
       }
-      updateLauncherBarUI();
+      refreshFileStatusTags();
     }
 
     // ================= 12. 관리자 설정 & 학생 사진 일괄 등록 =================
@@ -2380,7 +2492,7 @@
           parsed.push({ name: nfc(file.name), rel: nfc(file.webkitRelativePath || file.name), ext, file, source: 'local' });
         }
         localFiles = parsed;
-        updateLauncherBarUI();
+        refreshFileStatusTags();
         if (parsed.length) {
           const hasPpt = parsed.some(f => f.ext === 'pptx' || f.ext === 'ppt');
           showToast(`폴더에서 ${parsed.length}개 자료를 연결했습니다.` + (hasPpt && !launcherConnected ? ' (PPTX는 발표실행기.bat을 함께 켜주세요)' : ''));
