@@ -1,2923 +1,529 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e3a8a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="발표대회 심사" />
-  <title>2026 발표대회 심사 | 한국의료마이스터고등학교</title>
+<!-- ==================== 발표자료(PPT·PDF·MP4) 원클릭 실행 연동 모듈 ==================== -->
+<!-- 사용법: 기존 index.html 맨 아래의 </body> 태그 바로 위에 이 코드 전체를 붙여넣으세요. -->
+<style>
+  #pptLauncherBar {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9990;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    font-family: 'Pretendard', '맑은 고딕', sans-serif;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+  }
+  #pptLauncherBar .ppt-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  #pptLauncherBar.connected .ppt-dot {
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+  }
+  #pptLauncherBar button {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  #pptLauncherBar button:hover {
+    background: rgba(56, 189, 248, 0.3);
+  }
+  [data-ppt-card="1"] {
+    cursor: pointer !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+  }
+  [data-ppt-card="1"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28) !important;
+    border-color: #38bdf8 !important;
+  }
+  .ppt-launch-badge {
+    margin-top: 8px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    line-height: 1.3;
+  }
+  .ppt-launch-badge.ready {
+    background: rgba(14, 165, 233, 0.22);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+  .ppt-launch-badge.done {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+  }
+  .ppt-launch-badge.missing {
+    background: rgba(148, 163, 184, 0.14);
+    color: #94a3b8;
+    border: 1px dashed rgba(148, 163, 184, 0.35);
+  }
+  #pptToast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 1px solid #38bdf8;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+  }
+  #pptFileModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    background: rgba(2, 6, 23, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #pptFileModal .ppt-modal-box {
+    width: 100%;
+    max-width: 560px;
+    max-height: 80vh;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+  }
+  #pptFileModal .ppt-modal-hdr {
+    padding: 16px 20px;
+    background: #1e3a8a;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  #pptFileModal .ppt-modal-body {
+    padding: 14px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #pptFileModal .ppt-file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+  }
+  #pptFileModal .ppt-open-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #pptFileModal .ppt-open-btn:hover {
+    background: #1d4ed8;
+  }
+</style>
 
-  <!-- 앱 아이콘 및 PWA Manifest -->
-  <link rel="icon" href="./icon.jpg?v=2" />
-  <link rel="apple-touch-icon" href="./icon.jpg?v=2" />
-  <link rel="manifest" href="./manifest.json?v=2" />
-
-  <!-- Tailwind CSS, Pretendard Font, Font Awesome 6.5.1 -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <style>
-    :root {
-      --font-main: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-    html, body {
-      font-family: var(--font-main);
-      overscroll-behavior: none;
-      -webkit-tap-highlight-color: transparent;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-    button, .touch-btn {
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .sig-canvas {
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    /* 미입력 항목 강조 애니메이션 */
-    @keyframes pulseRed {
-      0%, 100% {
-        background-color: #fef2f2;
-        box-shadow: inset 0 0 0 2px #ef4444;
-      }
-      50% {
-        background-color: #fee2e2;
-        box-shadow: inset 0 0 0 3px #dc2626, 0 0 12px rgba(239, 68, 68, 0.35);
-      }
-    }
-    .pulse-red {
-      animation: pulseRed 0.9s ease-in-out 3;
-      border-color: #ef4444 !important;
-    }
-
-    /* 시네마/레이더 3·2·1 카운트다운 오버레이 */
-    .radar-overlay {
-      background: rgba(11, 19, 36, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .radar-dial {
-      position: relative;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      border: 4px solid rgba(34, 211, 238, 0.75);
-      box-shadow: 0 0 40px rgba(34, 211, 238, 0.35), inset 0 0 30px rgba(34, 211, 238, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: radial-gradient(circle, rgba(14, 116, 144, 0.22) 0%, rgba(11, 19, 36, 0.85) 72%);
-    }
-    .radar-inner-ring {
-      position: absolute;
-      inset: 18px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(34, 211, 238, 0.55);
-      pointer-events: none;
-    }
-    .radar-crosshair-h {
-      position: absolute;
-      left: 0; right: 0; top: 50%;
-      height: 1px;
-      background: rgba(34, 211, 238, 0.3);
-      pointer-events: none;
-    }
-    .radar-crosshair-v {
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 1px;
-      background: rgba(34, 211, 238, 0.3);
-      pointer-events: none;
-    }
-    @keyframes radarSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .radar-sweep {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.42) 0deg, rgba(34, 211, 238, 0.08) 55deg, transparent 90deg, transparent 360deg);
-      animation: radarSpin 1s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes countPop {
-      0% { transform: scale(0.55); opacity: 0.2; }
-      35% { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .radar-number {
-      position: relative;
-      z-index: 10;
-      font-size: 7.5rem;
-      font-weight: 900;
-      line-height: 1;
-      color: #22d3ee;
-      text-shadow: 0 0 28px rgba(34, 211, 238, 0.9), 0 0 60px rgba(6, 182, 212, 0.65);
-      animation: countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .radar-number.urgent {
-      color: #fb7185;
-      text-shadow: 0 0 32px rgba(244, 63, 94, 0.95), 0 0 68px rgba(245, 158, 11, 0.75);
-    }
-    .radar-dial.urgent {
-      border-color: rgba(251, 113, 133, 0.88);
-      box-shadow: 0 0 48px rgba(244, 63, 94, 0.45), inset 0 0 34px rgba(245, 158, 11, 0.25);
-    }
-
-    /* 추첨 카드 등장 애니메이션 */
-    @keyframes cardFlipIn {
-      0% { transform: translateY(10px) scale(0.92); opacity: 0; }
-      65% { transform: translateY(-2px) scale(1.03); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-    .draw-card-in {
-      animation: cardFlipIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .slot-highlight {
-      border-color: #22d3ee !important;
-      background-color: rgba(34, 211, 238, 0.2) !important;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
-      transform: scale(1.03);
-    }
-    @keyframes slotWaitPulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 0.9; }
-    }
-    .slot-waiting {
-      animation: slotWaitPulse 1.6s ease-in-out infinite;
-    }
-
-    /* 스크롤바 스타일링 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-    /* 인쇄 전용 */
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- ==================== 상단 슬림 헤더 (56px, 갤럭시탭 S8 울트라 최적화) ==================== -->
-  <header class="no-print sticky top-0 z-40 h-14 bg-gradient-to-r from-[#0f1f4b] via-[#172e6e] to-[#1e3a8a] text-white shadow-md border-b border-blue-900/60">
-    <div class="max-w-[1480px] mx-auto h-full px-3 sm:px-5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="headerLogoWrap" class="w-9 h-9 rounded-xl overflow-hidden bg-blue-950/60 border border-blue-400/40 flex items-center justify-center shrink-0 shadow-sm">
-          <img src="./icon.jpg?v=2" alt="학교 로고" class="w-full h-full object-cover"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <div style="display:none;" class="w-full h-full items-center justify-center bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950">
-            <i class="fa-solid fa-award text-lg"></i>
-          </div>
-        </div>
-        <div class="min-w-0 leading-tight">
-          <div class="text-[10px] sm:text-[11px] font-semibold text-blue-200 truncate">한국의료마이스터고등학교 학년부</div>
-          <h1 class="text-xs sm:text-sm md:text-base font-extrabold tracking-tight text-white truncate">2026학년도 1학년 프레젠테이션 발표대회 심사시스템</h1>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="connStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span>연결 확인 중...</span>
-        </span>
-        <button type="button" id="btnFullscreen" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-expand"></i><span class="hidden sm:inline">전체화면</span>
-        </button>
-        <button type="button" id="btnRefreshNow" title="데이터 새로고침" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center border border-white/15 transition">
-          <i class="fa-solid fa-rotate-right"></i>
-        </button>
-        <button type="button" id="btnGoHome" class="hidden px-2.5 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
-          <i class="fa-solid fa-house"></i><span>초기화면</span>
-        </button>
-      </div>
+<div id="pptLauncherBar">
+  <span class="ppt-dot"></span>
+  <span id="pptLauncherStatus">발표실행기 연결 대기 중...</span>
+  <button type="button" id="pptBtnRefresh">새로고침</button>
+  <button type="button" id="pptBtnFiles">파일 목록</button>
+  <button type="button" id="pptBtnResetDone">완료 초기화</button>
+</div>
+<div id="pptToast"></div>
+<div id="pptFileModal">
+  <div class="ppt-modal-box">
+    <div class="ppt-modal-hdr">
+      <span>폴더 내 인식된 발표자료 목록 (클릭 시 즉시 실행)</span>
+      <button type="button" id="pptModalClose" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
     </div>
-  </header>
-
-  <!-- ==================== 메인 컨텐츠 컨테이너 ==================== -->
-  <main class="flex-1 w-full max-w-[1480px] mx-auto px-3 sm:px-5 py-4 sm:py-5">
-
-    <!-- ==================== 1. 초기화면 (HOME VIEW) ==================== -->
-    <section id="viewHome" class="space-y-5 max-w-5xl mx-auto">
-      <!-- 상단 대회 안내 배너 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-extrabold">
-          <i class="fa-regular fa-calendar-check"></i>2026. 12. 18.(금) 1~3교시 · 성실관 1층 마이스터룸
-        </span>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2.5 tracking-tight">『My Dream &amp; Career Roadmap』 발표대회</h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1.5">심사위원별 개별 PIN으로 독립 채점하며, 최종 전송 시 담당자 집계실에서 실시간 순위가 자동 산출됩니다.</p>
-      </div>
-
-      <!-- 2컬럼 입장 영역 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- 좌측: 심사위원 입장 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-blue-800 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
-                <i class="fa-solid fa-user-check"></i>
-              </div>
-              <div>
-                <h3 class="text-lg font-black text-slate-900">심사위원 입장</h3>
-                <p class="text-xs text-slate-500">본인 성함(번호) 터치 후 배정된 PIN 4자리 입력</p>
-              </div>
-            </div>
-
-            <!-- 심사위원 4명 2x2 그리드 (단일 이벤트 위임) -->
-            <div id="judgeSelectGrid" class="grid grid-cols-2 gap-3"></div>
-          </div>
-
-          <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3.5 text-xs text-blue-950 space-y-1">
-            <div class="font-extrabold text-blue-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-circle-info text-blue-700"></i>원터치 채점 안내
-            </div>
-            <p class="text-slate-600 leading-relaxed">• 각 항목의 5단계 배점 버튼(최상~미흡)을 터치하면 즉시 자동 저장됩니다.</p>
-            <p class="text-slate-600 leading-relaxed">• 모든 참가자 채점 완료 후 상단 <strong>[자필 서명 및 최종 전송]</strong>을 눌러주세요.</p>
-          </div>
-        </div>
-
-        <!-- 우측: 담당자(관리자) 집계실 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
-                <i class="fa-solid fa-chart-line"></i>
-              </div>
-              <div>
-                <h3 class="text-lg font-black text-slate-900">담당자(관리자) 집계실</h3>
-                <p class="text-xs text-slate-500">실시간 합산·순위 확인, 발표 순번 추첨 및 명단·사진 관리</p>
-              </div>
-            </div>
-
-            <div class="space-y-2 pt-1">
-              <label for="adminPinInput" class="block text-xs font-extrabold text-slate-700">관리자 비밀번호 (PIN 4자리)</label>
-              <div class="flex gap-2">
-                <input type="password" id="adminPinInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="PIN 입력"
-                  class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 text-base font-bold tracking-widest" />
-                <button type="button" id="btnAdminEnter" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-sm transition shrink-0">
-                  집계실 입장 <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3.5 text-xs text-blue-950 space-y-1">
-            <div class="font-extrabold text-blue-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-shield-halved text-blue-700"></i>자동 시상 등급 (정원 20% · 총 17명)
-            </div>
-            <p class="text-slate-600 leading-relaxed">• 1등(1명·10매), 2등(2명·6매), 3등(5명·4매), 장려상(9명·2매) 자동 배정</p>
-            <p class="text-slate-600 leading-relaxed">• 명단·사진·순번 저장 시 모든 심사위원 태블릿에 실시간 반영됩니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. 심사위원 채점 화면 (JUDGE VIEW) ==================== -->
-    <section id="viewJudge" class="hidden space-y-3">
-      <!-- 상단 고정 툴바 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="judgeHeaderBadge" class="px-3 py-1.5 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-extrabold shadow-sm">심사위원</span>
-          <span id="judgeProgressBadge" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs sm:text-sm font-extrabold">채점 완료 0 / 16명</span>
-          <span id="judgeSubmittedBadge" class="hidden px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold">
-            <i class="fa-solid fa-circle-check mr-1"></i>제출 완료
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-            <button type="button" id="btnModeSplit" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-blue-800 text-white shadow-sm">
-              <i class="fa-solid fa-table-columns mr-1"></i>집중 분할모드
-            </button>
-            <button type="button" id="btnModeFull" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
-              <i class="fa-solid fa-list mr-1"></i>전체 스크롤모드
-            </button>
-          </div>
-          <button type="button" id="btnOpenSignModal" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-signature"></i><span>자필 서명 및 최종 전송</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2-A. 집중 분할모드 (Master-Detail Split View, 태블릿 최적화) -->
-      <div id="judgeSplitContainer" class="flex flex-col lg:flex-row gap-3.5" style="min-height: calc(100vh - 150px);">
-        <!-- 좌측 참가자 목록 사이드바 -->
-        <aside class="w-full lg:w-72 xl:w-80 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden shrink-0 lg:max-h-[calc(100vh-140px)]">
-          <div class="p-3.5 border-b border-slate-100 bg-slate-50/70 space-y-2 shrink-0">
-            <div class="flex items-center justify-between text-xs font-extrabold">
-              <span class="text-slate-700">참가자 채점 현황</span>
-              <span id="splitProgressText" class="text-blue-800">0 / 16명 (0%)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-              <div id="splitProgressBar" class="h-full bg-blue-700 rounded-full transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
-          <div id="splitStudentList" class="flex-1 overflow-y-auto p-2 space-y-1.5 max-h-60 lg:max-h-none"></div>
-        </aside>
-
-        <!-- 우측 7개 항목 제로-스크롤 채점 패널 -->
-        <div class="flex-1 flex flex-col gap-3 min-w-0">
-          <!-- 현재 선택 학생 헤더 -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <button type="button" id="splitStudentPhotoBtn" title="클릭하여 사진 크게 보기"
-                class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200 hover:border-blue-600 flex items-center justify-center shrink-0 transition shadow-sm">
-                <i class="fa-solid fa-user text-slate-400 text-2xl"></i>
-              </button>
-              <span id="splitStudentOrder" class="w-10 h-10 rounded-xl bg-blue-900 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-sm">1</span>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold text-slate-400">현재 채점 대상</div>
-                <h3 id="splitStudentName" class="text-lg sm:text-xl font-black text-slate-900 truncate">1번 참가자</h3>
-                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] font-bold">
-                  <span id="splitSubPres" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200">발표력 0/50</span>
-                  <span id="splitSubCont" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">주제·구성 0/40</span>
-                  <span id="splitSubAtt" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">태도 0/10</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 ml-auto">
-              <div id="splitTotalPill" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-black text-base sm:text-lg shadow-sm">0 / 100</div>
-              <button type="button" id="btnPrevStudent" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold border border-slate-200 transition">
-                <i class="fa-solid fa-chevron-left mr-1"></i>이전
-              </button>
-              <button type="button" id="btnNextStudent" class="px-3.5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                다음<i class="fa-solid fa-chevron-right ml-1"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- 7개 세부 항목 버튼 영역 -->
-          <div id="splitCriteriaContainer" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- 2-B. 전체 스크롤모드 -->
-      <div id="judgeFullContainer" class="hidden space-y-4">
-        <div id="fullStudentList" class="space-y-4"></div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h4 class="text-base font-black text-slate-900">모든 참가자 채점을 마치셨나요?</h4>
-            <p class="text-xs text-slate-500 mt-0.5">자필 서명 후 최종 전송을 누르면 관리자 집계실에 실시간 반영됩니다.</p>
-          </div>
-          <button type="button" id="btnOpenSignModalBottom" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">
-            <i class="fa-solid fa-signature mr-1.5"></i>자필 서명 및 최종 전송
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. 관리자 집계실 (ADMIN VIEW) ==================== -->
-    <section id="viewAdmin" class="hidden space-y-4">
-      <!-- 상단 탭 네비게이션 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-extrabold">관리자 전용</span>
-            <h2 class="text-base sm:text-lg font-black text-slate-900">집계실 실시간 대시보드</h2>
-          </div>
-          <p class="text-xs text-slate-500 mt-0.5">4초마다 Firebase 서버와 자동 동기화됩니다.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-admin-tab="ranking" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-blue-800 text-white shadow-sm">
-            <i class="fa-solid fa-ranking-star mr-1.5"></i>실시간 집계 및 순위표
-          </button>
-          <button type="button" data-admin-tab="draw" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
-            <i class="fa-solid fa-dice mr-1.5"></i>발표 순번 추첨
-          </button>
-          <button type="button" data-admin-tab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
-            <i class="fa-solid fa-sliders mr-1.5"></i>명단·심사위원 설정
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 1: 실시간 집계 및 순위표 -->
-      <div id="adminTabRanking" class="space-y-4">
-        <!-- 심사위원 4명 제출 현황 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-clipboard-check text-blue-700"></i>심사위원 1~4 제출 현황 및 개별 채점표
-            </h3>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnAdminRefresh" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition">
-                <i class="fa-solid fa-rotate-right mr-1"></i>지금 새로고침
-              </button>
-              <button type="button" id="btnDownloadCsv" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-                <i class="fa-solid fa-file-excel mr-1"></i>엑셀(CSV) 다운로드
-              </button>
-              <button type="button" id="btnPrintRanking" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition">
-                <i class="fa-solid fa-print mr-1"></i>결과표 인쇄
-              </button>
-            </div>
-          </div>
-
-          <div id="adminJudgeStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        </div>
-
-        <!-- 참가자별 실시간 합산 및 최종 순위표 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-trophy text-amber-500"></i>참가자별 실시간 합산 및 최종 순위표
-            </h3>
-            <span class="text-[11px] font-semibold text-slate-500">
-              * 동점자 자동 처리: ① 발표력(50) → ② 주제·구성(40) → ③ 심사위원 협의 · 행 클릭 시 7개 항목 상세 비교
-            </span>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-xs sm:text-sm text-center border-collapse">
-              <thead>
-                <tr class="bg-slate-900 text-white">
-                  <th class="py-3 px-2 border border-slate-700 w-16">순위</th>
-                  <th class="py-3 px-2 border border-slate-700 w-28">시상 구분</th>
-                  <th class="py-3 px-2 border border-slate-700 w-16">번호</th>
-                  <th class="py-3 px-3 border border-slate-700 text-left min-w-[150px]">참가자</th>
-                  <th id="thJudge0" class="py-3 px-2 border border-slate-700">심사위원1</th>
-                  <th id="thJudge1" class="py-3 px-2 border border-slate-700">심사위원2</th>
-                  <th id="thJudge2" class="py-3 px-2 border border-slate-700">심사위원3</th>
-                  <th id="thJudge3" class="py-3 px-2 border border-slate-700">심사위원4</th>
-                  <th class="py-3 px-2 border border-slate-700 bg-blue-900">합산 총점<div class="text-[10px] font-normal text-blue-200">(400점)</div></th>
-                  <th class="py-3 px-2 border border-slate-700">평균<div class="text-[10px] font-normal text-slate-300">(100점)</div></th>
-                </tr>
-              </thead>
-              <tbody id="rankingTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: 발표 순번 랜덤 추첨 -->
-      <div id="adminTabDraw" class="hidden">
-        <div id="drawCinemaBox" class="rounded-2xl bg-[#0b1324] text-white p-5 sm:p-6 shadow-xl border border-slate-800 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[11px] font-extrabold tracking-wider">RANDOM ORDER DRAW</span>
-                <h3 class="text-lg sm:text-xl font-black text-white">🎲 발표 순번 랜덤 추첨</h3>
-              </div>
-              <p id="drawSubtitle" class="text-xs text-slate-400 mt-1">등록된 참가자의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다.</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnDrawSound" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold transition">
-                <i class="fa-solid fa-volume-high mr-1"></i>효과음 ON
-              </button>
-              <button type="button" id="btnDrawAll" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-cyan-500/20 transition">
-                <i class="fa-solid fa-bolt mr-1"></i>전체 일괄 추첨 (10초)
-              </button>
-              <button type="button" id="btnDrawOne" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/20 transition">
-                <i class="fa-solid fa-dice mr-1"></i>1명씩 긴장감 추첨
-              </button>
-              <button type="button" id="btnDrawFullscreen" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                <i class="fa-solid fa-expand mr-1"></i>프로젝터 전체화면
-              </button>
-              <button type="button" id="btnDrawReset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition">
-                <i class="fa-solid fa-rotate-left mr-1"></i>추첨 초기화
-              </button>
-            </div>
-          </div>
-
-          <!-- 순차 공개 진행 배너 -->
-          <div id="drawProgressBanner" class="hidden rounded-xl bg-cyan-950/60 border border-cyan-500/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-cyan-200 text-sm font-extrabold">
-              <i class="fa-solid fa-spinner fa-spin text-cyan-400 text-base"></i>
-              <span id="drawProgressText">1번 발표자 배정 중...</span>
-            </div>
-            <button type="button" id="btnSkipReveal" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/40 text-xs font-extrabold transition">
-              <i class="fa-solid fa-forward-fast mr-1"></i>즉시 전체 공개
-            </button>
-          </div>
-
-          <!-- 추첨 완료 확정 배너 -->
-          <div id="drawCompleteBanner" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-500/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-emerald-300 text-sm font-extrabold">
-              <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-              <span>모든 참가자의 발표 순번 추첨이 완료되었습니다!</span>
-            </div>
-            <button type="button" id="btnApplyDrawOrder" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow-md transition">
-              <i class="fa-solid fa-check mr-1"></i>이 순번을 심사 시스템에 확정 반영
-            </button>
-          </div>
-
-          <!-- 추첨 결과 카드 그리드 -->
-          <div id="drawResultGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: 명단·심사위원 설정 -->
-      <div id="adminTabSettings" class="hidden space-y-4">
-        <!-- 1. 심사위원 성함 및 PIN 설정 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-user-tie text-blue-700 mr-2"></i>1. 심사위원 성함 및 PIN 설정</h3>
-              <p class="text-xs text-slate-500 mt-0.5">심사위원 성함과 4자리 입장 PIN을 수정하고 저장하면 즉시 반영됩니다.</p>
-            </div>
-            <button type="button" id="btnSaveJudges" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-              <i class="fa-solid fa-floppy-disk mr-1.5"></i>심사위원 설정 저장
-            </button>
-          </div>
-          <div id="settingsJudgesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        </div>
-
-        <!-- 2. 참가자 명단 관리 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-users text-blue-700 mr-2"></i>2. 참가자 명단 관리</h3>
-              <p class="text-xs text-slate-500 mt-0.5">한 줄에 한 명씩 입력하세요 (예: <code class="bg-slate-100 px-1.5 py-0.5 rounded">기계 김종문</code>). 저장 시 모든 태블릿에 실시간 반영됩니다.</p>
-            </div>
-            <button type="button" id="btnSaveParticipants" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-              <i class="fa-solid fa-floppy-disk mr-1.5"></i>명단 저장 및 실시간 동기화
-            </button>
-          </div>
-          <textarea id="participantsTextarea" rows="8" placeholder="기계 김종문&#10;기계 임도윤&#10;..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm font-medium leading-relaxed"></textarea>
-        </div>
-
-        <!-- 3. 학생 사진 일괄 등록 및 태블릿 동기화 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-images text-blue-700 mr-2"></i>3. 학생 사진 일괄 등록 및 태블릿 동기화</h3>
-              <p class="text-xs text-slate-500 mt-0.5">GitHub에 사진이 올라가지 않으며, 자동 압축(200×200px JPEG, 약 10KB) 후 Firebase를 통해 태블릿에 즉시 동기화됩니다.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="photoSummaryBadge" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs font-extrabold">등록 완료 0명 / 전체 16명</span>
-              <button type="button" id="btnSyncPhotosNow" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition">
-                <i class="fa-solid fa-arrows-rotate mr-1"></i>지금 다시 동기화
-              </button>
-              <button type="button" id="btnDeleteAllPhotos" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
-                <i class="fa-solid fa-trash-can mr-1"></i>사진 전체 삭제 (대회 종료 후 파기)
-              </button>
-            </div>
-          </div>
-
-          <!-- 드래그 앤 드롭 & 다중 선택 -->
-          <div id="photoDropZone" class="border-2 border-dashed border-blue-300 bg-blue-50/40 hover:bg-blue-50 rounded-2xl p-5 text-center transition cursor-pointer">
-            <input type="file" id="bulkPhotoInput" accept="image/*" multiple class="hidden" />
-            <input type="file" id="singlePhotoInput" accept="image/*" class="hidden" />
-            <div class="flex flex-col items-center gap-2">
-              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-              </div>
-              <div class="text-sm font-extrabold text-slate-800">학생 사진 여러 장을 이곳에 끌어다 놓거나 버튼을 눌러 선택하세요</div>
-              <p class="text-xs text-slate-500">파일명에 학생 이름(예: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">김종문.jpg</code> 또는 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">기계 김종문.jpg</code>)이 포함되면 자동 매칭됩니다.</p>
-              <button type="button" id="btnSelectBulkPhotos" class="mt-1 px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                <i class="fa-solid fa-folder-open mr-1.5"></i>사진 여러 장 한 번에 선택
-              </button>
-            </div>
-          </div>
-
-          <!-- 진행률 바 -->
-          <div id="photoProgressWrap" class="hidden space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-extrabold text-blue-900">
-              <span id="photoProgressText">사진 압축 및 동기화 중...</span>
-              <span id="photoProgressPct">0%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-              <div id="photoProgressBar" class="h-full bg-blue-700 rounded-full transition-all duration-200" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- 미매칭 파일 경고 박스 -->
-          <div id="unmatchedPhotoBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
-            <div class="font-extrabold text-amber-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
-              <span>명단과 자동 매칭되지 않은 파일 (오타 또는 동명이인 확인 필요)</span>
-            </div>
-            <div id="unmatchedPhotoList" class="font-medium leading-relaxed"></div>
-          </div>
-
-          <!-- 참가자별 사진 관리 그리드 -->
-          <div id="photoManagementGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
-        </div>
-
-        <!-- 4. 모의 테스트 및 점수 초기화 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2.5"><i class="fa-solid fa-flask text-blue-700 mr-2"></i>4. 모의 테스트 및 점수 초기화</h3>
-          <p class="text-xs text-slate-500"><strong>[테스트 점수 채우기]</strong>는 7개 항목 및 동점자 처리 검증용 샘플 점수를 채우며, <strong>[전체 점수 초기화]</strong>는 명단·사진·심사위원 설정을 유지한 채 점수와 서명만 초기화합니다.</p>
-          <div class="flex flex-wrap gap-2.5">
-            <button type="button" id="btnFillMockScores" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>테스트 점수 채우기
-            </button>
-            <button type="button" id="btnResetScores" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-              <i class="fa-solid fa-eraser mr-1.5"></i>전체 점수 초기화
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== 모달 1: 심사위원 PIN 입력 (#pinModal) ==================== -->
-  <div id="pinModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-xs font-extrabold text-blue-700">심사위원 본인 인증</span>
-          <h4 id="pinModalJudgeName" class="text-lg font-black text-slate-900">심사위원 입장</h4>
-        </div>
-        <button type="button" id="btnClosePinModal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="space-y-2">
-        <label for="judgePinInput" class="block text-xs font-bold text-slate-600">배정된 PIN 4자리를 입력하세요</label>
-        <input type="password" id="judgePinInput" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••"
-          class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 text-center text-xl font-black tracking-[0.5em]" />
-        <p id="pinModalError" class="hidden text-xs font-bold text-rose-600 text-center">PIN 번호가 일치하지 않습니다.</p>
-      </div>
-      <button type="button" id="btnConfirmJudgePin" class="w-full py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-extrabold shadow-sm transition">
-        채점표 입장하기
-      </button>
-    </div>
+    <div class="ppt-modal-body" id="pptFileModalBody"></div>
   </div>
+</div>
 
-  <!-- ==================== 모달 2: 자필 서명 및 최종 전송 (#signatureModal) ==================== -->
-  <div id="signatureModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <span class="text-xs font-extrabold text-emerald-700">최종 제출 확인</span>
-          <h4 class="text-lg font-black text-slate-900">심사위원 자필 서명 및 최종 전송</h4>
-        </div>
-        <button type="button" id="btnCloseSignModal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+<script>
+(function () {
+  const LAUNCHER_URL = 'http://127.0.0.1:8765';
+  const DONE_KEY = 'presentation2026_presented_set_v1';
+  const EXT_PRIORITY = { pptx: 1, ppsx: 2, ppt: 3, pdf: 4, mp4: 5, show: 6, mov: 7 };
 
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5">
-        <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
-          <i class="fa-solid fa-pen-nib text-blue-700"></i>
-          <span>S펜 전용 모드 (손바닥 터치 방지)</span>
-        </div>
-        <label class="inline-flex items-center cursor-pointer gap-2">
-          <input type="checkbox" id="spenOnlyToggle" class="w-4 h-4 accent-blue-700 rounded" />
-          <span id="spenOnlyLabel" class="text-xs font-extrabold text-slate-600">OFF (손가락+S펜)</span>
-        </label>
-      </div>
+  let launcherConnected = false;
+  let launcherFiles = [];
+  let toastTimer = null;
+  let syncScheduled = false;
 
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
-          <span>아래 네모 칸에 자필 서명해 주세요</span>
-          <button type="button" id="btnClearSig" class="text-rose-600 hover:text-rose-700 font-extrabold">
-            <i class="fa-solid fa-eraser mr-1"></i>서명 지우기
-          </button>
-        </div>
-        <div class="rounded-2xl border-2 border-slate-300 bg-slate-50 overflow-hidden h-48 relative">
-          <canvas id="signatureCanvas" class="sig-canvas w-full h-full block"></canvas>
-        </div>
-      </div>
+  const bar = document.getElementById('pptLauncherBar');
+  const statusEl = document.getElementById('pptLauncherStatus');
+  const toastEl = document.getElementById('pptToast');
+  const modalEl = document.getElementById('pptFileModal');
+  const modalBody = document.getElementById('pptFileModalBody');
 
-      <div class="flex items-center gap-2.5 pt-1">
-        <button type="button" id="btnCancelSignModal" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-extrabold transition">취소</button>
-        <button type="button" id="btnFinalSubmit" class="flex-[2] py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">
-          <i class="fa-solid fa-paper-plane mr-1.5"></i>최종 점수 전송
-        </button>
-      </div>
-    </div>
-  </div>
+  function nfc(str) {
+    return (str || '').normalize('NFC');
+  }
 
-  <!-- ==================== 모달 3: 참가자 7개 세부 항목 상세 (#detailModal) ==================== -->
-  <div id="detailModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 border border-slate-200 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <div class="flex items-center gap-3">
-          <div id="detailModalPhoto" class="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0"></div>
-          <div>
-            <span class="text-xs font-extrabold text-blue-700">세부 채점 내역 (7개 항목)</span>
-            <h4 id="detailModalTitle" class="text-base sm:text-lg font-black text-slate-900">참가자 상세 점수</h4>
-          </div>
-        </div>
-        <button type="button" id="btnCloseDetailModal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="detailModalBody" class="overflow-y-auto flex-1"></div>
-    </div>
-  </div>
+  function compact(str) {
+    return nfc(str).replace(/[\s_\-\.\/\\()\[\]]+/g, '').toLowerCase();
+  }
 
-  <!-- ==================== 모달 4: 학생 사진 크게 보기 (#photoZoomModal) ==================== -->
-  <div id="photoZoomModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 text-center space-y-3">
-      <div class="flex items-center justify-between">
-        <h4 id="photoZoomTitle" class="text-base font-black text-slate-900">참가자 사진</h4>
-        <button type="button" id="btnClosePhotoZoom" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="w-64 h-64 mx-auto rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
-        <img id="photoZoomImg" src="" alt="참가자 사진" class="w-full h-full object-cover" />
-      </div>
-    </div>
-  </div>
+  function getDoneSet() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
 
-  <!-- ==================== 모달 5: 커스텀 안내/확인 다이얼로그 ==================== -->
-  <div id="customDialogModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
-      <div class="flex items-start gap-3">
-        <div id="dialogIconWrap" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg shrink-0">
-          <i class="fa-solid fa-circle-info"></i>
-        </div>
-        <div class="min-w-0">
-          <h4 id="dialogTitle" class="text-base font-black text-slate-900">안내</h4>
-          <p id="dialogMessage" class="text-xs sm:text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
-        </div>
-      </div>
-      <div id="dialogButtons" class="flex items-center justify-end gap-2 pt-1"></div>
-    </div>
-  </div>
+  function saveDoneSet(set) {
+    try {
+      localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(set)));
+    } catch {}
+  }
 
-  <!-- ==================== 시네마/레이더 10초 카운트다운 오버레이 (#radarOverlay) ==================== -->
-  <div id="radarOverlay" class="radar-overlay fixed inset-0 z-[80] hidden flex-col items-center justify-center gap-6 p-4">
-    <div class="text-cyan-300 text-xs sm:text-sm font-extrabold tracking-[0.25em] uppercase">PRESENTATION ORDER DRAW</div>
-    <div id="radarDialBox" class="radar-dial">
-      <div class="radar-inner-ring"></div>
-      <div class="radar-crosshair-h"></div>
-      <div class="radar-crosshair-v"></div>
-      <div class="radar-sweep"></div>
-      <div id="radarCountNumber" class="radar-number">10</div>
-    </div>
-    <div class="text-center space-y-2">
-      <div id="radarSubLabel" class="text-slate-300 text-sm sm:text-base font-bold">발표 순번을 추첨하고 있습니다...</div>
-      <div id="radarTicker" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-extrabold tracking-wide min-w-[200px] justify-center">
-        후보 무작위 섞는 중...
-      </div>
-    </div>
-  </div>
+  function showToast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.style.borderColor = isError ? '#f87171' : '#38bdf8';
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.style.display = 'none';
+    }, 3200);
+  }
 
-  <!-- 토스트 알림 컨테이너 -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+  function isElementVisible(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
 
-  <script>
-    (function () {
-      'use strict';
+  function isDrawScreenVisible() {
+    const candidates = document.querySelectorAll('h1, h2, h3, div, span');
+    for (const el of candidates) {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes('발표 순번 랜덤 추첨')) {
+        if (isElementVisible(el)) return true;
+      }
+    }
+    return false;
+  }
 
-      // ==================== 1. 상수 및 심사 기준 정의 ====================
-      const FIREBASE_DB_URL = 'https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v3.json';
-      const FIREBASE_PHOTOS_URL = 'https://presentation-2026-default-rtdb.asia-southeast1.firebasedatabase.app/presentation2026_v3_photos.json';
-      const LOCAL_STATE_KEY = 'p2026_v3_state';
-      const LOCAL_PHOTOS_KEY = 'p2026_v3_photos';
+  function extractStudentNameFromCard(card) {
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.parentElement) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement.closest('[data-ppt-badge="1"]')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const chunks = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const t = nfc(n.nodeValue).trim();
+      if (!t) continue;
+      if (/^\d+\s*번\s*발표$/.test(t)) continue;
+      if (/^[✓✔]?\s*확정$/.test(t)) continue;
+      if (/^기존\s*\d+\s*번$/.test(t)) continue;
+      if (/^(대기|추첨|준비|\?+|\d+)$/.test(t)) continue;
+      chunks.push(t);
+    }
+    return chunks.join(' ').trim();
+  }
 
-      const CRITERIA = [
-        {
-          id: 'p1', cat: '발표력(50)', catKey: 'pres', catColor: 'blue',
-          title: '발표내용숙지 (20)',
-          desc: '작품의 내용을 잘 숙지하고 표현하고 있는가?',
-          max: 20,
-          levels: [
-            { label: '최상', score: 20 }, { label: '상', score: 18 },
-            { label: '중', score: 16 }, { label: '하', score: 14 }, { label: '미흡', score: 12 }
-          ]
-        },
-        {
-          id: 'p2', cat: '발표력(50)', catKey: 'pres', catColor: 'blue',
-          title: '자신감 (목소리, 톤) (20)',
-          desc: '자신있는 목소리와 톤으로 발표하였는가?',
-          max: 20,
-          levels: [
-            { label: '최상', score: 20 }, { label: '상', score: 18 },
-            { label: '중', score: 16 }, { label: '하', score: 14 }, { label: '미흡', score: 12 }
-          ]
-        },
-        {
-          id: 'p3', cat: '발표력(50)', catKey: 'pres', catColor: 'blue',
-          title: '표현력 (Eye contact, 몸짓, 동작) (10)',
-          desc: '청중들과 교감하며 소통하였으며, 적절한 몸짓을 더하였는가?',
-          max: 10,
-          levels: [
-            { label: '최상', score: 10 }, { label: '상', score: 9 },
-            { label: '중', score: 8 }, { label: '하', score: 7 }, { label: '미흡', score: 6 }
-          ]
-        },
-        {
-          id: 'c1', cat: '주제·구성(40)', catKey: 'cont', catColor: 'indigo',
-          title: '주제선정 (20)',
-          desc: 'PPT 디자인이 잘 되어있고, 적당한 어휘와 방법으로 내용을 잘 전달하였는가?',
-          max: 20,
-          levels: [
-            { label: '최상', score: 20 }, { label: '상', score: 18 },
-            { label: '중', score: 16 }, { label: '하', score: 14 }, { label: '미흡', score: 12 }
-          ]
-        },
-        {
-          id: 'c2', cat: '주제·구성(40)', catKey: 'cont', catColor: 'indigo',
-          title: '내용구성 (10)',
-          desc: 'PPT의 내용이 주제와 부합되어 잘 구성되었는가?',
-          max: 10,
-          levels: [
-            { label: '최상', score: 10 }, { label: '상', score: 9 },
-            { label: '중', score: 8 }, { label: '하', score: 7 }, { label: '미흡', score: 6 }
-          ]
-        },
-        {
-          id: 'c3', cat: '주제·구성(40)', catKey: 'cont', catColor: 'indigo',
-          title: '도구활용도 (그래프, 동영상, 신뢰성 있는 Data 등) (10)',
-          desc: '주제에 대한 이해를 돕기 위한 이미지나 동영상 등을 사용하였는가?',
-          max: 10,
-          levels: [
-            { label: '최상', score: 10 }, { label: '상', score: 9 },
-            { label: '중', score: 8 }, { label: '하', score: 7 }, { label: '미흡', score: 6 }
-          ]
-        },
-        {
-          id: 'a1', cat: '태도(10)', catKey: 'att', catColor: 'emerald',
-          title: '복장, 시간 준수, 진정성 (10)',
-          desc: '교복을 단정히 입었는가? 시간을 지연시키거나 발표 시간이 과부족하지 않았는가? 발표에 진정성이 있는가?(장난배제)',
-          max: 10,
-          levels: [
-            { label: '최상', score: 10 }, { label: '상', score: 9 },
-            { label: '중', score: 8 }, { label: '하', score: 7 }, { label: '미흡', score: 6 }
-          ]
-        }
-      ];
+  function findBestFileForStudent(studentLabel) {
+    if (!studentLabel || !launcherFiles.length) return null;
+    const cleanLabel = nfc(studentLabel).trim();
+    const labelCompact = compact(cleanLabel);
+    const tokens = cleanLabel.split(/[\s_\-\/]+/).filter(Boolean);
+    const pureName = tokens.length ? tokens[tokens.length - 1] : cleanLabel;
+    const pureCompact = compact(pureName);
 
-      function createDefaultState() {
-        const participants = [];
-        for (let i = 1; i <= 16; i++) {
-          participants.push({ id: 'p' + i, name: i + '번 참가자' });
-        }
-        return {
-          adminPin: '0010',
-          photoVersion: 0,
-          judges: [
-            { id: 'j1', name: '한영학', pin: '1218' },
-            { id: 'j2', name: '김지혜', pin: '1229' },
-            { id: 'j3', name: '유재영', pin: '1230' },
-            { id: 'j4', name: '김민엽', pin: '1241' }
-          ],
-          participants: participants,
-          scores: { j1: {}, j2: {}, j3: {}, j4: {} },
-          submissions: {
-            j1: { submitted: false, submittedAt: '', signature: '' },
-            j2: { submitted: false, submittedAt: '', signature: '' },
-            j3: { submitted: false, submittedAt: '', signature: '' },
-            j4: { submitted: false, submittedAt: '', signature: '' }
-          }
-        };
+    let best = null;
+    let bestScore = -1;
+
+    for (const f of launcherFiles) {
+      const baseNoExt = nfc(f.name).replace(/\.[^.]+$/, '');
+      const baseCompact = compact(baseNoExt);
+      let score = 0;
+
+      if (labelCompact.length >= 2 && baseCompact === labelCompact) {
+        score = 120;
+      } else if (labelCompact.length >= 2 && baseCompact.includes(labelCompact)) {
+        score = 100;
+      } else if (tokens.length >= 2 && tokens.every(tk => baseCompact.includes(compact(tk)))) {
+        score = 90;
+      } else if (pureCompact.length >= 2 && baseCompact.includes(pureCompact)) {
+        score = 70;
       }
 
-      function normalizeState(raw) {
-        const def = createDefaultState();
-        if (!raw || typeof raw !== 'object') return def;
-
-        const judges = (Array.isArray(raw.judges) && raw.judges.length === 4)
-          ? raw.judges.map(function (j, idx) {
-              return {
-                id: (j && j.id) || def.judges[idx].id,
-                name: (j && j.name) ? String(j.name) : def.judges[idx].name,
-                pin: (j && j.pin) ? String(j.pin) : def.judges[idx].pin
-              };
-            })
-          : def.judges;
-
-        const participants = (Array.isArray(raw.participants) && raw.participants.length > 0)
-          ? raw.participants.map(function (p, idx) {
-              if (typeof p === 'string') return { id: 'p' + (idx + 1), name: p };
-              return {
-                id: (p && p.id) ? String(p.id) : 'p' + (idx + 1),
-                name: (p && p.name) ? String(p.name) : (idx + 1) + '번 참가자'
-              };
-            })
-          : def.participants;
-
-        const scores = {};
-        const submissions = {};
-        judges.forEach(function (j) {
-          scores[j.id] = (raw.scores && raw.scores[j.id] && typeof raw.scores[j.id] === 'object') ? raw.scores[j.id] : {};
-          const sub = (raw.submissions && raw.submissions[j.id]) ? raw.submissions[j.id] : {};
-          submissions[j.id] = {
-            submitted: Boolean(sub.submitted),
-            submittedAt: sub.submittedAt ? String(sub.submittedAt) : '',
-            signature: sub.signature ? String(sub.signature) : ''
-          };
-        });
-
-        return {
-          adminPin: raw.adminPin ? String(raw.adminPin) : '0010',
-          photoVersion: (typeof raw.photoVersion === 'number' && !isNaN(raw.photoVersion)) ? raw.photoVersion : 0,
-          judges: judges,
-          participants: participants,
-          scores: scores,
-          submissions: submissions
-        };
-      }
-
-      // ==================== 2. 런타임 상태 ====================
-      let state = createDefaultState();
-      let photosMap = {};
-      let cachedPhotoVersion = 0;
-      let photosLoadedOnce = false;
-      let unmatchedPhotos = [];
-      let pendingSinglePhotoTarget = null;
-      let saveDebounceTimer = null;
-      let pollTimer = null;
-      let lastServerHash = '';
-      let lastParticipantsHash = '';
-
-      const ui = {
-        view: 'home', // 'home' | 'judge' | 'admin'
-        adminTab: 'ranking', // 'ranking' | 'draw' | 'settings'
-        currentJudgeId: null,
-        pendingJudgeId: null,
-        judgeMode: 'split', // 'split' | 'full'
-        selectedStudentIdx: 0,
-        pinModalOpen: false,
-        spenOnly: false,
-        sigHasStroke: false,
-        draw: {
-          soundOn: true,
-          isRunning: false,
-          skipReveal: false,
-          cancelToken: 0,
-          slotMode: false, // true: 1~N 고정 슬롯 순차 채우기 모드
-          totalSlots: 0,
-          drawnList: [],
-          remainingList: []
-        }
-      };
-
-      // ==================== 3. 유틸리티 & 이름/사진 정규화 ====================
-      function escapeHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function normalizeName(name) {
-        return String(name == null ? '' : name).normalize('NFC').replace(/\s+/g, ' ').trim();
-      }
-
-      function photoKey(name) {
-        return normalizeName(name).replace(/[.#$\[\]\/]/g, '');
-      }
-
-      function getStudentPhoto(name) {
-        const k = photoKey(name);
-        if (!k) return '';
-        return photosMap[k] || '';
-      }
-
-      function getInitialChar(name) {
-        const tokens = normalizeName(name).split(' ');
-        const last = tokens[tokens.length - 1] || name || '?';
-        return last.charAt(0);
-      }
-
-      function buildAvatarHtml(name, sizeClass, textClass) {
-        const src = getStudentPhoto(name);
-        if (src) {
-          return '<div class="' + sizeClass + ' rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">' +
-            '<img src="' + src + '" alt="' + escapeHtml(name) + '" class="w-full h-full object-cover" />' +
-            '</div>';
-        }
-        return '<div class="' + sizeClass + ' rounded-full bg-slate-200/80 border border-slate-300/70 text-slate-600 font-extrabold ' + (textClass || 'text-xs') + ' flex items-center justify-center shrink-0">' +
-          escapeHtml(getInitialChar(name)) +
-          '</div>';
-      }
-
-      function showToast(msg, type) {
-        const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        const colors = type === 'error'
-          ? 'bg-rose-600 text-white'
-          : (type === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-white');
-        el.className = 'px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold ' + colors + ' pointer-events-auto transition-all';
-        el.textContent = msg;
-        container.appendChild(el);
-        setTimeout(function () {
-          el.style.opacity = '0';
-          setTimeout(function () { el.remove(); }, 250);
-        }, 2600);
-      }
-
-      function showDialog(title, message, type) {
-        const modal = document.getElementById('customDialogModal');
-        const iconWrap = document.getElementById('dialogIconWrap');
-        const titleEl = document.getElementById('dialogTitle');
-        const msgEl = document.getElementById('dialogMessage');
-        const btns = document.getElementById('dialogButtons');
-
-        titleEl.textContent = title;
-        msgEl.textContent = message;
-
-        if (type === 'success') {
-          iconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0';
-          iconWrap.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-        } else if (type === 'error') {
-          iconWrap.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg shrink-0';
-          iconWrap.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
-        } else if (type === 'warning') {
-          iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0';
-          iconWrap.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
-        } else {
-          iconWrap.className = 'w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg shrink-0';
-          iconWrap.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
-        }
-
-        btns.innerHTML = '<button type="button" id="btnDialogOk" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">확인</button>';
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.getElementById('btnDialogOk').onclick = function () {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        };
-      }
-
-      function showConfirm(title, message, onConfirm) {
-        const modal = document.getElementById('customDialogModal');
-        const iconWrap = document.getElementById('dialogIconWrap');
-        document.getElementById('dialogTitle').textContent = title;
-        document.getElementById('dialogMessage').textContent = message;
-        iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0';
-        iconWrap.innerHTML = '<i class="fa-solid fa-circle-question"></i>';
-
-        const btns = document.getElementById('dialogButtons');
-        btns.innerHTML =
-          '<button type="button" id="btnDialogCancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">취소</button>' +
-          '<button type="button" id="btnDialogYes" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold">확인</button>';
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        document.getElementById('btnDialogCancel').onclick = function () {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        };
-        document.getElementById('btnDialogYes').onclick = function () {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          if (typeof onConfirm === 'function') onConfirm();
-        };
-      }
-
-      function setConnStatus(status) {
-        const pill = document.getElementById('connStatusPill');
-        if (!pill) return;
-        if (status === 'connected') {
-          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 flex items-center gap-1.5';
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>실시간 연결됨</span>';
-        } else if (status === 'offline') {
-          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-200 border border-orange-400/40 flex items-center gap-1.5';
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>로컬 모드</span>';
-        } else {
-          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 flex items-center gap-1.5';
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>연결 확인 중...</span>';
+      if (score > 0) {
+        const extRank = 20 - (EXT_PRIORITY[f.ext] || 15);
+        const total = score * 10 + extRank;
+        if (total > bestScore) {
+          bestScore = total;
+          best = f;
         }
       }
-
-      // ==================== 4. 로컬 스토리지 & Firebase REST API ====================
-      function saveLocalState() {
-        try { localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state)); } catch (e) {}
-      }
-
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(LOCAL_STATE_KEY);
-          if (raw) state = normalizeState(JSON.parse(raw));
-        } catch (e) {
-          state = createDefaultState();
-        }
-      }
-
-      function saveLocalPhotos() {
-        try {
-          localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify({
-            version: cachedPhotoVersion,
-            photos: photosMap
-          }));
-        } catch (e) {}
-      }
-
-      function loadLocalPhotos() {
-        try {
-          const raw = localStorage.getItem(LOCAL_PHOTOS_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            if (typeof parsed.version === 'number') cachedPhotoVersion = parsed.version;
-            if (parsed.photos && typeof parsed.photos === 'object') photosMap = parsed.photos;
-          }
-        } catch (e) {
-          photosMap = {};
-        }
-      }
-
-      async function fetchFromFirebase() {
-        try {
-          const res = await fetch(FIREBASE_DB_URL, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const remote = await res.json();
-          setConnStatus('connected');
-
-          let dataChanged = false;
-          let participantsChanged = false;
-
-          if (remote && typeof remote === 'object') {
-            const norm = normalizeState(remote);
-            const newHash = JSON.stringify(norm);
-            const newPListHash = JSON.stringify(norm.participants);
-
-            if (newHash !== lastServerHash) {
-              dataChanged = true;
-              lastServerHash = newHash;
-            }
-            if (newPListHash !== lastParticipantsHash) {
-              participantsChanged = true;
-              lastParticipantsHash = newPListHash;
-            }
-
-            if (dataChanged) {
-              if (ui.view === 'judge' && ui.currentJudgeId) {
-                const myScores = state.scores[ui.currentJudgeId] || {};
-                const mySub = state.submissions[ui.currentJudgeId] || { submitted: false, submittedAt: '', signature: '' };
-                state.judges = norm.judges;
-                state.participants = norm.participants;
-                state.adminPin = norm.adminPin;
-                state.photoVersion = norm.photoVersion;
-                state.scores = norm.scores;
-                state.submissions = norm.submissions;
-                if (Object.keys(myScores).length > 0) state.scores[ui.currentJudgeId] = myScores;
-                if (mySub.submitted || mySub.signature) state.submissions[ui.currentJudgeId] = mySub;
-              } else {
-                state = norm;
-              }
-              saveLocalState();
-            }
-          }
-
-          // 사진 버전이 변경되었거나 최초 로드 시 사진 DB fetch
-          const remoteVer = state.photoVersion || 0;
-          let photosChanged = false;
-          if (remoteVer !== cachedPhotoVersion || (!photosLoadedOnce && remoteVer > 0)) {
-            await fetchPhotosFromFirebase(remoteVer);
-            photosChanged = true;
-          }
-
-          // 실제 변경이 있을 때만 화면 갱신 (깜빡임 방지)
-          if (dataChanged || photosChanged) {
-            renderActiveViewSafely(participantsChanged || photosChanged);
-          }
-        } catch (err) {
-          setConnStatus('offline');
-        }
-      }
-
-      async function fetchPhotosFromFirebase(targetVersion) {
-        try {
-          const res = await fetch(FIREBASE_PHOTOS_URL, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const remotePhotos = await res.json();
-          photosMap = (remotePhotos && typeof remotePhotos === 'object') ? remotePhotos : {};
-          cachedPhotoVersion = typeof targetVersion === 'number' ? targetVersion : (state.photoVersion || 0);
-          photosLoadedOnce = true;
-          saveLocalPhotos();
-          renderActiveViewSafely();
-        } catch (e) {}
-      }
-
-      async function pushStateToFirebase() {
-        saveLocalState();
-        try {
-          const res = await fetch(FIREBASE_DB_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          setConnStatus('connected');
-          return true;
-        } catch (e) {
-          setConnStatus('offline');
-          return false;
-        }
-      }
-
-      function debouncedPushJudgeScore(judgeId) {
-        saveLocalState();
-        if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
-        saveDebounceTimer = setTimeout(async function () {
-          try {
-            const url = FIREBASE_DB_URL.replace('.json', '/scores/' + judgeId + '.json');
-            const res = await fetch(url, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(state.scores[judgeId] || {})
-            });
-            if (res.ok) setConnStatus('connected');
-          } catch (e) {
-            setConnStatus('offline');
-          }
-        }, 350);
-      }
-
-      async function pushPhotosToFirebase() {
-        try {
-          const res = await fetch(FIREBASE_PHOTOS_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(photosMap)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-
-          const nextVer = Date.now();
-          state.photoVersion = nextVer;
-          cachedPhotoVersion = nextVer;
-          photosLoadedOnce = true;
-          saveLocalState();
-          saveLocalPhotos();
-
-          await fetch(FIREBASE_DB_URL, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ photoVersion: nextVer })
-          });
-          setConnStatus('connected');
-          return true;
-        } catch (e) {
-          setConnStatus('offline');
-          return false;
-        }
-      }
-
-      async function deleteAllPhotosFromFirebase() {
-        try {
-          const res = await fetch(FIREBASE_PHOTOS_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(null)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-
-          photosMap = {};
-          unmatchedPhotos = [];
-          const nextVer = Date.now();
-          state.photoVersion = nextVer;
-          cachedPhotoVersion = nextVer;
-          saveLocalState();
-          try { localStorage.removeItem(LOCAL_PHOTOS_KEY); } catch (e) {}
-
-          await fetch(FIREBASE_DB_URL, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ photoVersion: nextVer })
-          });
-          setConnStatus('connected');
-          return true;
-        } catch (e) {
-          setConnStatus('offline');
-          return false;
-        }
-      }
-
-      function startPolling() {
-        if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(function () {
-          if (!ui.draw.isRunning) {
-            fetchFromFirebase();
-          }
-        }, 4000);
-      }
-
-      // ==================== 5. 점수 계산 및 순위 산출 ====================
-      function getStudentScoreSummary(judgeId, participantId) {
-        const jScores = (state.scores[judgeId] && state.scores[judgeId][participantId]) ? state.scores[judgeId][participantId] : {};
-        let pres = 0, cont = 0, att = 0, filled = 0;
-        CRITERIA.forEach(function (c) {
-          const v = jScores[c.id];
-          if (typeof v === 'number' && !isNaN(v)) {
-            filled++;
-            if (c.catKey === 'pres') pres += v;
-            else if (c.catKey === 'cont') cont += v;
-            else att += v;
-          }
-        });
-        return {
-          pres: pres,
-          cont: cont,
-          att: att,
-          total: pres + cont + att,
-          filled: filled,
-          complete: filled === CRITERIA.length,
-          raw: jScores
-        };
-      }
-
-      function getJudgeCompletedCount(judgeId) {
-        let count = 0;
-        state.participants.forEach(function (p) {
-          if (getStudentScoreSummary(judgeId, p.id).complete) count++;
-        });
-        return count;
-      }
-
-      function computeRankings() {
-        const rows = state.participants.map(function (p, idx) {
-          let sumTotal = 0, sumPres = 0, sumCont = 0, submittedCount = 0;
-          const judgeTotals = {};
-
-          state.judges.forEach(function (j) {
-            const sub = state.submissions[j.id];
-            const sc = getStudentScoreSummary(j.id, p.id);
-            if (sub && sub.submitted) {
-              judgeTotals[j.id] = sc.total;
-              sumTotal += sc.total;
-              sumPres += sc.pres;
-              sumCont += sc.cont;
-              submittedCount++;
-            } else {
-              judgeTotals[j.id] = null;
-            }
-          });
-
-          return {
-            order: idx + 1,
-            id: p.id,
-            name: p.name,
-            judgeTotals: judgeTotals,
-            sumTotal: sumTotal,
-            sumPres: sumPres,
-            sumCont: sumCont,
-            submittedCount: submittedCount,
-            avg: submittedCount > 0 ? (sumTotal / submittedCount) : null,
-            rank: null,
-            tieNeedsDiscuss: false,
-            award: '-'
-          };
-        });
-
-        const scored = rows.filter(function (r) { return r.submittedCount > 0; });
-        scored.sort(function (a, b) {
-          if (b.sumTotal !== a.sumTotal) return b.sumTotal - a.sumTotal;
-          if (b.sumPres !== a.sumPres) return b.sumPres - a.sumPres;
-          if (b.sumCont !== a.sumCont) return b.sumCont - a.sumCont;
-          return a.order - b.order;
-        });
-
-        for (let i = 0; i < scored.length; i++) {
-          if (i === 0) {
-            scored[i].rank = 1;
-          } else {
-            const prev = scored[i - 1];
-            const curr = scored[i];
-            if (curr.sumTotal === prev.sumTotal && curr.sumPres === prev.sumPres && curr.sumCont === prev.sumCont) {
-              curr.rank = prev.rank;
-              curr.tieNeedsDiscuss = true;
-              prev.tieNeedsDiscuss = true;
-            } else {
-              curr.rank = i + 1;
-            }
-          }
-        }
-
-        // 자동 시상 등급 배정: 1등(1명·10매), 2등(2명·6매), 3등(5명·4매), 장려상(9명·2매)
-        scored.forEach(function (r) {
-          if (r.rank === 1) r.award = '1등 (10매)';
-          else if (r.rank >= 2 && r.rank <= 3) r.award = '2등 (6매)';
-          else if (r.rank >= 4 && r.rank <= 8) r.award = '3등 (4매)';
-          else if (r.rank >= 9 && r.rank <= 17) r.award = '장려상 (2매)';
-          else r.award = '-';
-        });
-
-        const unscored = rows.filter(function (r) { return r.submittedCount === 0; });
-        return scored.concat(unscored);
-      }
-
-      // ==================== 6. 화면 전환 & 안전 렌더링 ====================
-      function showView(viewName) {
-        ui.view = viewName;
-        document.getElementById('viewHome').classList.toggle('hidden', viewName !== 'home');
-        document.getElementById('viewJudge').classList.toggle('hidden', viewName !== 'judge');
-        document.getElementById('viewAdmin').classList.toggle('hidden', viewName !== 'admin');
-        document.getElementById('btnGoHome').classList.toggle('hidden', viewName === 'home');
-
-        if (viewName === 'home') renderHomeView();
-        else if (viewName === 'judge') renderJudgeView();
-        else if (viewName === 'admin') renderAdminView();
-      }
-
-      function renderActiveViewSafely(participantsOrPhotosChanged) {
-        if (ui.view === 'home') {
-          if (!ui.pinModalOpen) renderHomeView();
-        } else if (ui.view === 'judge') {
-          renderJudgeView();
-        } else if (ui.view === 'admin') {
-          if (ui.adminTab === 'ranking') {
-            renderAdminRanking();
-          } else if (ui.adminTab === 'draw') {
-            // 추첨 중이거나 이미 추첨 결과가 화면에 표시된 경우, 또는 명단 변경이 없으면 절대 재렌더링하지 않음 (깜빡임 완전 차단)
-            if (!ui.draw.isRunning && ui.draw.drawnList.length === 0 && participantsOrPhotosChanged) {
-              initDrawState();
-              renderDrawGrid();
-            }
-          } else if (ui.adminTab === 'settings') {
-            const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
-              renderAdminSettings();
-            } else {
-              renderPhotoManagementGrid();
-            }
-          }
-        }
-      }
-
-      // ==================== 7. 초기화면 렌더링 ====================
-      function renderHomeView() {
-        const grid = document.getElementById('judgeSelectGrid');
-        if (!grid) return;
-        grid.innerHTML = state.judges.map(function (j, idx) {
-          const sub = state.submissions[j.id];
-          const isSub = sub && sub.submitted;
-          const badge = isSub
-            ? '<span class="pointer-events-none px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">제출 완료</span>'
-            : '<span class="pointer-events-none px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-extrabold">입장 가능</span>';
-          return '<button type="button" data-judge-id="' + escapeHtml(j.id) + '" class="judge-enter-btn text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-600 hover:bg-blue-50/40 bg-white transition shadow-xs flex flex-col gap-1.5">' +
-            '<div class="pointer-events-none flex items-center justify-between gap-1 w-full">' +
-              '<span class="pointer-events-none font-black text-slate-900 text-sm sm:text-base"><i class="fa-solid fa-lock text-slate-400 mr-1.5 text-xs"></i>' + escapeHtml(j.name) + ' 심사위원</span>' +
-              badge +
-            '</div>' +
-            '<div class="pointer-events-none text-[11px] font-medium text-slate-500">심사위원 ' + (idx + 1) + '번 · PIN 입력 후 입장</div>' +
-          '</button>';
-        }).join('');
-      }
-
-      // ==================== 8. 심사위원 채점 화면 렌더링 ====================
-      function setJudgeMode(mode) {
-        ui.judgeMode = mode;
-        const splitBtn = document.getElementById('btnModeSplit');
-        const fullBtn = document.getElementById('btnModeFull');
-        const splitBox = document.getElementById('judgeSplitContainer');
-        const fullBox = document.getElementById('judgeFullContainer');
-
-        if (mode === 'split') {
-          splitBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-blue-800 text-white shadow-sm';
-          fullBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900';
-          splitBox.classList.remove('hidden');
-          fullBox.classList.add('hidden');
-        } else {
-          fullBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-blue-800 text-white shadow-sm';
-          splitBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900';
-          fullBox.classList.remove('hidden');
-          splitBox.classList.add('hidden');
-        }
-        renderJudgeView();
-      }
-
-      function renderJudgeView() {
-        const jId = ui.currentJudgeId;
-        if (!jId) return;
-        const jIdx = state.judges.findIndex(function (x) { return x.id === jId; });
-        const judge = state.judges[jIdx];
-        if (!judge) return;
-
-        if (ui.selectedStudentIdx >= state.participants.length) ui.selectedStudentIdx = 0;
-
-        const totalN = state.participants.length;
-        const doneN = getJudgeCompletedCount(jId);
-        const pct = totalN > 0 ? Math.round((doneN / totalN) * 100) : 0;
-        const sub = state.submissions[jId];
-
-        document.getElementById('judgeHeaderBadge').textContent = judge.name + ' 심사위원 (' + (jIdx + 1) + '번)';
-        document.getElementById('judgeProgressBadge').textContent = '채점 완료 ' + doneN + ' / ' + totalN + '명';
-        document.getElementById('judgeSubmittedBadge').classList.toggle('hidden', !(sub && sub.submitted));
-
-        if (ui.judgeMode === 'split') {
-          renderJudgeSplit(jId, doneN, totalN, pct);
-        } else {
-          renderJudgeFull(jId);
-        }
-      }
-
-      function buildCriteriaRowHtml(pId, c, currentVal, compact) {
-        const badgeColors = c.catColor === 'blue'
-          ? 'bg-blue-700 text-white'
-          : (c.catColor === 'indigo' ? 'bg-indigo-700 text-white' : 'bg-emerald-700 text-white');
-
-        const buttonsHtml = c.levels.map(function (lv) {
-          const active = currentVal === lv.score;
-          const cls = active
-            ? 'bg-blue-800 text-white border-blue-900 shadow-sm ring-2 ring-blue-300'
-            : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-blue-400';
-          return '<button type="button" data-pid="' + escapeHtml(pId) + '" data-cid="' + c.id + '" data-score="' + lv.score + '" ' +
-            'class="score-pick-btn touch-btn flex-1 min-w-[54px] ' + (compact ? 'py-2' : 'py-2.5') + ' px-1.5 rounded-xl border text-center transition flex flex-col items-center justify-center ' + cls + '">' +
-            '<span class="pointer-events-none text-[10px] font-bold ' + (active ? 'text-blue-200' : 'text-slate-400') + '">' + lv.label + '</span>' +
-            '<span class="pointer-events-none text-sm sm:text-base font-black leading-tight">' + lv.score + '</span>' +
-          '</button>';
-        }).join('');
-
-        return '<div id="critRow_' + escapeHtml(pId) + '_' + c.id + '" class="bg-white rounded-xl border border-slate-200 ' + (compact ? 'px-3.5 py-2.5' : 'p-3.5') + ' flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition">' +
-          '<div class="min-w-0 flex-1">' +
-            '<div class="flex items-center gap-2 flex-wrap">' +
-              '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + badgeColors + '">' + c.cat + '</span>' +
-              '<span class="text-xs sm:text-sm font-black text-slate-900">' + c.title + '</span>' +
-            '</div>' +
-            '<p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">' + c.desc + '</p>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5 w-full md:w-[330px] lg:w-[360px] shrink-0">' + buttonsHtml + '</div>' +
-        '</div>';
-      }
-
-      function renderJudgeSplit(jId, doneN, totalN, pct) {
-        document.getElementById('splitProgressText').textContent = doneN + ' / ' + totalN + '명 (' + pct + '%)';
-        document.getElementById('splitProgressBar').style.width = pct + '%';
-
-        const listEl = document.getElementById('splitStudentList');
-        listEl.innerHTML = state.participants.map(function (p, idx) {
-          const sc = getStudentScoreSummary(jId, p.id);
-          const isSel = idx === ui.selectedStudentIdx;
-          const wrapCls = isSel
-            ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-300'
-            : 'border-transparent hover:bg-slate-50';
-          const numCls = isSel
-            ? 'bg-blue-800 text-white'
-            : (sc.complete ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700');
-
-          return '<button type="button" data-sidx="' + idx + '" class="split-student-btn w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ' + wrapCls + '">' +
-            '<div class="pointer-events-none flex items-center gap-2.5 min-w-0">' +
-              '<span class="w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ' + numCls + '">' + (idx + 1) + '</span>' +
-              buildAvatarHtml(p.name, 'w-10 h-10', 'text-sm') +
-              '<div class="min-w-0">' +
-                '<div class="text-sm font-extrabold text-slate-900 truncate">' + escapeHtml(p.name) + '</div>' +
-                '<div class="text-[11px] font-semibold ' + (sc.complete ? 'text-emerald-700' : 'text-slate-400') + '">' + sc.filled + '/7 항목</div>' +
-              '</div>' +
-            '</div>' +
-            '<span class="pointer-events-none text-xs font-black shrink-0 ' + (sc.complete ? 'text-blue-900' : 'text-slate-400') + '">' + (sc.filled > 0 ? sc.total + '점' : '-') + '</span>' +
-          '</button>';
-        }).join('');
-
-        const currP = state.participants[ui.selectedStudentIdx];
-        if (!currP) return;
-        const sc = getStudentScoreSummary(jId, currP.id);
-
-        document.getElementById('splitStudentOrder').textContent = String(ui.selectedStudentIdx + 1);
-        document.getElementById('splitStudentName').textContent = currP.name;
-        document.getElementById('splitSubPres').textContent = '발표력 ' + sc.pres + '/50';
-        document.getElementById('splitSubCont').textContent = '주제·구성 ' + sc.cont + '/40';
-        document.getElementById('splitSubAtt').textContent = '태도 ' + sc.att + '/10';
-        document.getElementById('splitTotalPill').textContent = sc.total + ' / 100';
-
-        const photoBtn = document.getElementById('splitStudentPhotoBtn');
-        const src = getStudentPhoto(currP.name);
-        photoBtn.innerHTML = src
-          ? '<img src="' + src + '" alt="' + escapeHtml(currP.name) + '" class="w-full h-full object-cover" />'
-          : '<span class="text-lg font-black text-slate-400">' + escapeHtml(getInitialChar(currP.name)) + '</span>';
-        photoBtn.onclick = function () { openPhotoZoomModal(currP.name); };
-
-        document.getElementById('btnPrevStudent').disabled = ui.selectedStudentIdx <= 0;
-        document.getElementById('btnNextStudent').disabled = ui.selectedStudentIdx >= state.participants.length - 1;
-
-        const critBox = document.getElementById('splitCriteriaContainer');
-        critBox.innerHTML = CRITERIA.map(function (c) {
-          return buildCriteriaRowHtml(currP.id, c, sc.raw[c.id], true);
-        }).join('');
-      }
-
-      function renderJudgeFull(jId) {
-        const box = document.getElementById('fullStudentList');
-        box.innerHTML = state.participants.map(function (p, idx) {
-          const sc = getStudentScoreSummary(jId, p.id);
-          const rows = CRITERIA.map(function (c) {
-            return buildCriteriaRowHtml(p.id, c, sc.raw[c.id], false);
-          }).join('');
-          return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">' +
-            '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">' +
-              '<div class="flex items-center gap-2.5">' +
-                buildAvatarHtml(p.name, 'w-11 h-11', 'text-base') +
-                '<span class="w-8 h-8 rounded-xl bg-blue-900 text-white font-black text-sm flex items-center justify-center">' + (idx + 1) + '</span>' +
-                '<span class="text-base sm:text-lg font-black text-slate-900">' + escapeHtml(p.name) + '</span>' +
-              '</div>' +
-              '<div class="flex items-center gap-2 text-xs font-extrabold">' +
-                '<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800">발표력 ' + sc.pres + '/50</span>' +
-                '<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800">주제·구성 ' + sc.cont + '/40</span>' +
-                '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">태도 ' + sc.att + '/10</span>' +
-                '<span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-sm">' + sc.total + ' / 100</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="space-y-2">' + rows + '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      // ==================== 9. 자필 서명 캔버스 (High-DPI Pointer Events + S펜 전용) ====================
-      function initSignatureCanvas() {
-        const canvas = document.getElementById('signatureCanvas');
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.max(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(rect.width * dpr, 300);
-        canvas.height = Math.max(rect.height * dpr, 160);
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = '#0f172a';
-        ui.sigHasStroke = false;
-
-        // 기존 저장된 서명 복원
-        const sub = ui.currentJudgeId ? state.submissions[ui.currentJudgeId] : null;
-        if (sub && sub.signature) {
-          const img = new Image();
-          img.onload = function () {
-            ctx.drawImage(img, 0, 0, rect.width, rect.height);
-            ui.sigHasStroke = true;
-          };
-          img.src = sub.signature;
-        }
-      }
-
-      function bindSignatureCanvasEvents() {
-        const canvas = document.getElementById('signatureCanvas');
-        if (!canvas) return;
-        let drawing = false;
-
-        function getPos(e) {
-          const r = canvas.getBoundingClientRect();
-          return { x: e.clientX - r.left, y: e.clientY - r.top };
-        }
-
-        canvas.addEventListener('pointerdown', function (e) {
-          if (ui.spenOnly && e.pointerType !== 'pen') return;
-          e.preventDefault();
-          drawing = true;
-          ui.sigHasStroke = true;
-          canvas.setPointerCapture(e.pointerId);
-          const ctx = canvas.getContext('2d');
-          const p = getPos(e);
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-        });
-
-        canvas.addEventListener('pointermove', function (e) {
-          if (!drawing) return;
-          if (ui.spenOnly && e.pointerType !== 'pen') return;
-          e.preventDefault();
-          const ctx = canvas.getContext('2d');
-          const p = getPos(e);
-          ctx.lineTo(p.x, p.y);
-          ctx.stroke();
-        });
-
-        function endDraw(e) {
-          if (!drawing) return;
-          drawing = false;
-          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-        }
-        canvas.addEventListener('pointerup', endDraw);
-        canvas.addEventListener('pointercancel', endDraw);
-      }
-
-      function clearSignatureCanvas() {
-        const canvas = document.getElementById('signatureCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.restore();
-        ui.sigHasStroke = false;
-      }
-
-      async function handleFinalSubmit() {
-        const jId = ui.currentJudgeId;
-        if (!jId) return;
-
-        // 1. 미입력 항목 검증
-        for (let i = 0; i < state.participants.length; i++) {
-          const p = state.participants[i];
-          const sc = getStudentScoreSummary(jId, p.id);
-          if (!sc.complete) {
-            let missingCrit = null;
-            for (let k = 0; k < CRITERIA.length; k++) {
-              const cid = CRITERIA[k].id;
-              if (typeof sc.raw[cid] !== 'number') {
-                missingCrit = CRITERIA[k];
-                break;
-              }
-            }
-            closeSignatureModal();
-            ui.selectedStudentIdx = i;
-            renderJudgeView();
-
-            setTimeout(function () {
-              const rowEl = document.getElementById('critRow_' + p.id + '_' + missingCrit.id);
-              if (rowEl) {
-                rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                rowEl.classList.remove('pulse-red');
-                void rowEl.offsetWidth;
-                rowEl.classList.add('pulse-red');
-              }
-            }, 120);
-
-            showToast((i + 1) + '번 ' + p.name + ' 학생의 [' + missingCrit.title + '] 점수가 비어 있습니다.', 'error');
-            return;
-          }
-        }
-
-        // 2. 서명 확인
-        if (!ui.sigHasStroke) {
-          showToast('자필 서명을 먼저 입력해 주세요.', 'warning');
-          return;
-        }
-
-        const canvas = document.getElementById('signatureCanvas');
-        const sigDataUrl = canvas.toDataURL('image/png');
-        const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-
-        state.submissions[jId] = {
-          submitted: true,
-          submittedAt: nowStr,
-          signature: sigDataUrl
-        };
-
-        const ok = await pushStateToFirebase();
-        closeSignatureModal();
-        renderJudgeView();
-        showDialog(
-          ok ? '최종 점수 전송 완료' : '로컬 저장 완료',
-          ok ? '채점 결과와 자필 서명이 담당자 집계실에 정상 전송되었습니다.' : '네트워크가 불안정하여 기기에 임시 저장되었습니다. 연결 복구 시 다시 전송해 주세요.',
-          ok ? 'success' : 'warning'
-        );
-      }
-
-      function openSignatureModal() {
-        const modal = document.getElementById('signatureModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(initSignatureCanvas, 60);
-      }
-
-      function closeSignatureModal() {
-        const modal = document.getElementById('signatureModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      // ==================== 10. 관리자 집계실 렌더링 ====================
-      function switchAdminTab(tabName) {
-        ui.adminTab = tabName;
-        document.getElementById('adminTabRanking').classList.toggle('hidden', tabName !== 'ranking');
-        document.getElementById('adminTabDraw').classList.toggle('hidden', tabName !== 'draw');
-        document.getElementById('adminTabSettings').classList.toggle('hidden', tabName !== 'settings');
-
-        document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
-          const active = btn.getAttribute('data-admin-tab') === tabName;
-          btn.className = active
-            ? 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-blue-800 text-white shadow-sm'
-            : 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
-        });
-
-        renderAdminView();
-      }
-
-      function renderAdminView() {
-        if (ui.adminTab === 'ranking') renderAdminRanking();
-        else if (ui.adminTab === 'draw') {
-          if (ui.draw.drawnList.length === 0 && ui.draw.remainingList.length === 0) initDrawState();
-          renderDrawGrid();
-        } else if (ui.adminTab === 'settings') renderAdminSettings();
-      }
-
-      function renderAdminRanking() {
-        // 1. 심사위원 4명 카드
-        const grid = document.getElementById('adminJudgeStatusGrid');
-        grid.innerHTML = state.judges.map(function (j, idx) {
-          const sub = state.submissions[j.id] || {};
-          const doneN = getJudgeCompletedCount(j.id);
-          const totalN = state.participants.length;
-          let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">대기 중</span>';
-          if (sub.submitted) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">제출 완료</span>';
-          } else if (doneN > 0) {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">채점 중 (' + doneN + '/' + totalN + ')</span>';
-          }
-
-          const sigHtml = sub.signature
-            ? '<img src="' + sub.signature + '" alt="서명" class="h-10 mx-auto object-contain" />'
-            : '<span class="text-xs text-slate-400">자필 서명 없음</span>';
-
-          return '<div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/50 flex flex-col justify-between gap-2.5">' +
-            '<div class="flex items-start justify-between gap-2">' +
-              '<div>' +
-                '<div class="font-black text-slate-900 text-sm">' + escapeHtml(j.name) + ' 심사위원</div>' +
-                '<div class="text-[11px] text-slate-500">번호 ' + (idx + 1) + ' · PIN: ' + escapeHtml(j.pin) + '</div>' +
-              '</div>' +
-              statusBadge +
-            '</div>' +
-            '<div class="h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center px-2">' + sigHtml + '</div>' +
-            '<div class="text-[11px] text-slate-400">' + (sub.submitted ? '전송 시각: ' + escapeHtml(sub.submittedAt) : '미전송') + '</div>' +
-            '<div class="grid grid-cols-2 gap-1.5">' +
-              '<button type="button" data-excel-judge="' + escapeHtml(j.id) + '" class="btn-judge-excel py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"><i class="fa-solid fa-file-excel mr-1"></i>채점표 엑셀</button>' +
-              '<button type="button" data-print-judge="' + escapeHtml(j.id) + '" class="btn-judge-print py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition"><i class="fa-solid fa-print mr-1"></i>A4 인쇄</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        // 2. 테이블 헤더 심사위원 성함 반영
-        state.judges.forEach(function (j, idx) {
-          const th = document.getElementById('thJudge' + idx);
-          if (th) th.innerHTML = escapeHtml(j.name) + '<div class="text-[10px] font-normal text-slate-300">(100점)</div>';
-        });
-
-        // 3. 순위표 바디
-        const rankings = computeRankings();
-        const tbody = document.getElementById('rankingTableBody');
-        tbody.innerHTML = rankings.map(function (r) {
-          const rankHtml = r.rank !== null
-            ? '<span class="font-black text-slate-900">' + r.rank + '위</span>' +
-              (r.tieNeedsDiscuss ? ' <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">협의필요</span>' : '')
-            : '-';
-
-          const awardCls = r.award.indexOf('1등') === 0
-            ? 'bg-amber-100 text-amber-900 border border-amber-300'
-            : (r.award.indexOf('2등') === 0
-                ? 'bg-slate-200 text-slate-800'
-                : (r.award.indexOf('3등') === 0
-                    ? 'bg-orange-100 text-orange-800'
-                    : (r.award.indexOf('장려') === 0 ? 'bg-blue-50 text-blue-800' : 'text-slate-400')));
-          const awardHtml = r.award !== '-'
-            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ' + awardCls + '">' + r.award + '</span>'
-            : '-';
-
-          const jCells = state.judges.map(function (j) {
-            const v = r.judgeTotals[j.id];
-            return '<td class="py-2.5 px-2 border border-slate-200 font-bold ' + (v !== null ? 'text-slate-800' : 'text-slate-300') + '">' + (v !== null ? v : '미전송') + '</td>';
-          }).join('');
-
-          return '<tr data-detail-pid="' + escapeHtml(r.id) + '" data-detail-order="' + r.order + '" class="ranking-row hover:bg-blue-50/60 cursor-pointer transition">' +
-            '<td class="py-2.5 px-2 border border-slate-200">' + rankHtml + '</td>' +
-            '<td class="py-2.5 px-2 border border-slate-200">' + awardHtml + '</td>' +
-            '<td class="py-2.5 px-2 border border-slate-200 font-extrabold text-slate-700">' + r.order + '번</td>' +
-            '<td class="py-2.5 px-3 border border-slate-200 text-left">' +
-              '<div class="flex items-center gap-2">' +
-                buildAvatarHtml(r.name, 'w-8 h-8', 'text-xs') +
-                '<span class="font-extrabold text-slate-900 truncate">' + escapeHtml(r.name) + '</span>' +
-              '</div>' +
-            '</td>' +
-            jCells +
-            '<td class="py-2.5 px-2 border border-slate-200 font-black text-blue-900 bg-blue-50/40">' + (r.submittedCount > 0 ? r.sumTotal : '-') + '</td>' +
-            '<td class="py-2.5 px-2 border border-slate-200 font-bold text-slate-700">' + (r.avg !== null ? r.avg.toFixed(1) : '-') + '</td>' +
-          '</tr>';
-        }).join('');
-      }
-
-      // ==================== 11. 7개 항목 상세 모달 & 엑셀/A4 인쇄 ====================
-      function openDetailModal(pId, orderNum) {
-        const p = state.participants.find(function (x) { return x.id === pId; });
-        if (!p) return;
-
-        document.getElementById('detailModalTitle').textContent = orderNum + '번 ' + p.name + ' — 7개 세부 항목 점수';
-        const dPhoto = document.getElementById('detailModalPhoto');
-        const src = getStudentPhoto(p.name);
-        dPhoto.innerHTML = src
-          ? '<img src="' + src + '" alt="' + escapeHtml(p.name) + '" class="w-full h-full object-cover" />'
-          : '<span class="text-sm font-black text-slate-400">' + escapeHtml(getInitialChar(p.name)) + '</span>';
-
-        const headerCols = state.judges.map(function (j) {
-          return '<th class="py-2 px-2 border border-slate-200 bg-slate-100">' + escapeHtml(j.name) + '</th>';
-        }).join('');
-
-        const bodyRows = CRITERIA.map(function (c) {
-          const vals = state.judges.map(function (j) {
-            const sc = getStudentScoreSummary(j.id, p.id);
-            const v = sc.raw[c.id];
-            return '<td class="py-2 px-2 border border-slate-200 font-bold">' + (typeof v === 'number' ? v : '-') + '</td>';
-          }).join('');
-          return '<tr>' +
-            '<td class="py-2 px-2 border border-slate-200 text-xs font-bold text-slate-600">' + c.cat + '</td>' +
-            '<td class="py-2 px-3 border border-slate-200 text-left text-xs font-extrabold text-slate-900">' + c.title + '</td>' +
-            vals +
-          '</tr>';
-        }).join('');
-
-        const totalCols = state.judges.map(function (j) {
-          const sc = getStudentScoreSummary(j.id, p.id);
-          return '<td class="py-2.5 px-2 border border-slate-200 font-black text-blue-900 bg-blue-50">' + (sc.filled > 0 ? sc.total : '-') + '</td>';
-        }).join('');
-
-        document.getElementById('detailModalBody').innerHTML =
-          '<table class="w-full text-xs sm:text-sm text-center border-collapse">' +
-            '<thead><tr><th class="py-2 px-2 border border-slate-200 bg-slate-100">구분</th><th class="py-2 px-3 border border-slate-200 bg-slate-100 text-left">세부 항목</th>' + headerCols + '</tr></thead>' +
-            '<tbody>' + bodyRows +
-              '<tr><td colspan="2" class="py-2.5 px-3 border border-slate-200 font-black bg-slate-100">합계 (100점)</td>' + totalCols + '</tr>' +
-            '</tbody>' +
-          '</table>';
-
-        const modal = document.getElementById('detailModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function buildOfficialJudgeSheetHtml(judgeId, includeSigImg) {
-        const judge = state.judges.find(function (j) { return j.id === judgeId; });
-        const sub = state.submissions[judgeId] || {};
-        if (!judge) return '';
-
-        const pRows = state.participants.map(function (p, idx) {
-          const sc = getStudentScoreSummary(judgeId, p.id);
-          const cells = CRITERIA.map(function (c) {
-            const v = sc.raw[c.id];
-            return '<td style="border:1px solid #334155; padding:4px; text-align:center;">' + (typeof v === 'number' ? v : '') + '</td>';
-          }).join('');
-          return '<tr>' +
-            '<td style="border:1px solid #334155; padding:4px; text-align:center; font-weight:bold;">' + (idx + 1) + '</td>' +
-            '<td style="border:1px solid #334155; padding:4px 6px; font-weight:bold;">' + escapeHtml(p.name) + '</td>' +
-            cells +
-            '<td style="border:1px solid #334155; padding:4px; text-align:center; font-weight:bold; background:#eff6ff;">' + (sc.filled > 0 ? sc.total : '') + '</td>' +
-          '</tr>';
-        }).join('');
-
-        const sigBlock = (includeSigImg && sub.signature)
-          ? '<img src="' + sub.signature + '" style="height:42px; vertical-align:middle;" />'
-          : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)';
-
-        return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8" />' +
-          '<style>@page { size: A4 landscape; margin: 10mm; } body { font-family: "Malgun Gothic", sans-serif; font-size: 11px; color: #0f172a; } table { border-collapse: collapse; width: 100%; }</style>' +
-          '</head><body>' +
-          '<h2 style="text-align:center; margin:0 0 6px 0; font-size:16px;">2026학년도 1학년 프레젠테이션 발표대회 심사 채점표</h2>' +
-          '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;">' +
-            '<span><strong>행사명:</strong> My Dream &amp; Career Roadmap (한국의료마이스터고등학교)</span>' +
-            '<span><strong>심사위원:</strong> ' + escapeHtml(judge.name) + ' ' + sigBlock + '</span>' +
-          '</div>' +
-          '<table>' +
-            '<thead>' +
-              '<tr style="background:#e2e8f0;">' +
-                '<th rowspan="2" style="border:1px solid #334155; padding:5px; width:36px;">순번</th>' +
-                '<th rowspan="2" style="border:1px solid #334155; padding:5px; width:120px;">참가자</th>' +
-                '<th colspan="3" style="border:1px solid #334155; padding:5px;">발표력 (50점)</th>' +
-                '<th colspan="3" style="border:1px solid #334155; padding:5px;">주제 선정 및 내용구성 (40점)</th>' +
-                '<th rowspan="2" style="border:1px solid #334155; padding:5px;">태도(10)<br/>복장·시간·진정성</th>' +
-                '<th rowspan="2" style="border:1px solid #334155; padding:5px; width:56px; background:#dbeafe;">합계<br/>(100)</th>' +
-              '</tr>' +
-              '<tr style="background:#f1f5f9;">' +
-                '<th style="border:1px solid #334155; padding:4px;">발표내용숙지(20)</th>' +
-                '<th style="border:1px solid #334155; padding:4px;">자신감(20)</th>' +
-                '<th style="border:1px solid #334155; padding:4px;">표현력(10)</th>' +
-                '<th style="border:1px solid #334155; padding:4px;">주제선정(20)</th>' +
-                '<th style="border:1px solid #334155; padding:4px;">내용구성(10)</th>' +
-                '<th style="border:1px solid #334155; padding:4px;">도구활용도(10)</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + pRows + '</tbody>' +
-          '</table>' +
-          '</body></html>';
-      }
-
-      function downloadJudgeExcel(judgeId) {
-        const judge = state.judges.find(function (j) { return j.id === judgeId; });
-        const html = buildOfficialJudgeSheetHtml(judgeId, false);
-        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '2026_발표대회_채점표_' + (judge ? judge.name : judgeId) + '.xls';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      }
-
-      function printJudgeSheet(judgeId) {
-        const html = buildOfficialJudgeSheetHtml(judgeId, true);
-        const w = window.open('', '_blank', 'width=1100,height=780');
-        if (!w) {
-          showToast('팝업이 차단되었습니다. 브라우저 팝업을 허용해 주세요.', 'warning');
-          return;
-        }
-        w.document.open();
-        w.document.write(html);
-        w.document.close();
-        setTimeout(function () { w.print(); }, 300);
-      }
-
-      function downloadRankingCsv() {
-        const rankings = computeRankings();
-        const header = ['순위', '시상구분', '번호', '참가자']
-          .concat(state.judges.map(function (j) { return j.name; }))
-          .concat(['합산총점(400)', '평균(100)', '비고']);
-        const lines = [header.join(',')];
-
-        rankings.forEach(function (r) {
-          const row = [
-            r.rank !== null ? r.rank : '-',
-            r.award,
-            r.order,
-            '"' + r.name.replace(/"/g, '""') + '"'
-          ];
-          state.judges.forEach(function (j) {
-            row.push(r.judgeTotals[j.id] !== null ? r.judgeTotals[j.id] : '');
-          });
-          row.push(r.submittedCount > 0 ? r.sumTotal : '');
-          row.push(r.avg !== null ? r.avg.toFixed(1) : '');
-          row.push(r.tieNeedsDiscuss ? '동점자 협의필요' : '');
-          lines.push(row.join(','));
-        });
-
-        const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '2026_발표대회_최종순위표.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      }
-
-      // ==================== 12. 발표 순번 랜덤 추첨 (3·2·1 레이더 & Web Audio) ====================
-      let audioCtx = null;
-      function playTone(freq, duration, type) {
-        if (!ui.draw.soundOn) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + duration);
-        } catch (e) {}
-      }
-
-      function playFanfare() {
-        if (!ui.draw.soundOn) return;
-        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          setTimeout(function () { playTone(f, 0.25, 'triangle'); }, i * 90);
-        });
-      }
-
-      function initDrawState() {
-        ui.draw.slotMode = false;
-        ui.draw.totalSlots = state.participants.length;
-        ui.draw.drawnList = [];
-        ui.draw.remainingList = state.participants.map(function (p, idx) {
-          return { id: p.id, name: p.name, origNum: idx + 1 };
-        });
-        const progBanner = document.getElementById('drawProgressBanner');
-        if (progBanner) progBanner.classList.add('hidden');
-        document.getElementById('drawSubtitle').textContent = '등록된 참가자 ' + state.participants.length + '명의 발표 순서를 추첨하고 심사 시스템에 즉시 반영합니다.';
-      }
-
-      function buildConfirmedDrawCardInner(item, orderNum) {
-        return '<div class="flex items-center justify-between">' +
-            '<span class="px-2.5 py-0.5 rounded-lg bg-cyan-400 text-slate-950 font-black text-xs">' + orderNum + '번 발표</span>' +
-            '<span class="text-[10px] text-cyan-300 font-bold"><i class="fa-solid fa-check"></i> 확정</span>' +
-          '</div>' +
-          '<div class="flex items-center gap-2.5 my-0.5">' +
-            buildAvatarHtml(item.name, 'w-10 h-10', 'text-xs') +
-            '<div class="text-sm sm:text-base font-black text-white truncate">' + escapeHtml(item.name) + '</div>' +
-          '</div>' +
-          '<div class="text-[11px] text-slate-400">기존 ' + item.origNum + '번</div>';
-      }
-
-      function renderDrawGrid() {
-        const grid = document.getElementById('drawResultGrid');
-        if (!grid) return;
-        const complete = !ui.draw.isRunning && ui.draw.remainingList.length === 0 && ui.draw.drawnList.length > 0;
-        document.getElementById('drawCompleteBanner').classList.toggle('hidden', !complete);
-
-        let html = '';
-
-        // 10초 일괄 추첨 시: 1번~N번 고정 슬롯을 미리 깔아두고 순차 채우기
-        if (ui.draw.slotMode) {
-          for (let i = 0; i < ui.draw.totalSlots; i++) {
-            const item = ui.draw.drawnList[i];
-            if (item) {
-              html += '<div id="drawSlot_' + i + '" class="draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2">' +
-                buildConfirmedDrawCardInner(item, i + 1) +
-              '</div>';
-            } else {
-              html += '<div id="drawSlot_' + i + '" class="rounded-xl border border-slate-700/80 bg-slate-800/35 p-3.5 flex flex-col justify-between gap-2 min-h-[108px] transition-all duration-150">' +
-                '<div class="flex items-center justify-between">' +
-                  '<span class="px-2.5 py-0.5 rounded-lg bg-slate-700 text-slate-300 font-extrabold text-xs">' + (i + 1) + '번 발표</span>' +
-                  '<span class="text-[10px] text-slate-500 font-bold">대기</span>' +
-                '</div>' +
-                '<div class="slot-waiting flex items-center gap-2.5 my-1 text-slate-500">' +
-                  '<div class="w-9 h-9 rounded-full bg-slate-700/60 border border-slate-600/50 flex items-center justify-center text-xs font-black">?</div>' +
-                  '<div class="text-xs font-bold">배정 대기 중...</div>' +
-                '</div>' +
-                '<div class="text-[11px] text-slate-600">순번 추첨 대기</div>' +
-              '</div>';
-            }
-          }
-          grid.innerHTML = html;
-          return;
-        }
-
-        // 기본 / 1명씩 추첨 모드
-        ui.draw.drawnList.forEach(function (item, idx) {
-          html += '<div class="draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2">' +
-            buildConfirmedDrawCardInner(item, idx + 1) +
-          '</div>';
-        });
-
-        ui.draw.remainingList.forEach(function (item, idx) {
-          html += '<div id="drawRemain_' + idx + '" class="rounded-xl border border-slate-700 bg-slate-800/40 p-3.5 flex flex-col justify-between gap-2 transition-all duration-100">' +
-            '<div class="flex items-center justify-between">' +
-              '<span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-300 font-bold text-[11px]">대기 중</span>' +
-              '<span class="text-[10px] text-slate-500 font-mono">#' + item.origNum + '</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-2.5 my-0.5">' +
-              buildAvatarHtml(item.name, 'w-9 h-9', 'text-xs') +
-              '<div class="text-sm font-bold text-slate-200 truncate">' + escapeHtml(item.name) + '</div>' +
-            '</div>' +
-            '<div class="text-[11px] text-slate-500">순번 미정</div>' +
-          '</div>';
-        });
-
-        grid.innerHTML = html;
-      }
-
-      function runRadarCountdown(labelText, startSeconds, token) {
-        return new Promise(function (resolve) {
-          const overlay = document.getElementById('radarOverlay');
-          const dialBox = document.getElementById('radarDialBox');
-          const numEl = document.getElementById('radarCountNumber');
-          const subEl = document.getElementById('radarSubLabel');
-          const tickerEl = document.getElementById('radarTicker');
-
-          subEl.textContent = labelText || '발표 순번을 추첨하고 있습니다...';
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
-
-          // 후보 이름 빠른 롤링 티커
-          const names = state.participants.map(function (p) { return p.name; });
-          const tickerTimer = setInterval(function () {
-            if (names.length > 0 && tickerEl) {
-              const rnd = names[Math.floor(Math.random() * names.length)];
-              tickerEl.textContent = '🎲 ' + rnd;
-            }
-          }, 85);
-
-          let count = startSeconds || 10;
-          function cleanup(completed) {
-            clearInterval(tickerTimer);
-            dialBox.classList.remove('urgent');
-            numEl.classList.remove('urgent');
-            overlay.classList.add('hidden');
-            overlay.classList.remove('flex');
-            resolve(completed);
-          }
-
-          function tick() {
-            if (token !== ui.draw.cancelToken) {
-              cleanup(false);
-              return;
-            }
-            const isUrgent = count <= 3;
-            dialBox.classList.toggle('urgent', isUrgent);
-            numEl.classList.toggle('urgent', isUrgent);
-            numEl.textContent = String(count);
-            numEl.style.animation = 'none';
-            void numEl.offsetWidth;
-            numEl.style.animation = 'countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
-
-            // 3·2·1 구간에서 음정 상승으로 긴장감 강조
-            const freq = count === 1 ? 980 : (count === 2 ? 840 : (count === 3 ? 740 : 540));
-            playTone(freq, isUrgent ? 0.22 : 0.14, isUrgent ? 'triangle' : 'sine');
-
-            if (count > 1) {
-              count--;
-              setTimeout(tick, 1000);
-            } else {
-              setTimeout(function () {
-                if (token !== ui.draw.cancelToken) {
-                  cleanup(false);
-                  return;
-                }
-                playTone(1174.66, 0.28, 'triangle');
-                cleanup(true);
-              }, 950);
-            }
-          }
-          tick();
-        });
-      }
-
-      async function handleDrawAll() {
-        if (ui.draw.isRunning) return;
-        const token = ++ui.draw.cancelToken;
-        ui.draw.isRunning = true;
-        ui.draw.skipReveal = false;
-
-        // 1. 1~N번 빈 대기 슬롯으로 초기화
-        initDrawState();
-        ui.draw.slotMode = true;
-        ui.draw.totalSlots = state.participants.length;
-        renderDrawGrid();
-
-        // 2. 10초 레이더 카운트다운
-        const finishedCountdown = await runRadarCountdown('10초 후 1번 발표자부터 순서대로 공개됩니다!', 10, token);
-        if (!finishedCountdown || token !== ui.draw.cancelToken) {
-          ui.draw.isRunning = false;
-          return;
-        }
-
-        // 3. 피셔-예이츠 무작위 셔플
-        const pool = ui.draw.remainingList.slice();
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
-        }
-
-        const progBanner = document.getElementById('drawProgressBanner');
-        const progText = document.getElementById('drawProgressText');
-        progBanner.classList.remove('hidden');
-
-        // 4. 1번부터 N번까지 한 자리씩 순차 채우기
-        for (let i = 0; i < pool.length; i++) {
-          if (token !== ui.draw.cancelToken) {
-            ui.draw.isRunning = false;
-            progBanner.classList.add('hidden');
-            return;
-          }
-
-          const picked = pool[i];
-          const slotEl = document.getElementById('drawSlot_' + i);
-
-          if (!ui.draw.skipReveal) {
-            progText.textContent = (i + 1) + '번 발표자 배정 중... (' + (i + 1) + ' / ' + pool.length + ')';
-            if (slotEl) {
-              slotEl.classList.add('slot-highlight');
-              slotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-            playTone(480 + Math.min(i * 18, 420), 0.08, 'sine');
-            await new Promise(function (r) { setTimeout(r, 170); });
-          }
-
-          if (token !== ui.draw.cancelToken) {
-            ui.draw.isRunning = false;
-            progBanner.classList.add('hidden');
-            return;
-          }
-
-          ui.draw.drawnList.push(picked);
-          if (slotEl) {
-            slotEl.className = 'draw-card-in rounded-xl border border-cyan-400/50 bg-cyan-950/35 p-3.5 flex flex-col justify-between gap-2';
-            slotEl.innerHTML = buildConfirmedDrawCardInner(picked, i + 1);
-          }
-
-          if (!ui.draw.skipReveal) {
-            playTone(720 + Math.min(i * 15, 340), 0.12, 'triangle');
-            await new Promise(function (r) { setTimeout(r, 270); });
-          }
-        }
-
-        ui.draw.remainingList = [];
-        ui.draw.isRunning = false;
-        progBanner.classList.add('hidden');
-        document.getElementById('drawCompleteBanner').classList.remove('hidden');
-        playFanfare();
-      }
-
-      async function handleDrawOne() {
-        if (ui.draw.isRunning) return;
-        if (ui.draw.slotMode) {
-          initDrawState();
-          renderDrawGrid();
-        }
-        if (ui.draw.remainingList.length === 0) {
-          initDrawState();
-          renderDrawGrid();
-        }
-        ui.draw.isRunning = true;
-
-        const n = ui.draw.remainingList.length;
-        const pickIdx = Math.floor(Math.random() * n);
-
-        if (n > 1) {
-          const steps = Math.min(18, n * 3 + 6);
-          for (let s = 0; s < steps; s++) {
-            const idx = s % n;
-            document.querySelectorAll('#drawResultGrid > div').forEach(function (el) { el.classList.remove('slot-highlight'); });
-            const el = document.getElementById('drawRemain_' + idx);
-            if (el) el.classList.add('slot-highlight');
-            playTone(420 + (s * 18), 0.05, 'triangle');
-            await new Promise(function (r) { setTimeout(r, 55 + s * 8); });
-          }
-        }
-
-        const picked = ui.draw.remainingList.splice(pickIdx, 1)[0];
-        ui.draw.drawnList.push(picked);
-        playFanfare();
-        renderDrawGrid();
-        ui.draw.isRunning = false;
-      }
-
-      async function applyDrawOrderToSystem() {
-        if (ui.draw.drawnList.length === 0) return;
-        state.participants = ui.draw.drawnList.map(function (item) {
-          return { id: item.id, name: item.name };
-        });
-        const ok = await pushStateToFirebase();
-        showDialog(
-          ok ? '발표 순번 확정 반영 완료' : '로컬 반영 완료',
-          '추첨된 1번~' + state.participants.length + '번 발표 순번이 모든 심사위원 태블릿과 순위표에 반영되었습니다.',
-          ok ? 'success' : 'warning'
-        );
-      }
-
-      // ==================== 13. 관리자 설정 & 학생 사진 일괄 등록/압축/매칭 ====================
-      function renderAdminSettings() {
-        const jGrid = document.getElementById('settingsJudgesGrid');
-        jGrid.innerHTML = state.judges.map(function (j, idx) {
-          return '<div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/70 space-y-2">' +
-            '<div class="text-xs font-extrabold text-blue-900">심사위원 ' + (idx + 1) + '번</div>' +
-            '<input type="text" data-set-jname="' + idx + '" value="' + escapeHtml(j.name) + '" placeholder="성함" ' +
-              'class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold" />' +
-            '<input type="text" data-set-jpin="' + idx + '" value="' + escapeHtml(j.pin) + '" maxlength="4" inputmode="numeric" placeholder="PIN 4자리" ' +
-              'class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono font-bold tracking-widest" />' +
-          '</div>';
-        }).join('');
-
-        document.getElementById('participantsTextarea').value = state.participants.map(function (p) { return p.name; }).join('\n');
-        renderPhotoManagementGrid();
-      }
-
-      function compressPhotoToDataUrl(file) {
-        return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
-          reader.onerror = reject;
-          reader.onload = function (ev) {
-            const img = new Image();
-            img.onerror = reject;
-            img.onload = function () {
-              const size = 200;
-              const canvas = document.createElement('canvas');
-              canvas.width = size;
-              canvas.height = size;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, size, size);
-
-              const w = img.naturalWidth || img.width;
-              const h = img.naturalHeight || img.height;
-              let sx = 0, sy = 0, sw = w, sh = h;
-              if (h > w) {
-                // 세로 증명사진 상단 가중 크롭 (이마/머리 잘림 방지)
-                sw = w;
-                sh = w;
-                sx = 0;
-                sy = Math.round((h - w) * 0.15);
-              } else if (w > h) {
-                sw = h;
-                sh = h;
-                sx = Math.round((w - h) / 2);
-                sy = 0;
-              }
-              ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
-              resolve(canvas.toDataURL('image/jpeg', 0.78));
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function matchFileToParticipant(fileName) {
-        const base = String(fileName || '').replace(/\.[^.]+$/, '').normalize('NFC').replace(/\s+/g, ' ').trim();
-        const baseNoSpace = base.replace(/[\s_-]+/g, '');
-        if (!baseNoSpace) return null;
-
-        // 1순위: 전체 명단과 정확히 일치 (공백/밑줄 무시)
-        for (let i = 0; i < state.participants.length; i++) {
-          const p = state.participants[i];
-          const pFull = normalizeName(p.name).replace(/[\s_-]+/g, '');
-          if (pFull && baseNoSpace === pFull) return p;
-        }
-
-        // 동명이인 확인용 마지막 토큰(이름) 카운트
-        const bareCounts = {};
-        state.participants.forEach(function (p) {
-          const tokens = normalizeName(p.name).split(' ');
-          const bare = tokens[tokens.length - 1] || '';
-          if (bare) bareCounts[bare] = (bareCounts[bare] || 0) + 1;
-        });
-
-        // 2순위: 파일명에 전체 이름 포함 또는 (동명이인 없을 시) 마지막 이름 토큰 포함
-        for (let i = 0; i < state.participants.length; i++) {
-          const p = state.participants[i];
-          const pFull = normalizeName(p.name).replace(/[\s_-]+/g, '');
-          if (pFull && baseNoSpace.indexOf(pFull) !== -1) return p;
-        }
-
-        for (let i = 0; i < state.participants.length; i++) {
-          const p = state.participants[i];
-          const tokens = normalizeName(p.name).split(' ');
-          const bare = tokens[tokens.length - 1] || '';
-          if (bare.length >= 2 && bareCounts[bare] === 1 && baseNoSpace.indexOf(bare) !== -1) {
-            return p;
-          }
-        }
-        return null;
-      }
-
-      async function handleBulkPhotos(fileList) {
-        const files = Array.from(fileList || []).filter(function (f) {
-          return f && f.type && f.type.indexOf('image/') === 0;
-        });
-        if (files.length === 0) return;
-
-        const progWrap = document.getElementById('photoProgressWrap');
-        const progBar = document.getElementById('photoProgressBar');
-        const progText = document.getElementById('photoProgressText');
-        const progPct = document.getElementById('photoProgressPct');
-
-        progWrap.classList.remove('hidden');
-        progBar.style.width = '5%';
-        progPct.textContent = '5%';
-        progText.textContent = '사진 압축 및 자동 매칭 중... (0 / ' + files.length + ')';
-
-        let matched = 0;
-        const failed = [];
-
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const targetP = matchFileToParticipant(file.name);
-          if (targetP) {
-            try {
-              const dataUrl = await compressPhotoToDataUrl(file);
-              photosMap[photoKey(targetP.name)] = dataUrl;
-              matched++;
-            } catch (e) {
-              failed.push(file.name + ' (변환 실패)');
-            }
-          } else {
-            failed.push(file.name);
-          }
-          const pct = Math.round(((i + 1) / files.length) * 80);
-          progBar.style.width = pct + '%';
-          progPct.textContent = pct + '%';
-          progText.textContent = '사진 압축 및 자동 매칭 중... (' + (i + 1) + ' / ' + files.length + ')';
-        }
-
-        unmatchedPhotos = failed;
-        progText.textContent = 'Firebase 서버로 태블릿 동기화 중...';
-        progBar.style.width = '92%';
-        progPct.textContent = '92%';
-
-        const ok = await pushPhotosToFirebase();
-        progBar.style.width = '100%';
-        progPct.textContent = '100%';
-        progText.textContent = ok ? '동기화 완료! 모든 태블릿에 4초 내 반영됩니다.' : '로컬 저장 완료 (서버 연결 확인 필요)';
-        renderPhotoManagementGrid();
-        setTimeout(function () { progWrap.classList.add('hidden'); }, 2200);
-
-        if (matched > 0) {
-          showDialog(
-            '사진 등록 완료',
-            matched + '명의 학생 사진이 자동 압축되어 태블릿에 동기화되었습니다.' +
-              (failed.length > 0 ? '\n\n※ 매칭되지 않은 파일 ' + failed.length + '건은 아래 노란색 박스를 확인해 주세요.' : ''),
-            'success'
-          );
-        } else {
-          showDialog('매칭된 사진 없음', '선택한 파일명과 일치하는 참가자를 찾지 못했습니다. 명단 오타나 파일명을 확인해 주세요.', 'warning');
-        }
-      }
-
-      function renderPhotoManagementGrid() {
-        const grid = document.getElementById('photoManagementGrid');
-        if (!grid) return;
-
-        let regCount = 0;
-        grid.innerHTML = state.participants.map(function (p, idx) {
-          const src = getStudentPhoto(p.name);
-          if (src) regCount++;
-          return '<div class="rounded-xl border ' + (src ? 'border-blue-200 bg-blue-50/25' : 'border-slate-200 bg-slate-50/60') + ' p-3 flex flex-col items-center text-center gap-2">' +
-            '<div class="relative">' +
-              buildAvatarHtml(p.name, 'w-16 h-16', 'text-lg') +
-              '<span class="absolute -top-1 -left-1 w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] font-black flex items-center justify-center">' + (idx + 1) + '</span>' +
-            '</div>' +
-            '<div class="text-xs font-extrabold text-slate-900 truncate w-full" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</div>' +
-            '<div class="flex items-center gap-1 w-full">' +
-              '<button type="button" data-photo-change="' + escapeHtml(p.name) + '" class="btn-photo-change flex-1 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-300 text-[11px] font-bold text-slate-700 transition">변경</button>' +
-              (src ? '<button type="button" data-photo-del="' + escapeHtml(p.name) + '" class="btn-photo-del px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 transition">삭제</button>' : '') +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        document.getElementById('photoSummaryBadge').textContent = '등록 완료 ' + regCount + '명 / 전체 ' + state.participants.length + '명';
-
-        const box = document.getElementById('unmatchedPhotoBox');
-        const list = document.getElementById('unmatchedPhotoList');
-        if (unmatchedPhotos.length > 0) {
-          list.textContent = unmatchedPhotos.join(', ');
-          box.classList.remove('hidden');
-        } else {
-          box.classList.add('hidden');
-        }
-      }
-
-      function openPhotoZoomModal(name) {
-        const src = getStudentPhoto(name);
-        if (!src) return;
-        document.getElementById('photoZoomTitle').textContent = name;
-        document.getElementById('photoZoomImg').src = src;
-        const modal = document.getElementById('photoZoomModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closePhotoZoomModal() {
-        const modal = document.getElementById('photoZoomModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      // ==================== 14. 이벤트 바인딩 ====================
-      function bindEvents() {
-        // 헤더 버튼
-        document.getElementById('btnFullscreen').addEventListener('click', function () {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(function () {});
-          } else {
-            document.exitFullscreen().catch(function () {});
-          }
-        });
-        document.getElementById('btnRefreshNow').addEventListener('click', function () {
-          fetchFromFirebase();
-          showToast('최신 데이터를 불러왔습니다.');
-        });
-        document.getElementById('btnGoHome').addEventListener('click', function () {
-          ui.currentJudgeId = null;
-          showView('home');
-        });
-
-        // 심사위원 입장 (단일 이벤트 위임)
-        document.getElementById('judgeSelectGrid').addEventListener('click', function (e) {
-          const btn = e.target.closest('.judge-enter-btn');
-          if (!btn) return;
-          const jId = btn.getAttribute('data-judge-id');
-          const judge = state.judges.find(function (j) { return j.id === jId; });
-          if (!judge) return;
-
-          ui.pendingJudgeId = jId;
-          ui.pinModalOpen = true;
-          document.getElementById('pinModalJudgeName').textContent = judge.name + ' 심사위원 입장';
-          document.getElementById('pinModalError').classList.add('hidden');
-          const inp = document.getElementById('judgePinInput');
-          inp.value = '';
-          const modal = document.getElementById('pinModal');
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-          setTimeout(function () { inp.focus(); }, 60);
-        });
-
-        function closePinModal() {
-          ui.pinModalOpen = false;
-          ui.pendingJudgeId = null;
-          const modal = document.getElementById('pinModal');
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-        document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
-        document.getElementById('pinModal').addEventListener('click', function (e) {
-          if (e.target === this) closePinModal();
-        });
-
-        function confirmJudgePin() {
-          const judge = state.judges.find(function (j) { return j.id === ui.pendingJudgeId; });
-          const entered = document.getElementById('judgePinInput').value.trim();
-          if (judge && entered === judge.pin) {
-            ui.currentJudgeId = judge.id;
-            ui.selectedStudentIdx = 0;
-            closePinModal();
-            showView('judge');
-          } else {
-            document.getElementById('pinModalError').classList.remove('hidden');
-          }
-        }
-        document.getElementById('btnConfirmJudgePin').addEventListener('click', confirmJudgePin);
-        document.getElementById('judgePinInput').addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') confirmJudgePin();
-        });
-
-        // 관리자 입장
-        function enterAdmin() {
-          const val = document.getElementById('adminPinInput').value.trim();
-          if (val === state.adminPin) {
-            document.getElementById('adminPinInput').value = '';
-            showView('admin');
-          } else {
-            showToast('관리자 PIN이 일치하지 않습니다.', 'error');
-          }
-        }
-        document.getElementById('btnAdminEnter').addEventListener('click', enterAdmin);
-        document.getElementById('adminPinInput').addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') enterAdmin();
-        });
-
-        // 심사위원 채점 모드 & 이전/다음 & 점수 클릭 위임
-        document.getElementById('btnModeSplit').addEventListener('click', function () { setJudgeMode('split'); });
-        document.getElementById('btnModeFull').addEventListener('click', function () { setJudgeMode('full'); });
-        document.getElementById('btnOpenSignModal').addEventListener('click', openSignatureModal);
-        document.getElementById('btnOpenSignModalBottom').addEventListener('click', openSignatureModal);
-
-        document.getElementById('splitStudentList').addEventListener('click', function (e) {
-          const btn = e.target.closest('.split-student-btn');
-          if (!btn) return;
-          ui.selectedStudentIdx = parseInt(btn.getAttribute('data-sidx'), 10) || 0;
-          renderJudgeView();
-        });
-        document.getElementById('btnPrevStudent').addEventListener('click', function () {
-          if (ui.selectedStudentIdx > 0) {
-            ui.selectedStudentIdx--;
-            renderJudgeView();
-          }
-        });
-        document.getElementById('btnNextStudent').addEventListener('click', function () {
-          if (ui.selectedStudentIdx < state.participants.length - 1) {
-            ui.selectedStudentIdx++;
-            renderJudgeView();
-          }
-        });
-
-        document.getElementById('viewJudge').addEventListener('click', function (e) {
-          const btn = e.target.closest('.score-pick-btn');
-          if (!btn || !ui.currentJudgeId) return;
-          const pId = btn.getAttribute('data-pid');
-          const cId = btn.getAttribute('data-cid');
-          const score = Number(btn.getAttribute('data-score'));
-
-          if (!state.scores[ui.currentJudgeId]) state.scores[ui.currentJudgeId] = {};
-          if (!state.scores[ui.currentJudgeId][pId]) state.scores[ui.currentJudgeId][pId] = {};
-          state.scores[ui.currentJudgeId][pId][cId] = score;
-
-          debouncedPushJudgeScore(ui.currentJudgeId);
-          renderJudgeView();
-        });
-
-        // 자필 서명 모달
-        document.getElementById('btnCloseSignModal').addEventListener('click', closeSignatureModal);
-        document.getElementById('btnCancelSignModal').addEventListener('click', closeSignatureModal);
-        document.getElementById('btnClearSig').addEventListener('click', clearSignatureCanvas);
-        document.getElementById('btnFinalSubmit').addEventListener('click', handleFinalSubmit);
-        document.getElementById('spenOnlyToggle').addEventListener('change', function () {
-          ui.spenOnly = this.checked;
-          document.getElementById('spenOnlyLabel').textContent = ui.spenOnly ? 'ON (S펜만 인식)' : 'OFF (손가락+S펜)';
-        });
-
-        // 관리자 탭 전환
-        document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            switchAdminTab(btn.getAttribute('data-admin-tab'));
-          });
-        });
-
-        // 관리자 집계실 버튼 & 위임
-        document.getElementById('btnAdminRefresh').addEventListener('click', function () {
-          fetchFromFirebase();
-          showToast('집계 현황을 새로고침했습니다.');
-        });
-        document.getElementById('btnDownloadCsv').addEventListener('click', downloadRankingCsv);
-        document.getElementById('btnPrintRanking').addEventListener('click', function () { window.print(); });
-
-        document.getElementById('adminJudgeStatusGrid').addEventListener('click', function (e) {
-          const exBtn = e.target.closest('.btn-judge-excel');
-          if (exBtn) {
-            downloadJudgeExcel(exBtn.getAttribute('data-excel-judge'));
-            return;
-          }
-          const prBtn = e.target.closest('.btn-judge-print');
-          if (prBtn) {
-            printJudgeSheet(prBtn.getAttribute('data-print-judge'));
-          }
-        });
-
-        document.getElementById('rankingTableBody').addEventListener('click', function (e) {
-          const row = e.target.closest('.ranking-row');
-          if (!row) return;
-          openDetailModal(row.getAttribute('data-detail-pid'), row.getAttribute('data-detail-order'));
-        });
-
-        document.getElementById('btnCloseDetailModal').addEventListener('click', function () {
-          const m = document.getElementById('detailModal');
-          m.classList.add('hidden');
-          m.classList.remove('flex');
-        });
-        document.getElementById('btnClosePhotoZoom').addEventListener('click', closePhotoZoomModal);
-        document.getElementById('photoZoomModal').addEventListener('click', function (e) {
-          if (e.target === this) closePhotoZoomModal();
-        });
-
-        // 발표 순번 추첨 컨트롤
-        document.getElementById('btnDrawSound').addEventListener('click', function () {
-          ui.draw.soundOn = !ui.draw.soundOn;
-          this.innerHTML = ui.draw.soundOn
-            ? '<i class="fa-solid fa-volume-high mr-1"></i>효과음 ON'
-            : '<i class="fa-solid fa-volume-xmark mr-1"></i>효과음 OFF';
-        });
-        document.getElementById('btnDrawAll').addEventListener('click', handleDrawAll);
-        document.getElementById('btnDrawOne').addEventListener('click', handleDrawOne);
-        document.getElementById('btnSkipReveal').addEventListener('click', function () {
-          ui.draw.skipReveal = true;
-        });
-        document.getElementById('btnDrawReset').addEventListener('click', function () {
-          ui.draw.cancelToken++;
-          ui.draw.isRunning = false;
-          ui.draw.skipReveal = false;
-          initDrawState();
-          renderDrawGrid();
-        });
-        document.getElementById('btnDrawFullscreen').addEventListener('click', function () {
-          const el = document.getElementById('drawCinemaBox');
-          if (!document.fullscreenElement) {
-            el.requestFullscreen().catch(function () {});
-          } else {
-            document.exitFullscreen().catch(function () {});
-          }
-        });
-        document.getElementById('btnApplyDrawOrder').addEventListener('click', applyDrawOrderToSystem);
-
-        // 설정: 심사위원 저장
-        document.getElementById('btnSaveJudges').addEventListener('click', async function () {
-          state.judges.forEach(function (j, idx) {
-            const nameEl = document.querySelector('[data-set-jname="' + idx + '"]');
-            const pinEl = document.querySelector('[data-set-jpin="' + idx + '"]');
-            if (nameEl && nameEl.value.trim()) j.name = nameEl.value.trim();
-            if (pinEl && pinEl.value.trim()) j.pin = pinEl.value.trim();
-          });
-          const ok = await pushStateToFirebase();
-          showDialog(ok ? '저장 완료' : '로컬 저장', '심사위원 성함과 PIN이 저장되었습니다.', ok ? 'success' : 'warning');
-        });
-
-        // 설정: 명단 저장
-        document.getElementById('btnSaveParticipants').addEventListener('click', async function () {
-          const lines = document.getElementById('participantsTextarea').value
-            .split('\n')
-            .map(function (l) { return normalizeName(l); })
-            .filter(function (l) { return l.length > 0; });
-          if (lines.length === 0) {
-            showToast('참가자 명단을 1명 이상 입력해 주세요.', 'warning');
-            return;
-          }
-          state.participants = lines.map(function (name, idx) {
-            const existing = state.participants.find(function (p) { return normalizeName(p.name) === name; });
-            return { id: existing ? existing.id : 'p_' + (idx + 1) + '_' + Date.now().toString(36).slice(-3), name: name };
-          });
-          initDrawState();
-          const ok = await pushStateToFirebase();
-          renderPhotoManagementGrid();
-          showDialog(ok ? '명단 저장 완료' : '로컬 저장', '총 ' + state.participants.length + '명의 참가자 명단이 저장되어 모든 태블릿에 동기화됩니다.', ok ? 'success' : 'warning');
-        });
-
-        // 설정: 학생 사진 일괄 등록·동기화·삭제
-        const bulkInput = document.getElementById('bulkPhotoInput');
-        const singleInput = document.getElementById('singlePhotoInput');
-        const dropZone = document.getElementById('photoDropZone');
-
-        document.getElementById('btnSelectBulkPhotos').addEventListener('click', function (e) {
-          e.stopPropagation();
-          bulkInput.value = '';
-          bulkInput.click();
-        });
-        dropZone.addEventListener('click', function () {
-          bulkInput.value = '';
-          bulkInput.click();
-        });
-        dropZone.addEventListener('dragover', function (e) {
-          e.preventDefault();
-          dropZone.classList.add('border-blue-600', 'bg-blue-100/60');
-        });
-        dropZone.addEventListener('dragleave', function () {
-          dropZone.classList.remove('border-blue-600', 'bg-blue-100/60');
-        });
-        dropZone.addEventListener('drop', function (e) {
-          e.preventDefault();
-          dropZone.classList.remove('border-blue-600', 'bg-blue-100/60');
-          handleBulkPhotos(e.dataTransfer.files);
-        });
-        bulkInput.addEventListener('change', function () {
-          handleBulkPhotos(bulkInput.files);
-        });
-        singleInput.addEventListener('change', async function () {
-          if (!singleInput.files || !singleInput.files[0] || !pendingSinglePhotoTarget) return;
-          const targetName = pendingSinglePhotoTarget;
-          pendingSinglePhotoTarget = null;
-          try {
-            const dataUrl = await compressPhotoToDataUrl(singleInput.files[0]);
-            photosMap[photoKey(targetName)] = dataUrl;
-            await pushPhotosToFirebase();
-            renderPhotoManagementGrid();
-            showToast(targetName + ' 학생 사진이 변경되었습니다.');
-          } catch (e) {
-            showToast('사진 변환에 실패했습니다.', 'error');
-          }
-        });
-
-        document.getElementById('photoManagementGrid').addEventListener('click', async function (e) {
-          const chBtn = e.target.closest('.btn-photo-change');
-          if (chBtn) {
-            pendingSinglePhotoTarget = chBtn.getAttribute('data-photo-change');
-            singleInput.value = '';
-            singleInput.click();
-            return;
-          }
-          const delBtn = e.target.closest('.btn-photo-del');
-          if (delBtn) {
-            const name = delBtn.getAttribute('data-photo-del');
-            delete photosMap[photoKey(name)];
-            await pushPhotosToFirebase();
-            renderPhotoManagementGrid();
-            showToast(name + ' 학생 사진이 삭제되었습니다.');
-          }
-        });
-
-        document.getElementById('btnSyncPhotosNow').addEventListener('click', async function () {
-          const ok = await pushPhotosToFirebase();
-          showDialog(ok ? '동기화 완료' : '동기화 실패', ok ? '등록된 학생 사진이 모든 태블릿에 다시 동기화되었습니다.' : '네트워크 상태를 확인해 주세요.', ok ? 'success' : 'error');
-        });
-
-        document.getElementById('btnDeleteAllPhotos').addEventListener('click', function () {
-          showConfirm(
-            '학생 사진 전체 삭제 (서버 파기)',
-            'Firebase 서버와 모든 태블릿에서 등록된 학생 사진을 완전히 삭제합니다.\n대회 종료 후 개인정보 파기용으로 사용하세요. 계속하시겠습니까?',
-            async function () {
-              const ok = await deleteAllPhotosFromFirebase();
-              renderPhotoManagementGrid();
-              showDialog(ok ? '전체 삭제 완료' : '삭제 실패', ok ? '서버와 모든 태블릿에서 학생 사진이 완전히 파기되었습니다.' : '네트워크 상태를 확인해 주세요.', ok ? 'success' : 'error');
-            }
-          );
-        });
-
-        // 설정: 테스트 점수 채우기 & 초기화
-        document.getElementById('btnFillMockScores').addEventListener('click', async function () {
-          state.judges.forEach(function (j) {
-            state.scores[j.id] = {};
-            state.participants.forEach(function (p) {
-              const obj = {};
-              CRITERIA.forEach(function (c) {
-                const pick = c.levels[Math.floor(Math.random() * 4)];
-                obj[c.id] = pick.score;
-              });
-              state.scores[j.id][p.id] = obj;
-            });
-            state.submissions[j.id] = {
-              submitted: true,
-              submittedAt: '테스트',
-              signature: ''
-            };
-          });
-          await pushStateToFirebase();
-          showDialog('테스트 점수 생성 완료', '모든 심사위원의 7개 세부 항목 샘플 점수가 채워졌습니다. 순위표 탭에서 결과를 확인하세요.', 'success');
-        });
-
-        document.getElementById('btnResetScores').addEventListener('click', function () {
-          showConfirm(
-            '전체 점수 초기화',
-            '참가자 명단, 사진, 심사위원 설정은 유지하고 모든 점수와 제출 서명만 초기화합니다. 계속하시겠습니까?',
-            async function () {
-              state.judges.forEach(function (j) {
-                state.scores[j.id] = {};
-                state.submissions[j.id] = { submitted: false, submittedAt: '', signature: '' };
-              });
-              await pushStateToFirebase();
-              showDialog('초기화 완료', '모든 점수와 서명이 초기화되었습니다.', 'success');
-            }
-          );
-        });
-      }
-
-      // ==================== 15. 초기화 실행 ====================
-      document.addEventListener('DOMContentLoaded', function () {
-        try {
-          loadLocalState();
-          loadLocalPhotos();
-          bindEvents();
-          bindSignatureCanvasEvents();
-          showView('home');
-          fetchFromFirebase();
-          startPolling();
-        } catch (err) {
-          console.error('App init error:', err);
-        }
+    }
+    return best;
+  }
+
+  async function openFileOnPC(fileObj, studentLabel) {
+    try {
+      showToast('🚀 [' + (studentLabel || fileObj.name) + '] 자료 실행 중... (' + fileObj.name + ')');
+      const res = await fetch(LAUNCHER_URL + '/open?file=' + encodeURIComponent(fileObj.rel), {
+        method: 'GET',
+        mode: 'cors'
       });
-    })();
-  </script>
-</body>
-</html>
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || '파일 실행 실패');
+      }
+      if (studentLabel) {
+        const done = getDoneSet();
+        done.add(nfc(studentLabel));
+        saveDoneSet(done);
+        decorateDrawCards();
+      }
+    } catch (err) {
+      showToast('실행 오류: 발표실행기.bat이 켜져 있는지 확인해 주세요.', true);
+    }
+  }
+
+  function findDrawCards() {
+    const cards = [];
+    const seen = new Set();
+    const allEls = document.querySelectorAll('div, button, li, article');
+    for (const el of allEls) {
+      if (el.children.length === 0 && el.textContent && /^\s*\d+\s*번\s*발표\s*$/.test(el.textContent)) {
+        if (!isElementVisible(el)) continue;
+        // Walk upward to find the card wrapper (contains exactly one "N번 발표")
+        let cur = el.parentElement;
+        let card = null;
+        for (let depth = 0; depth < 4 && cur; depth++) {
+          const matches = (cur.textContent || '').match(/\d+\s*번\s*발표/g);
+          if (matches && matches.length === 1) {
+            card = cur;
+          } else {
+            break;
+          }
+          cur = cur.parentElement;
+        }
+        if (card && !seen.has(card)) {
+          seen.add(card);
+          cards.push(card);
+        }
+      }
+    }
+    return cards;
+  }
+
+  function decorateDrawCards() {
+    const visible = isDrawScreenVisible();
+    bar.style.display = visible ? 'flex' : 'none';
+    if (!visible) return;
+
+    const cards = findDrawCards();
+    const doneSet = getDoneSet();
+    let matchedCount = 0;
+
+    for (const card of cards) {
+      const studentName = extractStudentNameFromCard(card);
+      if (!studentName || studentName.includes('추첨') || studentName.includes('대기')) continue;
+
+      const fileObj = findBestFileForStudent(studentName);
+      if (fileObj) matchedCount++;
+
+      card.setAttribute('data-ppt-card', '1');
+      card.dataset.pptStudent = studentName;
+      card.dataset.pptFileRel = fileObj ? fileObj.rel : '';
+      card.dataset.pptFileName = fileObj ? fileObj.name : '';
+      card.dataset.pptFileExt = fileObj ? fileObj.ext : '';
+
+      let badge = card.querySelector(':scope > [data-ppt-badge="1"]');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.setAttribute('data-ppt-badge', '1');
+        badge.className = 'ppt-launch-badge';
+        card.appendChild(badge);
+      }
+
+      const isDone = doneSet.has(nfc(studentName));
+      if (!launcherConnected) {
+        badge.className = 'ppt-launch-badge missing';
+        badge.innerHTML = '<span>PC 실행기 대기 중</span><span>.bat 실행</span>';
+        card.title = '발표용 PC에서 발표실행기.bat을 실행해 주세요.';
+      } else if (fileObj) {
+        badge.className = isDone ? 'ppt-launch-badge done' : 'ppt-launch-badge ready';
+        const extUpper = fileObj.ext.toUpperCase();
+        badge.innerHTML = isDone
+          ? '<span>✓ 발표완료 (재실행)</span><span>' + extUpper + '</span>'
+          : '<span>▶ 클릭하여 발표 시작</span><span>' + extUpper + '</span>';
+        card.title = '연결된 파일: ' + fileObj.rel;
+      } else {
+        badge.className = 'ppt-launch-badge missing';
+        badge.innerHTML = '<span>연결된 자료 없음</span><span>파일명 확인</span>';
+        card.title = '폴더에서 "' + studentName + '" 이름이 포함된 파일을 찾지 못했습니다.';
+      }
+
+      if (!card.dataset.pptBound) {
+        card.dataset.pptBound = '1';
+        card.addEventListener('click', function (e) {
+          if (e.target.closest('button, input, a')) return;
+          const sName = card.dataset.pptStudent;
+          const rel = card.dataset.pptFileRel;
+          const fName = card.dataset.pptFileName;
+          const ext = card.dataset.pptFileExt;
+
+          if (!launcherConnected) {
+            showToast('발표자료 폴더 안의 [발표실행기.bat]을 먼저 더블클릭해 켜주세요.', true);
+            return;
+          }
+          if (!rel) {
+            showToast('[' + sName + '] 학생 이름과 일치하는 발표자료 파일이 폴더에 없습니다.', true);
+            openFileListModal();
+            return;
+          }
+          openFileOnPC({ rel, name: fName, ext }, sName);
+        });
+      }
+    }
+
+    if (launcherConnected) {
+      bar.classList.add('connected');
+      statusEl.textContent = '발표실행기 연결됨 · 폴더 ' + launcherFiles.length + '개 / 매칭 ' + matchedCount + '명';
+    } else {
+      bar.classList.remove('connected');
+      statusEl.textContent = '발표실행기 미연결 (발표자료 폴더에서 발표실행기.bat 실행)';
+    }
+  }
+
+  function openFileListModal() {
+    modalBody.innerHTML = '';
+    if (!launcherConnected) {
+      modalBody.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">발표실행기.bat이 아직 실행되지 않았습니다.<br>학생 자료가 들어 있는 폴더에서 <b>발표실행기.bat</b>을 더블클릭해 실행해 주세요.</div>';
+    } else if (!launcherFiles.length) {
+      modalBody.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">폴더 안에서 인식된 발표자료(PPT, PDF, MP4 등)가 없습니다.</div>';
+    } else {
+      launcherFiles.forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'ppt-file-row';
+        row.innerHTML = '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>[' + f.ext.toUpperCase() + ']</b> ' + f.rel + '</div>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ppt-open-btn';
+        btn.textContent = '▶ 실행';
+        btn.onclick = () => {
+          modalEl.style.display = 'none';
+          openFileOnPC(f, f.name);
+        };
+        row.appendChild(btn);
+        modalBody.appendChild(row);
+      });
+    }
+    modalEl.style.display = 'flex';
+  }
+
+  async function pollLauncher() {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 1800);
+      const res = await fetch(LAUNCHER_URL + '/files', {
+        method: 'GET',
+        mode: 'cors',
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      launcherConnected = true;
+      launcherFiles = Array.isArray(data.files) ? data.files : (data.files ? [data.files] : []);
+    } catch {
+      launcherConnected = false;
+      launcherFiles = [];
+    }
+    decorateDrawCards();
+  }
+
+  function scheduleDecorate() {
+    if (syncScheduled) return;
+    syncScheduled = true;
+    requestAnimationFrame(() => {
+      syncScheduled = false;
+      decorateDrawCards();
+    });
+  }
+
+  document.getElementById('pptBtnRefresh').addEventListener('click', () => {
+    pollLauncher().then(() => {
+      showToast(launcherConnected ? '폴더 내 자료 목록을 새로고침했습니다. (' + launcherFiles.length + '개)' : '발표실행기가 감지되지 않았습니다.', !launcherConnected);
+    });
+  });
+  document.getElementById('pptBtnFiles').addEventListener('click', openFileListModal);
+  document.getElementById('pptBtnResetDone').addEventListener('click', () => {
+    localStorage.removeItem(DONE_KEY);
+    decorateDrawCards();
+    showToast('발표완료 표시를 초기화했습니다.');
+  });
+  document.getElementById('pptModalClose').addEventListener('click', () => {
+    modalEl.style.display = 'none';
+  });
+  modalEl.addEventListener('click', (e) => {
+    if (e.target === modalEl) modalEl.style.display = 'none';
+  });
+
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.target && m.target.closest && (m.target.closest('#pptLauncherBar') || m.target.closest('#pptFileModal') || m.target.closest('#pptToast') || m.target.closest('[data-ppt-badge="1"]'))) {
+        continue;
+      }
+      scheduleDecorate();
+      break;
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+  pollLauncher();
+  setInterval(pollLauncher, 4000);
+})();
+</script>
+<!-- ==================== 발표자료 연동 모듈 끝 ==================== -->
