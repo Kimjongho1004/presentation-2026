@@ -82,7 +82,8 @@
     .top-btn:hover { background: rgba(255,255,255,0.25); }
 
     /* Container & Cards */
-    .container { max-width: 1440px; margin: 0 auto; padding: 24px 20px 64px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 64px; transition: max-width 0.15s ease; }
+    .container.draw-wide-mode { max-width: 1760px; padding: 14px 18px 76px; }
     .card {
       background: #fff; border-radius: 18px; border: 1px solid var(--slate-200);
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); padding: 24px;
@@ -165,7 +166,10 @@
     .avatar-md { width: 42px; height: 42px; font-size: 14px; }
     .avatar-lg { width: 64px; height: 64px; font-size: 20px; cursor: pointer; border-color: var(--blue-500); }
     .avatar-draw {
-      width: 86px; height: 86px; font-size: 24px;
+      width: clamp(58px, 4.6vw, 84px);
+      height: clamp(58px, 4.6vw, 84px);
+      aspect-ratio: 1 / 1;
+      font-size: clamp(18px, 1.4vw, 24px);
       border: 2.5px solid rgba(56, 189, 248, 0.6);
       background: #1e293b; color: #e2e8f0;
       box-shadow: 0 6px 16px rgba(2, 6, 23, 0.5);
@@ -252,7 +256,7 @@
     /* Admin Dashboard */
     .admin-header-bar {
       background: #fff; border: 1px solid var(--slate-200); border-radius: 16px;
-      padding: 16px 20px; margin-bottom: 18px;
+      padding: 14px 18px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
     .tab-group { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -281,40 +285,45 @@
     .award-3 { background: #ffedd5; color: #9a3412; }
     .award-4 { background: #eff6ff; color: #1d4ed8; }
 
-    /* ==================== Draw Stage & Projector Mode ==================== */
+    /* ==================== Draw Stage & Projector Mode (Desktop + Projector Fit) ==================== */
     body.projector-mode { background: #0b132b; }
     body.projector-mode .topbar,
     body.projector-mode .admin-header-bar { display: none !important; }
-    body.projector-mode .container { max-width: none; padding: 0; }
+    body.projector-mode .container,
+    body.projector-mode .container.draw-wide-mode { max-width: none; padding: 0; }
     body.projector-mode .draw-stage {
-      min-height: 100vh; border-radius: 0; border: none; padding: 20px 32px 72px;
+      min-height: 100vh; border-radius: 0; border: none; padding: 18px 26px 68px;
     }
-    body.projector-mode .draw-card { min-height: 124px; padding: 13px 16px; gap: 16px; }
-    body.projector-mode .avatar-draw { width: 96px; height: 96px; font-size: 28px; }
-    body.projector-mode .draw-name-main { font-size: 31px; }
-    body.projector-mode .draw-name-dept { font-size: 15px; }
-    body.projector-mode .order-tag { font-size: 14px; padding: 4px 11px; }
+    body.projector-mode .draw-card { min-height: 112px; padding: 11px 13px; gap: 13px; }
+    body.projector-mode .avatar-draw {
+      width: clamp(66px, 4.9vw, 92px);
+      height: clamp(66px, 4.9vw, 92px);
+      font-size: clamp(20px, 1.5vw, 26px);
+    }
+    body.projector-mode .draw-name-main { font-size: clamp(21px, 1.7vw, 30px); }
+    body.projector-mode .draw-name-dept { font-size: clamp(12px, 0.9vw, 15px); }
+    body.projector-mode .order-tag { font-size: 13px; padding: 3px 10px; }
 
     .draw-stage {
       background: linear-gradient(145deg, #0b132b 0%, #111c3a 55%, #0f172a 100%);
-      color: #fff; border-radius: 20px; padding: 20px 24px 28px;
+      color: #fff; border-radius: 20px; padding: 18px 20px 24px;
       border: 1px solid rgba(56, 189, 248, 0.25);
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
       position: relative;
       overflow: hidden;
     }
     .draw-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;
     }
     .draw-pill {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);
       font-size: 11px; font-weight: 800; letter-spacing: 0.6px; margin-right: 8px;
     }
-    .draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .draw-actions { display: flex; flex-wrap: wrap; gap: 7px; }
     .draw-btn {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
     .draw-btn:hover { background: rgba(255,255,255,0.18); }
     .draw-btn-cyan { background: linear-gradient(90deg, #0284c7, #06b6d4); border-color: #38bdf8; }
@@ -322,27 +331,34 @@
 
     .draw-confirm-banner {
       background: rgba(22, 163, 74, 0.16); border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 14px; padding: 10px 16px; margin-bottom: 16px;
+      border-radius: 14px; padding: 9px 16px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    /* Clean Large Horizontal Card Grid */
-    .draw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; }
-    @media (max-width: 1280px) { .draw-grid { grid-template-columns: repeat(4, 1fr); } }
-    @media (max-width: 920px) { .draw-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 620px) { .draw-grid { grid-template-columns: repeat(2, 1fr); } }
+    /* Fluid 5-Column Grid: minmax(0, 1fr) prevents right-edge clipping at all desktop/projector resolutions */
+    .draw-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 11px;
+      width: 100%;
+    }
+    @media (max-width: 1120px) { .draw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 840px) { .draw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .draw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .draw-card {
       position: relative;
+      min-width: 0;
+      overflow: hidden;
       background: rgba(15, 23, 42, 0.88);
       border: 1.5px solid rgba(56, 189, 248, 0.34);
-      border-radius: 16px;
-      padding: 12px 14px;
-      min-height: 112px;
+      border-radius: 15px;
+      padding: 10px 11px;
+      min-height: 104px;
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
     .draw-card.empty {
@@ -350,22 +366,24 @@
       justify-content: flex-start;
     }
     .draw-empty-circle {
-      width: 72px; height: 72px; border-radius: 50%;
+      width: clamp(56px, 4.2vw, 72px);
+      height: clamp(56px, 4.2vw, 72px);
+      border-radius: 50%;
       border: 2px dashed rgba(148, 163, 184, 0.3);
       display: flex; align-items: center; justify-content: center;
-      color: #64748b; font-size: 24px; font-weight: 900; flex-shrink: 0;
+      color: #64748b; font-size: 22px; font-weight: 900; flex-shrink: 0;
     }
     .draw-card.just-revealed {
       border-color: #38bdf8;
       box-shadow: 0 0 28px rgba(34, 211, 238, 0.65);
-      transform: scale(1.035);
+      transform: scale(1.03);
     }
     .draw-card.clickable { cursor: pointer; }
     .draw-card.clickable:hover {
-      transform: translateY(-3px);
+      transform: translateY(-2px);
       border-color: #38bdf8;
       background: rgba(18, 33, 62, 0.96);
-      box-shadow: 0 12px 26px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
     }
     .draw-card.is-done {
       background: rgba(12, 34, 28, 0.74);
@@ -380,17 +398,18 @@
     .draw-info-col {
       flex: 1;
       min-width: 0;
-      min-height: 86px;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
     }
     .draw-info-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
+      min-width: 0;
     }
     .draw-name-block {
       display: flex;
@@ -399,16 +418,16 @@
       transition: opacity 0.15s;
     }
     .draw-name-dept {
-      font-size: 14px; font-weight: 700; color: #93c5fd; line-height: 1.2;
+      font-size: clamp(11.5px, 0.85vw, 14px); font-weight: 700; color: #93c5fd; line-height: 1.2;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .draw-name-main {
-      font-size: 27px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; line-height: 1.18;
+      font-size: clamp(19px, 1.55vw, 27px); font-weight: 900; color: #ffffff; letter-spacing: -0.4px; line-height: 1.18;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .order-tag {
-      background: #0284c7; color: #fff; font-size: 13px; font-weight: 800;
-      padding: 3px 10px; border-radius: 8px; letter-spacing: -0.2px; flex-shrink: 0;
+      background: #0284c7; color: #fff; font-size: clamp(11px, 0.8vw, 13px); font-weight: 800;
+      padding: 2px 8px; border-radius: 7px; letter-spacing: -0.2px; flex-shrink: 0; white-space: nowrap;
     }
     .draw-card.is-done .order-tag { background: #15803d; }
 
@@ -416,18 +435,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      min-height: 22px;
+      gap: 4px;
+      min-height: 21px;
+      min-width: 0;
     }
+    .file-status-slot { min-width: 0; display: inline-flex; flex-shrink: 1; overflow: hidden; }
     .file-status-tag {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: -0.2px;
-      line-height: 1.25;
+      line-height: 1.2;
       white-space: nowrap;
     }
     .file-status-tag.ppt {
@@ -456,21 +477,22 @@
       color: #86efac;
       border: 1px solid rgba(74, 222, 128, 0.65);
       border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 11px;
+      padding: 2px 7px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s;
     }
     .done-toggle-btn:hover {
       background: rgba(239, 68, 68, 0.28);
       color: #fecaca;
       border-color: rgba(248, 113, 113, 0.85);
-      transform: scale(1.05);
+      transform: scale(1.04);
     }
 
     /* ==================== Radar Film-Leader Countdown Overlay ==================== */
@@ -647,9 +669,9 @@
 
     /* Presentation Launcher Floating Bar */
     #pptLauncherBar {
-      position: fixed; right: 18px; bottom: 18px; z-index: 9990;
-      display: none; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 9px 14px; border-radius: 14px;
+      position: fixed; right: 16px; bottom: 14px; z-index: 9990;
+      display: none; flex-wrap: wrap; align-items: center; gap: 7px;
+      padding: 8px 13px; border-radius: 13px;
       background: rgba(15, 23, 42, 0.94); color: #f8fafc;
       border: 1px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); font-size: 12px;
@@ -709,7 +731,7 @@
       background: #fff; touch-action: none; cursor: crosshair;
     }
     #appToast {
-      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%);
       z-index: 9999; background: #0f172a; color: #fff; padding: 12px 20px;
       border-radius: 12px; border: 1px solid #38bdf8; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
       font-size: 14px; font-weight: 700; display: none; max-width: 92vw; text-align: center;
@@ -746,7 +768,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="mainContainer" class="container">
     <!-- ==================== 1. 홈(입장) 화면 ==================== -->
     <section id="view-home">
       <div class="card hero-card">
@@ -872,7 +894,7 @@
         </div>
       </div>
 
-      <!-- 탭 2: 발표 순번 추첨 (+ 대형 카드 · 자료상태 배지 · 3초 붉은 레이더 카운트다운) -->
+      <!-- 탭 2: 발표 순번 추첨 (데스크탑·프로젝터 전 해상도 맞춤 5열 레이아웃) -->
       <div id="admin-tab-draw" class="hidden">
         <div id="drawStage" class="draw-stage">
           <div class="draw-top">
@@ -1202,6 +1224,11 @@
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
     }
+    function updateContainerWidthMode() {
+      const mc = document.getElementById('mainContainer');
+      if (!mc) return;
+      mc.classList.toggle('draw-wide-mode', currentView === 'admin' && adminTab === 'draw');
+    }
 
     // ================= 3. 사진 캐시 및 매칭 =================
     function loadCachedPhotos() {
@@ -1444,6 +1471,7 @@
       document.getElementById('view-judge').classList.toggle('hidden', viewName !== 'judge');
       document.getElementById('view-admin').classList.toggle('hidden', viewName !== 'admin');
       if (viewName !== 'admin') document.body.classList.remove('projector-mode');
+      updateContainerWidthMode();
       updateLauncherBarVisibility();
       renderCurrentViewSafe(true);
     }
@@ -1709,6 +1737,7 @@
     function setAdminTab(tab) {
       adminTab = tab;
       updateAdminTabButtons();
+      updateContainerWidthMode();
       updateLauncherBarVisibility();
       if (tab !== 'draw') document.body.classList.remove('projector-mode');
       if (tab === 'rank') renderAdminRank();
