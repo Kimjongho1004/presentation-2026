@@ -1,3 +1,14 @@
+
+
+
+김종호
+Pro
+
+
+index
+
+내보내기
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -285,7 +296,7 @@
     .award-3 { background: #ffedd5; color: #9a3412; }
     .award-4 { background: #eff6ff; color: #1d4ed8; }
 
-    /* ==================== Draw Stage & Projector Mode (Desktop + Projector Fit) ==================== */
+    /* ==================== Draw Stage & Projector Mode ==================== */
     body.projector-mode { background: #0b132b; }
     body.projector-mode .topbar,
     body.projector-mode .admin-header-bar { display: none !important; }
@@ -324,10 +335,18 @@
     .draw-btn {
       padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
       background: rgba(255,255,255,0.08); color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .draw-btn:hover { background: rgba(255,255,255,0.18); }
     .draw-btn-cyan { background: linear-gradient(90deg, #0284c7, #06b6d4); border-color: #38bdf8; }
     .draw-btn-purple { background: linear-gradient(90deg, #6366f1, #8b5cf6); border-color: #a78bfa; }
+    .draw-btn-emerald { background: linear-gradient(90deg, #059669, #10b981); border-color: #34d399; }
+    .proj-live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block;
+    }
+    .draw-btn.proj-linked .proj-live-dot {
+      background: #4ade80; box-shadow: 0 0 8px #4ade80;
+    }
 
     .draw-confirm-banner {
       background: rgba(22, 163, 74, 0.16); border: 1px solid rgba(74, 222, 128, 0.45);
@@ -335,7 +354,7 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    /* Fluid 5-Column Grid: minmax(0, 1fr) prevents right-edge clipping at all desktop/projector resolutions */
+    /* Fluid 5-Column Grid */
     .draw-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -493,6 +512,185 @@
       color: #fecaca;
       border-color: rgba(248, 113, 113, 0.85);
       transform: scale(1.04);
+    }
+
+    /* ==================== Dedicated Student-Facing Projector Window ==================== */
+    body.projector-only-view {
+      background: linear-gradient(145deg, #0b132b 0%, #111c3a 55%, #0f172a 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    body.projector-only-view .topbar,
+    body.projector-only-view #mainContainer,
+    body.projector-only-view #pptLauncherBar {
+      display: none !important;
+    }
+    #view-projector {
+      height: 100vh;
+      width: 100vw;
+      padding: 16px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(145deg, #0b132b 0%, #111c3a 55%, #0f172a 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .proj-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .proj-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .proj-title {
+      font-size: clamp(20px, 1.8vw, 28px);
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proj-sub {
+      font-size: clamp(12px, 0.95vw, 15px);
+      color: #93c5fd;
+      font-weight: 700;
+    }
+    .proj-fs-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .proj-fs-btn:hover { background: rgba(56, 189, 248, 0.25); opacity: 1 !important; }
+    .proj-fs-btn.is-fs { opacity: 0.22; }
+    .proj-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: clamp(10px, 1vw, 16px);
+      width: 100%;
+    }
+    .proj-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .proj-card {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.36);
+      border-radius: 16px;
+      padding: clamp(10px, 1vw, 16px) clamp(12px, 1.1vw, 18px);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(12px, 1.1vw, 18px);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .proj-card.empty {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.28);
+      opacity: 0.7;
+    }
+    .proj-card.just-revealed {
+      border-color: #38bdf8;
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.75);
+      transform: scale(1.03);
+    }
+    .proj-card.is-done {
+      background: rgba(12, 34, 28, 0.72);
+      border-color: rgba(34, 197, 94, 0.58);
+    }
+    .proj-card.is-done .proj-photo-wrap,
+    .proj-card.is-done .proj-name-block { opacity: 0.52; }
+    .proj-avatar {
+      width: clamp(64px, 5.4vw, 108px);
+      height: clamp(64px, 5.4vw, 108px);
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      font-size: clamp(20px, 1.7vw, 30px);
+      border: 2.5px solid rgba(56, 189, 248, 0.65);
+      background: #1e293b;
+      color: #e2e8f0;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.5);
+    }
+    .proj-info-col {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+    .proj-info-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .proj-dept {
+      font-size: clamp(13px, 1.05vw, 18px);
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proj-order {
+      background: #0284c7;
+      color: #fff;
+      font-size: clamp(13px, 1vw, 17px);
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .proj-card.is-done .proj-order { background: #15803d; }
+    .proj-name {
+      font-size: clamp(23px, 2.05vw, 38px);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proj-bottom-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 24px;
+    }
+    .proj-done-pill {
+      background: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.7);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: clamp(11px, 0.85vw, 14px);
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     /* ==================== Radar Film-Leader Countdown Overlay ==================== */
@@ -894,7 +1092,7 @@
         </div>
       </div>
 
-      <!-- 탭 2: 발표 순번 추첨 (데스크탑·프로젝터 전 해상도 맞춤 5열 레이아웃) -->
+      <!-- 탭 2: 발표 순번 추첨 (데스크탑 컨트롤러 + 빔 전용 창 실시간 연동) -->
       <div id="admin-tab-draw" class="hidden">
         <div id="drawStage" class="draw-stage">
           <div class="draw-top">
@@ -906,10 +1104,14 @@
               <div id="drawSubDesc" style="font-size:13px;color:#94a3b8;">학생 카드를 클릭하면 발표자료가 바로 실행됩니다.</div>
             </div>
             <div class="draw-actions">
+              <button type="button" id="btnOpenProjector" class="draw-btn draw-btn-emerald" onclick="openProjectorWindow()">
+                <span class="proj-live-dot"></span>
+                <span id="btnOpenProjectorText">📺 빔 전용 창 열기</span>
+              </button>
               <button type="button" id="btnToggleSound" class="draw-btn" onclick="toggleDrawSound()">🔊 효과음 ON</button>
               <button type="button" class="draw-btn draw-btn-cyan" onclick="startBatchDraw()">⚡ 전체 일괄 추첨 (10초)</button>
               <button type="button" class="draw-btn draw-btn-purple" onclick="drawOneByOne()">🎲 1명씩 추첨</button>
-              <button type="button" id="btnProjectorFs" class="draw-btn" onclick="toggleDrawFullscreen()">⛶ 프로젝터 전체화면</button>
+              <button type="button" id="btnProjectorFs" class="draw-btn" onclick="toggleDrawFullscreen()">⛶ 현재 창 전체화면</button>
               <button type="button" class="draw-btn" onclick="resetDrawStage()">↺ 추첨 초기화</button>
             </div>
           </div>
@@ -921,7 +1123,7 @@
 
           <div id="drawCardsGrid" class="draw-grid"></div>
 
-          <!-- 10초 레이더 필름 카운트다운 오버레이 (3·2·1 붉은 긴장감 전환) -->
+          <!-- 10초 레이더 필름 카운트다운 오버레이 -->
           <div id="drawRadarOverlay" class="radar-overlay hidden">
             <div class="radar-hud">
               <div class="radar-crosshair-v"></div>
@@ -1010,6 +1212,41 @@
       </div>
     </section>
   </main>
+
+  <!-- ==================== 4. 빔프로젝터 전용 실시간 연동 화면 (?mode=projector) ==================== -->
+  <section id="view-projector" class="hidden">
+    <div class="proj-header">
+      <div class="proj-title-wrap">
+        <span class="draw-pill" style="font-size:12px;padding:5px 12px;">MY DREAM &amp; CAREER ROADMAP</span>
+        <div>
+          <div class="proj-title">2026학년도 1학년 프레젠테이션 발표대회 순번표</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span id="projProgressText" class="proj-sub">실시간 연동 대기 중...</span>
+        <button type="button" id="btnProjOnlyFs" class="proj-fs-btn" onclick="toggleProjectorOnlyFullscreen()">⛶ 전체화면</button>
+      </div>
+    </div>
+
+    <div id="projCardsGrid" class="proj-grid"></div>
+
+    <!-- 빔프로젝터 전용 10초 레이더 오버레이 (무음 · 데스크탑과 완벽 동기화) -->
+    <div id="projRadarOverlay" class="radar-overlay hidden">
+      <div class="radar-hud">
+        <div class="radar-crosshair-v"></div>
+        <div class="radar-crosshair-h"></div>
+        <div class="radar-outer-circle">
+          <div class="radar-sweep"></div>
+        </div>
+        <div class="radar-inner-dashed"></div>
+        <div id="projRadarPulseRing" class="radar-pulse-ring"></div>
+        <div id="projCountdownNum" class="radar-number">10</div>
+      </div>
+      <div class="radar-footer">
+        <div id="projCountdownTicker" class="radar-ticker">발표 순번 무작위 추첨 중...</div>
+      </div>
+    </div>
+  </section>
 
   <!-- ==================== 모달 모음 ==================== -->
   <div id="pinModal" class="modal-backdrop">
@@ -1104,6 +1341,9 @@
     const PHOTO_CACHE_KEY = 'presentation2026_photos_cache_v3';
     const PHOTO_VER_KEY = 'presentation2026_photos_ver_v3';
     const DONE_KEY = 'presentation2026_presented_set_v1';
+    const PROJ_CHANNEL_NAME = 'presentation2026_projector_sync_v1';
+    const PROJ_SNAPSHOT_KEY = 'presentation2026_projector_snapshot_v1';
+    const IS_PROJECTOR_ONLY = new URLSearchParams(window.location.search).get('mode') === 'projector';
 
     const CRITERIA = [
       { id: 'c1', cat: '발표력(50)', catKey: 'pres', name: '발표내용숙지 (20)', max: 20, steps: [20, 18, 16, 14, 12] },
@@ -1148,7 +1388,7 @@
     let lastServerHash = '';
     let isSaving = false;
 
-    // 추첨 상태
+    // 추첨 및 빔프로젝터 동기화 상태
     let drawSoundOn = true;
     let drawSlots = [];
     let drawAnimating = false;
@@ -1156,7 +1396,16 @@
     let drawNeedsConfirm = false;
     let drawTimers = [];
     let drawPendingResult = [];
+    let drawHighlightIdx = -1;
+    let currentRadarState = { active: false, sec: 10 };
     let audioCtx = null;
+
+    let syncChannel = null;
+    let projectorPopupRef = null;
+    let projectorConnected = false;
+    let projectorHeartbeatTimer = null;
+    let projTickerInterval = null;
+    let projLastRadarSec = null;
 
     // 발표자료 연동 상태
     const ALLOWED_EXTS = new Set(['pptx', 'ppt', 'ppsx', 'pps', 'pdf', 'mp4', 'mov', 'avi', 'wmv', 'show', 'hwp', 'hwpx', 'jpg', 'jpeg', 'png']);
@@ -1185,6 +1434,7 @@
       return { dept: '', name: clean };
     }
     function showToast(msg, isError) {
+      if (IS_PROJECTOR_ONLY) return;
       const el = document.getElementById('appToast');
       el.textContent = msg;
       el.style.borderColor = isError ? '#f87171' : '#38bdf8';
@@ -1217,6 +1467,7 @@
     }
     function setSyncStatus(status, text) {
       const pill = document.getElementById('syncPill');
+      if (!pill) return;
       pill.className = 'sync-pill ' + status;
       document.getElementById('syncText').textContent = text;
     }
@@ -1320,8 +1571,12 @@
         const data = await res.json();
         photosMap = (data && typeof data === 'object') ? data : {};
         saveCachedPhotos(serverVer);
-        renderCurrentViewSafe(true);
-        if (force) showToast('학생 사진 동기화를 완료했습니다. (' + Object.keys(photosMap).length + '장)');
+        if (IS_PROJECTOR_ONLY) {
+          renderProjectorBoard();
+        } else {
+          renderCurrentViewSafe(true);
+          if (force) showToast('학생 사진 동기화를 완료했습니다. (' + Object.keys(photosMap).length + '장)');
+        }
       } catch {}
     }
 
@@ -1343,6 +1598,14 @@
 
         if (state.photoVersion !== prevPhotoVer || Object.keys(photosMap).length === 0) {
           await syncPhotosFromServer(false);
+        }
+
+        if (IS_PROJECTOR_ONLY) {
+          if (!drawSlots.length) {
+            drawSlots = state.students.map(s => ({ ...s }));
+            renderProjectorBoard();
+          }
+          return;
         }
 
         if (isPolling && currentView === 'admin' && (adminTab === 'draw' || adminTab === 'settings')) return;
@@ -1481,6 +1744,7 @@
       showView('home');
     }
     function renderCurrentViewSafe(allowDrawRender) {
+      if (IS_PROJECTOR_ONLY) { renderProjectorBoard(); return; }
       if (currentView === 'home') renderHome();
       else if (currentView === 'judge') renderJudgeView();
       else if (currentView === 'admin') {
@@ -1689,6 +1953,7 @@
     let signHasInk = false;
     function initSignatureCanvas() {
       const canvas = document.getElementById('signCanvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
@@ -1745,6 +2010,7 @@
         initDrawSlotsIfEmpty();
         renderDrawStage();
         pollLauncher();
+        broadcastProjectorState();
       } else if (tab === 'settings') renderAdminSettings();
     }
     function updateAdminTabButtons() {
@@ -1862,690 +2128,178 @@
       a.click();
     }
 
-    // ================= 10. 발표 순번 추첨 (레이더 카운트다운 + 3초 붉은 전환 + 순차 공개) =================
-    function playBeep(freq, dur, type) {
-      if (!drawSoundOn) return;
+    // ================= 10. 발표 순번 추첨 + 빔프로젝터 실시간 동기화 =================
+    function buildProjectorSnapshot() {
+      const slotsToSend = (drawSlots.length === state.students.length)
+        ? drawSlots
+        : state.students.map(s => ({ ...s }));
+      return {
+        type: 'SYNC_STATE',
+        ts: Date.now(),
+        students: state.students,
+        drawSlots: slotsToSend,
+        doneList: Array.from(getDoneSet()),
+        highlightIdx: drawHighlightIdx,
+        radar: { active: !!currentRadarState.active, sec: currentRadarState.sec }
+      };
+    }
+
+    function broadcastProjectorState() {
+      if (IS_PROJECTOR_ONLY) return;
+      const snap = buildProjectorSnapshot();
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        localStorage.setItem(PROJ_SNAPSHOT_KEY, JSON.stringify(snap));
       } catch {}
+      if (syncChannel) {
+        try { syncChannel.postMessage(snap); } catch {}
+      }
     }
-    function toggleDrawSound() {
-      drawSoundOn = !drawSoundOn;
-      document.getElementById('btnToggleSound').textContent = drawSoundOn ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+
+    function updateProjectorButtonStatus(connected) {
+      projectorConnected = connected;
+      const btn = document.getElementById('btnOpenProjector');
+      const txt = document.getElementById('btnOpenProjectorText');
+      if (!btn || !txt) return;
+      btn.classList.toggle('proj-linked', connected);
+      txt.textContent = connected ? '📺 빔 창 실시간 연동 중' : '📺 빔 전용 창 열기';
     }
-    function toggleDrawFullscreen() {
-      const entering = !document.body.classList.contains('projector-mode');
-      if (entering) {
-        document.body.classList.add('projector-mode');
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+
+    function markProjectorAlive() {
+      updateProjectorButtonStatus(true);
+      clearTimeout(projectorHeartbeatTimer);
+      projectorHeartbeatTimer = setTimeout(() => {
+        updateProjectorButtonStatus(false);
+      }, 9000);
+    }
+
+    function openProjectorWindow() {
+      initDrawSlotsIfEmpty();
+      broadcastProjectorState();
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const url = baseUrl + '?mode=projector';
+      const win = window.open(url, 'presentation2026_projector_win', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+      if (!win) {
+        showToast('브라우저 팝업 차단을 해제해 주셔야 빔프로젝터 전용 창이 열립니다.', true);
+        return;
+      }
+      projectorPopupRef = win;
+      win.focus();
+      showToast('빔프로젝터 전용 창을 열었습니다. 이 창을 빔 화면으로 옮겨 [⛶ 전체화면]을 눌러주세요.');
+      setTimeout(broadcastProjectorState, 400);
+      setTimeout(broadcastProjectorState, 1200);
+    }
+
+    function initSyncChannel() {
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          syncChannel = new BroadcastChannel(PROJ_CHANNEL_NAME);
+          syncChannel.onmessage = (ev) => handleSyncMessage(ev.data);
+        } catch { syncChannel = null; }
+      }
+      window.addEventListener('storage', (ev) => {
+        if (IS_PROJECTOR_ONLY && ev.key === PROJ_SNAPSHOT_KEY && ev.newValue) {
+          try { applyProjectorSnapshot(JSON.parse(ev.newValue)); } catch {}
+        }
+        if (IS_PROJECTOR_ONLY && ev.key === PHOTO_CACHE_KEY && ev.newValue) {
+          try { photosMap = JSON.parse(ev.newValue) || {}; renderProjectorBoard(); } catch {}
+        }
+      });
+    }
+
+    function handleSyncMessage(msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (IS_PROJECTOR_ONLY) {
+        if (msg.type === 'SYNC_STATE') {
+          applyProjectorSnapshot(msg);
+        }
       } else {
-        document.body.classList.remove('projector-mode');
-        if (document.fullscreenElement) document.exitFullscreen?.();
-      }
-      updateProjectorButtonLabel();
-    }
-    function updateProjectorButtonLabel() {
-      const btn = document.getElementById('btnProjectorFs');
-      if (!btn) return;
-      btn.textContent = document.body.classList.contains('projector-mode') ? '✕ 전체화면 나가기' : '⛶ 프로젝터 전체화면';
-    }
-    function clearDrawTimers() {
-      drawTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
-      drawTimers = [];
-    }
-    function initDrawSlotsIfEmpty() {
-      if (drawSlots.length !== state.students.length) {
-        drawSlots = state.students.map(s => ({ ...s }));
-        drawCompleted = true;
-      }
-    }
-    function resetDrawStage() {
-      clearDrawTimers();
-      drawAnimating = false;
-      drawCompleted = false;
-      drawNeedsConfirm = false;
-      drawSlots = Array(state.students.length).fill(null);
-      const ov = document.getElementById('drawRadarOverlay');
-      ov.classList.add('hidden');
-      ov.classList.remove('urgent-mode');
-      renderDrawStage();
-    }
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-    function triggerRadarTickVisual(sec) {
-      const overlay = document.getElementById('drawRadarOverlay');
-      const numEl = document.getElementById('drawCountdownNum');
-      const pulseEl = document.getElementById('radarPulseRing');
-      overlay.classList.toggle('urgent-mode', sec <= 3);
-      numEl.textContent = sec;
-      numEl.classList.remove('tick');
-      pulseEl.classList.remove('pulse');
-      void numEl.offsetWidth;
-      numEl.classList.add('tick');
-      pulseEl.classList.add('pulse');
-    }
-    function startBatchDraw() {
-      if (!state.students.length) return;
-      clearDrawTimers();
-      drawAnimating = true;
-      drawCompleted = false;
-      drawNeedsConfirm = true;
-      drawPendingResult = shuffleArray(state.students);
-
-      if (drawSlots.every(x => !x)) {
-        drawSlots = state.students.map(s => ({ ...s }));
-      }
-      renderDrawStage();
-
-      const overlay = document.getElementById('drawRadarOverlay');
-      const tickerEl = document.getElementById('drawCountdownTicker');
-      overlay.classList.remove('hidden', 'urgent-mode');
-
-      let sec = 10;
-      triggerRadarTickVisual(sec);
-      playBeep(520, 0.11);
-
-      const rollInt = setInterval(() => {
-        const rnd = state.students[Math.floor(Math.random() * state.students.length)];
-        if (rnd) tickerEl.textContent = `🎲 ${rnd.name}`;
-      }, 90);
-      drawTimers.push(rollInt);
-
-      const countInt = setInterval(() => {
-        sec--;
-        if (sec > 0) {
-          triggerRadarTickVisual(sec);
-          if (sec <= 3) playBeep(880, 0.14, 'triangle');
-          else playBeep(540, 0.1);
-        } else {
-          clearInterval(countInt);
-          clearInterval(rollInt);
-          overlay.classList.add('hidden');
-          overlay.classList.remove('urgent-mode');
-          drawSlots = Array(state.students.length).fill(null);
-          renderDrawStage();
-          revealSlotsSequentially(0);
+        if (msg.type === 'PROJECTOR_HELLO' || msg.type === 'PROJECTOR_PING' || msg.type === 'REQUEST_STATE') {
+          markProjectorAlive();
+          if (msg.type !== 'PROJECTOR_PING') {
+            broadcastProjectorState();
+          }
+        } else if (msg.type === 'PROJECTOR_BYE') {
+          clearTimeout(projectorHeartbeatTimer);
+          updateProjectorButtonStatus(false);
         }
-      }, 1000);
-      drawTimers.push(countInt);
-    }
-    function revealSlotsSequentially(idx) {
-      if (idx >= drawPendingResult.length) {
-        drawAnimating = false;
-        drawCompleted = true;
-        playBeep(1046, 0.25, 'triangle');
-        renderDrawStage();
-        return;
       }
-      drawSlots[idx] = drawPendingResult[idx];
-      playBeep(660 + (idx % 6) * 45, 0.08);
-      renderDrawStage(idx);
-      const t = setTimeout(() => revealSlotsSequentially(idx + 1), 280);
-      drawTimers.push(t);
     }
-    function skipDrawAnimation() {
-      clearDrawTimers();
-      const overlay = document.getElementById('drawRadarOverlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('urgent-mode');
-      if (drawPendingResult.length === state.students.length) {
-        drawSlots = drawPendingResult.slice();
-      }
-      drawAnimating = false;
-      drawCompleted = true;
-      renderDrawStage();
-    }
-    function drawOneByOne() {
-      if (drawAnimating) return;
-      if (drawSlots.length !== state.students.length || drawSlots.every(Boolean)) {
-        drawSlots = Array(state.students.length).fill(null);
-        drawCompleted = false;
-        drawNeedsConfirm = true;
-      }
-      const nextIdx = drawSlots.findIndex(x => !x);
-      if (nextIdx === -1) return;
-      const usedIds = new Set(drawSlots.filter(Boolean).map(s => s.id));
-      const pool = state.students.filter(s => !usedIds.has(s.id));
-      if (!pool.length) return;
 
-      drawAnimating = true;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      let ticks = 0;
-      const intId = setInterval(() => {
-        ticks++;
-        drawSlots[nextIdx] = pool[Math.floor(Math.random() * pool.length)];
-        renderDrawStage(nextIdx);
-        playBeep(500 + ticks * 25, 0.05);
-        if (ticks >= 12) {
-          clearInterval(intId);
-          drawSlots[nextIdx] = chosen;
-          drawAnimating = false;
-          drawCompleted = drawSlots.every(Boolean);
-          playBeep(920, 0.16, 'triangle');
-          renderDrawStage(nextIdx);
+    // ---- 빔프로젝터 전용 창 렌더링 로직 (?mode=projector) ----
+    let projDoneSet = new Set();
+
+    function applyProjectorSnapshot(snap) {
+      if (!snap) return;
+      if (Array.isArray(snap.students) && snap.students.length) {
+        state.students = snap.students;
+      }
+      if (Array.isArray(snap.drawSlots)) {
+        drawSlots = snap.drawSlots;
+      }
+      if (Array.isArray(snap.doneList)) {
+        projDoneSet = new Set(snap.doneList.map(nfc));
+      }
+      drawHighlightIdx = typeof snap.highlightIdx === 'number' ? snap.highlightIdx : -1;
+      applyProjectorRadarVisual(snap.radar || { active: false, sec: 10 });
+      renderProjectorBoard();
+    }
+
+    function applyProjectorRadarVisual(radar) {
+      const overlay = document.getElementById('projRadarOverlay');
+      const numEl = document.getElementById('projCountdownNum');
+      const pulseEl = document.getElementById('projRadarPulseRing');
+      const tickerEl = document.getElementById('projCountdownTicker');
+      if (!overlay) return;
+
+      if (radar && radar.active) {
+        overlay.classList.remove('hidden');
+        const sec = Number(radar.sec || 10);
+        overlay.classList.toggle('urgent-mode', sec <= 3);
+        if (projLastRadarSec !== sec) {
+          projLastRadarSec = sec;
+          numEl.textContent = sec;
+          numEl.classList.remove('tick');
+          pulseEl.classList.remove('pulse');
+          void numEl.offsetWidth;
+          numEl.classList.add('tick');
+          pulseEl.classList.add('pulse');
         }
-      }, 85);
-      drawTimers.push(intId);
-    }
-    async function applyDrawOrderToSystem() {
-      if (!drawSlots.length || !drawSlots.every(Boolean)) {
-        showToast('모든 참가자의 추첨이 완료된 뒤 확정해 주세요.', true);
-        return;
+        if (!projTickerInterval) {
+          projTickerInterval = setInterval(() => {
+            if (state.students.length) {
+              const rnd = state.students[Math.floor(Math.random() * state.students.length)];
+              if (rnd) tickerEl.textContent = `🎲 ${rnd.name}`;
+            }
+          }, 90);
+        }
+      } else {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('urgent-mode');
+        projLastRadarSec = null;
+        if (projTickerInterval) {
+          clearInterval(projTickerInterval);
+          projTickerInterval = null;
+        }
       }
-      state.students = drawSlots.map(s => ({ ...s }));
-      drawNeedsConfirm = false;
-      await saveToServer(false);
-      renderDrawStage();
-      showToast('추첨된 발표 순번이 모든 심사위원 태블릿에 확정 반영되었습니다!');
     }
-    function renderDrawStage(highlightIdx) {
-      document.getElementById('drawSubDesc').textContent = `총 ${state.students.length}명 · 카드 클릭 시 자료 실행, [✓ 발표 완료] 클릭 시 미발표로 되돌림`;
-      document.getElementById('drawConfirmBanner').classList.toggle('hidden', !(drawCompleted && drawNeedsConfirm && !drawAnimating));
 
-      const grid = document.getElementById('drawCardsGrid');
-      const total = state.students.length;
-      if (drawSlots.length !== total) drawSlots = state.students.map(s => ({ ...s }));
-      const doneSet = getDoneSet();
+    function renderProjectorBoard() {
+      const grid = document.getElementById('projCardsGrid');
+      const progEl = document.getElementById('projProgressText');
+      if (!grid) return;
+
+      const total = drawSlots.length || state.students.length;
+      if (!drawSlots.length && state.students.length) {
+        drawSlots = state.students.map(s => ({ ...s }));
+      }
+      grid.classList.toggle('cols-6', total > 25);
+
+      const doneCount = drawSlots.filter(st => st && projDoneSet.has(nfc(st.name))).length;
+      if (progEl) {
+        progEl.textContent = `전체 ${total}명 · 발표 완료 ${doneCount}명`;
+      }
 
       grid.innerHTML = drawSlots.map((st, idx) => {
         if (!st) {
           return `
-            <div class="draw-card empty">
-              <div class="draw-empty-circle">?</div>
-              <div class="draw-info-col">
-                <div class="draw-info-top">
-                  <span style="font-size:13px;color:#64748b;font-weight:700;">대기 중</span>
-                  <span class="order-tag">${idx + 1}번</span>
-                </div>
-                <div class="draw-name-block">
-                  <span style="font-size:20px;color:#475569;font-weight:800;">추첨 대기</span>
-                </div>
-                <div class="draw-bottom-row"></div>
-              </div>
-            </div>`;
-        }
-        const hlCls = highlightIdx === idx ? 'just-revealed' : '';
-        const clickCls = !drawAnimating ? 'clickable' : '';
-        const isDone = doneSet.has(nfc(st.name));
-        const doneCls = isDone ? 'is-done' : '';
-        const np = formatStudentNameParts(st.name);
-        const fileStatusHtml = buildFileStatusTagHtml(st.name);
-        const doneBtnHtml = isDone
-          ? `<button type="button" class="done-toggle-btn" title="클릭하면 미발표 상태로 되돌립니다" onclick="togglePresentedUndo(event, '${escapeHtml(st.name)}')">✓ 발표 완료</button>`
-          : '';
-
-        return `
-          <div class="draw-card ${hlCls} ${clickCls} ${doneCls}" data-draw-student="${escapeHtml(st.name)}" onclick="onDrawCardClick('${escapeHtml(st.name)}')">
-            <div class="draw-photo-wrap">
-              ${renderAvatarHtml(st, 'avatar-draw', false)}
-            </div>
-            <div class="draw-info-col">
-              <div class="draw-info-top">
-                <span class="draw-name-dept">${escapeHtml(np.dept)}</span>
-                <span class="order-tag">${idx + 1}번</span>
-              </div>
-              <div class="draw-name-block">
-                <span class="draw-name-main">${escapeHtml(np.name)}</span>
-              </div>
-              <div class="draw-bottom-row">
-                <span class="file-status-slot" data-file-student="${escapeHtml(st.name)}">${fileStatusHtml}</span>
-                ${doneBtnHtml}
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-      updateLauncherBarUI();
-    }
-
-    // ================= 11. 발표자료 원클릭 실행, 자료상태 배지 & 완료 토글 =================
-    function getDoneSet() {
-      try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]')); }
-      catch { return new Set(); }
-    }
-    function saveDoneSet(set) {
-      try { localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(set))); } catch {}
-    }
-    function markPresented(studentName) {
-      if (!studentName) return;
-      const done = getDoneSet();
-      done.add(nfc(studentName));
-      saveDoneSet(done);
-      renderDrawStage();
-    }
-    function togglePresentedUndo(event, studentName) {
-      if (event) event.stopPropagation();
-      const done = getDoneSet();
-      const key = nfc(studentName);
-      if (done.has(key)) {
-        done.delete(key);
-        saveDoneSet(done);
-        renderDrawStage();
-        showToast(`[${studentName}] 미발표 상태로 되돌렸습니다.`);
-      }
-    }
-    function getActiveFiles() {
-      if (launcherConnected && launcherFiles.length > 0) return launcherFiles;
-      if (localFiles.length > 0) return localFiles;
-      return launcherFiles;
-    }
-    function findBestFileForStudent(studentLabel) {
-      const files = getActiveFiles();
-      if (!studentLabel || !files.length) return null;
-      const cleanLabel = nfc(studentLabel).trim();
-      const labelCompact = compact(cleanLabel);
-      const tokens = cleanLabel.split(/[\s_\-\/]+/).filter(Boolean);
-      const pureName = tokens.length ? tokens[tokens.length - 1] : cleanLabel;
-      const pureCompact = compact(pureName);
-
-      let best = null, bestScore = -1;
-      for (const f of files) {
-        const baseNoExt = nfc(f.name).replace(/\.[^.]+$/, '');
-        const baseCompact = compact(baseNoExt);
-        let score = 0;
-        if (labelCompact.length >= 2 && baseCompact === labelCompact) score = 120;
-        else if (labelCompact.length >= 2 && baseCompact.includes(labelCompact)) score = 100;
-        else if (tokens.length >= 2 && tokens.every(tk => baseCompact.includes(compact(tk)))) score = 90;
-        else if (pureCompact.length >= 2 && baseCompact.includes(pureCompact)) score = 70;
-
-        if (score > 0) {
-          const total = score * 10 + (20 - (EXT_PRIORITY[f.ext] || 15));
-          if (total > bestScore) { bestScore = total; best = f; }
-        }
-      }
-      return best;
-    }
-    function buildFileStatusTagHtml(studentName) {
-      const fileObj = findBestFileForStudent(studentName);
-      if (!fileObj) {
-        return `<span class="file-status-tag none">자료없음</span>`;
-      }
-      const ext = (fileObj.ext || '').toLowerCase();
-      if (ext === 'pptx' || ext === 'ppt' || ext === 'ppsx' || ext === 'pps') {
-        return `<span class="file-status-tag ppt" title="${escapeHtml(fileObj.rel)}">자료PPT</span>`;
-      }
-      if (ext === 'pdf') {
-        return `<span class="file-status-tag pdf" title="${escapeHtml(fileObj.rel)}">자료PDF</span>`;
-      }
-      if (ext === 'mp4' || ext === 'mov' || ext === 'avi' || ext === 'wmv') {
-        return `<span class="file-status-tag media" title="${escapeHtml(fileObj.rel)}">자료${ext.toUpperCase()}</span>`;
-      }
-      return `<span class="file-status-tag ppt" title="${escapeHtml(fileObj.rel)}">자료${ext.toUpperCase()}</span>`;
-    }
-    function refreshFileStatusTags() {
-      document.querySelectorAll('.file-status-slot').forEach(slot => {
-        const sName = slot.dataset.fileStudent;
-        const nextHtml = buildFileStatusTagHtml(sName);
-        if (slot.innerHTML !== nextHtml) slot.innerHTML = nextHtml;
-      });
-      updateLauncherBarUI();
-    }
-    function updateLauncherBarVisibility() {
-      const bar = document.getElementById('pptLauncherBar');
-      bar.style.display = (currentView === 'admin' && adminTab === 'draw') ? 'flex' : 'none';
-    }
-    function updateLauncherBarUI() {
-      const bar = document.getElementById('pptLauncherBar');
-      const statusEl = document.getElementById('pptLauncherStatus');
-      const activeFiles = getActiveFiles();
-      const matched = drawSlots.filter(st => st && findBestFileForStudent(st.name)).length;
-
-      bar.classList.remove('connected', 'local-mode');
-      if (launcherConnected) {
-        bar.classList.add('connected');
-        statusEl.textContent = `실행기 연결 · ${activeFiles.length}개 (매칭 ${matched}명)`;
-      } else if (localFiles.length > 0) {
-        bar.classList.add('local-mode');
-        statusEl.textContent = `폴더 연결 · ${localFiles.length}개 (매칭 ${matched}명)`;
-      } else {
-        statusEl.textContent = '발표자료 미연결';
-      }
-    }
-    function onDrawCardClick(studentName) {
-      if (drawAnimating) return;
-      if (!launcherConnected && localFiles.length === 0) {
-        showToast('우측 하단 [폴더 선택]을 누르거나 발표자료 폴더의 [발표실행기.bat]을 켜주세요.', true);
-        return;
-      }
-      const fileObj = findBestFileForStudent(studentName);
-      if (!fileObj) {
-        showToast(`[${studentName}] 일치하는 파일이 없어 파일 목록을 엽니다.`, true);
-        openFileListModal(studentName);
-        return;
-      }
-      openFileAction(fileObj, studentName);
-    }
-    async function openFileAction(fileObj, studentLabel) {
-      if (launcherConnected && fileObj.source === 'pc') {
-        try {
-          showToast(`🚀 [${studentLabel || fileObj.name}] 발표자료 실행 중...`);
-          const res = await fetch(LAUNCHER_URL + '/open?file=' + encodeURIComponent(fileObj.rel), { method: 'GET', mode: 'cors' });
-          const data = await res.json();
-          if (!res.ok || !data.ok) throw new Error(data.error || '실행 실패');
-          if (studentLabel) markPresented(studentLabel);
-        } catch {
-          showToast('실행 오류: 발표실행기.bat 창이 켜져 있는지 확인해 주세요.', true);
-        }
-        return;
-      }
-      if (fileObj.source === 'local') {
-        if (BROWSER_VIEWABLE.has(fileObj.ext)) {
-          let url = localBlobMap.get(fileObj.rel);
-          if (!url) {
-            url = URL.createObjectURL(fileObj.file);
-            localBlobMap.set(fileObj.rel, url);
-          }
-          const win = window.open(url, '_blank');
-          if (!win) {
-            showToast('브라우저 팝업 차단을 해제해 주셔야 발표 자료가 열립니다.', true);
-            return;
-          }
-          showToast(`[${studentLabel || fileObj.name}] 발표자료를 열었습니다.`);
-          if (studentLabel) markPresented(studentLabel);
-        } else {
-          showToast(`PPT(${fileObj.ext.toUpperCase()}) 파일은 폴더의 [발표실행기.bat]을 함께 켜야 바로 실행됩니다.`, true);
-        }
-      }
-    }
-    function openFileListModal(targetStudentName) {
-      const titleEl = document.getElementById('pptFileModalTitle');
-      titleEl.textContent = targetStudentName
-        ? `[${targetStudentName}] 실행할 발표자료 선택`
-        : '인식된 발표자료 목록 (클릭 시 즉시 실행)';
-      const body = document.getElementById('pptFileModalBody');
-      const files = getActiveFiles();
-      if (!launcherConnected && localFiles.length === 0) {
-        body.innerHTML = '<div style="padding:18px;color:var(--slate-600);text-align:center;line-height:1.6;">아직 연결된 발표자료 폴더가 없습니다.<br>• <b>PDF/영상</b>: 우측 하단 <b>[폴더 선택]</b> 클릭<br>• <b>PPT 포함 전체</b>: 자료 폴더의 <b>발표실행기.bat</b> 실행</div>';
-      } else if (!files.length) {
-        body.innerHTML = '<div style="padding:18px;color:var(--slate-500);text-align:center;">선택된 폴더에서 인식된 발표자료(PPT, PDF, MP4 등)가 없습니다.</div>';
-      } else {
-        body.innerHTML = '';
-        files.forEach(f => {
-          const row = document.createElement('div');
-          row.className = 'file-row';
-          row.innerHTML = `<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>[${f.ext.toUpperCase()}]</b> ${escapeHtml(f.rel)}</div>`;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn btn-primary btn-sm';
-          btn.textContent = '▶ 실행';
-          btn.onclick = () => { closeModal('pptFileModal'); openFileAction(f, targetStudentName || f.name); };
-          row.appendChild(btn);
-          body.appendChild(row);
-        });
-      }
-      openModal('pptFileModal');
-    }
-    async function pollLauncher() {
-      if (currentView !== 'admin' || adminTab !== 'draw') return;
-      try {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 2000);
-        const res = await fetch(LAUNCHER_URL + '/files', { method: 'GET', mode: 'cors', signal: ctrl.signal });
-        clearTimeout(tid);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const rawList = Array.isArray(data.files) ? data.files : (data.files ? [data.files] : []);
-        launcherConnected = true;
-        launcherFiles = rawList.map(item => ({
-          name: nfc(item.name),
-          rel: nfc(item.rel),
-          ext: (item.ext || '').toLowerCase(),
-          source: 'pc'
-        }));
-      } catch {
-        launcherConnected = false;
-        launcherFiles = [];
-      }
-      refreshFileStatusTags();
-    }
-
-    // ================= 12. 관리자 설정 & 학생 사진 일괄 등록 =================
-    function renderAdminSettings() {
-      document.getElementById('studentsTextarea').value = state.students.map(s => s.name).join('\n');
-      document.getElementById('adminPinSettingInput').value = state.adminPin;
-
-      document.getElementById('judgeEditGrid').innerHTML = state.judges.map((j, idx) => `
-        <div class="judge-edit-row">
-          <input type="text" class="input" id="jName_${idx}" value="${escapeHtml(j.name)}" placeholder="심사위원 ${idx + 1} 이름" />
-          <input type="text" class="input" id="jPin_${idx}" value="${escapeHtml(j.pin)}" placeholder="PIN 4자리" maxlength="8" />
-        </div>`).join('');
-
-      renderPhotoPreviewGrid();
-    }
-    async function saveStudentList() {
-      const lines = document.getElementById('studentsTextarea').value
-        .split('\n').map(s => nfc(s.trim())).filter(Boolean);
-      if (!lines.length) { showToast('최소 1명 이상의 참가자를 입력해 주세요.', true); return; }
-
-      const existingByName = new Map(state.students.map(s => [nfc(s.name), s]));
-      state.students = lines.map((name, idx) => {
-        const prev = existingByName.get(name);
-        return prev ? { ...prev, name, origNum: prev.origNum ?? (idx + 1) } : { id: 's_' + Date.now() + '_' + idx, name, origNum: idx + 1 };
-      });
-      drawSlots = state.students.map(s => ({ ...s }));
-      await saveToServer(false);
-      showToast(`참가자 명단(${state.students.length}명)이 저장되었습니다.`);
-      renderPhotoPreviewGrid();
-    }
-    async function saveJudgesAndPin() {
-      const nextJudges = state.judges.map((j, idx) => ({
-        ...j,
-        name: nfc(document.getElementById('jName_' + idx).value.trim()) || j.name,
-        pin: document.getElementById('jPin_' + idx).value.trim() || j.pin
-      }));
-      const nextAdminPin = document.getElementById('adminPinSettingInput').value.trim() || state.adminPin;
-      state.judges = nextJudges;
-      state.adminPin = nextAdminPin;
-      await saveToServer(false);
-      showToast('심사위원 정보 및 PIN이 저장되었습니다.');
-    }
-    function renderPhotoPreviewGrid() {
-      let matched = 0;
-      const grid = document.getElementById('photoPreviewGrid');
-      grid.innerHTML = state.students.map((st, idx) => {
-        const src = getStudentPhoto(st);
-        if (src) matched++;
-        return `
-          <div class="photo-tile">
-            ${renderAvatarHtml(st, 'avatar-md', !!src)}
-            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">${idx + 1}. ${escapeHtml(st.name)}</div>
-            <span class="badge ${src ? 'badge-green' : 'badge-amber'}">${src ? '등록됨' : '미등록'}</span>
-          </div>`;
-      }).join('');
-      document.getElementById('photoStatusBadge').textContent = `등록 완료 ${matched}명 / 전체 ${state.students.length}명`;
-    }
-    function compressPortraitImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const size = Math.min(img.width, img.height);
-            const sx = (img.width - size) / 2;
-            const sy = img.height > img.width ? Math.max(0, (img.height - size) * 0.18) : (img.height - size) / 2;
-            const canvas = document.createElement('canvas');
-            canvas.width = 200;
-            canvas.height = 200;
-            canvas.getContext('2d').drawImage(img, sx, sy, size, size, 0, 0, 200, 200);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    function matchFileToStudent(fileName) {
-      const base = nfc(fileName).replace(/\.[^.]+$/, '');
-      const baseComp = compact(base);
-      let exact = state.students.find(st => compact(st.name) === baseComp);
-      if (exact) return exact;
-      let contains = state.students.find(st => baseComp.includes(compact(st.name)) || compact(st.name).includes(baseComp));
-      if (contains) return contains;
-      const matchesByPure = state.students.filter(st => {
-        const parts = nfc(st.name).trim().split(/\s+/);
-        const pure = compact(parts[parts.length - 1]);
-        return pure.length >= 2 && baseComp.includes(pure);
-      });
-      return matchesByPure.length === 1 ? matchesByPure[0] : null;
-    }
-    async function handleBatchPhotos(fileList) {
-      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-      if (!files.length) return;
-      const prog = document.getElementById('photoUploadProgress');
-      const warn = document.getElementById('photoUnmatchedBox');
-      prog.classList.remove('hidden');
-      warn.classList.add('hidden');
-
-      const unmatched = [];
-      let uploaded = 0;
-      for (let i = 0; i < files.length; i++) {
-        prog.textContent = `사진 압축 및 매칭 중... ${Math.round(((i + 1) / files.length) * 100)}% (${i + 1}/${files.length})`;
-        const st = matchFileToStudent(files[i].name);
-        if (!st) { unmatched.push(files[i].name); continue; }
-        try {
-          photosMap[nfc(st.name)] = await compressPortraitImage(files[i]);
-          uploaded++;
-        } catch {
-          unmatched.push(files[i].name);
-        }
-      }
-
-      try {
-        const res = await fetch(FIREBASE_PHOTOS_URL, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(photosMap)
-        });
-        if (!res.ok) throw new Error('upload fail');
-        state.photoVersion = Date.now();
-        saveCachedPhotos(state.photoVersion);
-        await saveToServer(false);
-        showToast(`${uploaded}명의 학생 사진이 압축·동기화되었습니다.`);
-      } catch {
-        showToast('사진 서버 업로드 중 오류가 발생했습니다.', true);
-      } finally {
-        prog.classList.add('hidden');
-        renderPhotoPreviewGrid();
-        if (unmatched.length) {
-          warn.classList.remove('hidden');
-          warn.innerHTML = `<b>명단과 자동 매칭되지 않은 파일 (${unmatched.length}개):</b><br>${unmatched.map(escapeHtml).join(', ')}`;
-        }
-      }
-    }
-    function deleteAllPhotos() {
-      confirmDialog('학생 사진 전체 삭제', 'Firebase 서버와 태블릿 캐시에서 모든 학생 사진을 영구 파기하시겠습니까?', async () => {
-        photosMap = {};
-        try {
-          await fetch(FIREBASE_PHOTOS_URL, { method: 'DELETE' });
-          state.photoVersion = Date.now();
-          saveCachedPhotos(state.photoVersion);
-          await saveToServer(false);
-          renderPhotoPreviewGrid();
-          showToast('모든 학생 사진이 서버에서 안전하게 파기되었습니다.');
-        } catch {
-          showToast('사진 삭제 중 오류가 발생했습니다.', true);
-        }
-      });
-    }
-    async function fillDemoScores() {
-      state.scores = {};
-      state.judges.forEach(j => {
-        state.scores[j.id] = {};
-        state.students.forEach(st => {
-          const obj = {};
-          CRITERIA.forEach(c => { obj[c.id] = c.steps[Math.floor(Math.random() * 4)]; });
-          state.scores[j.id][st.id] = obj;
-        });
-      });
-      await saveToServer(false);
-      showToast('테스트용 모의 점수가 생성되었습니다. 순위표에서 확인해 보세요.');
-    }
-    function resetAllScores() {
-      confirmDialog('전체 점수 초기화', '참가자 명단, 심사위원, 사진은 유지하고 모든 채점 점수와 자필 서명만 초기화합니다. 진행하시겠습니까?', async () => {
-        state.scores = {};
-        state.submitted = {};
-        state.signatures = {};
-        await saveToServer(false);
-        showToast('모든 점수와 서명이 깔끔하게 초기화되었습니다.');
-      });
-    }
-
-    // ================= 13. 이벤트 바인딩 및 앱 초기화 =================
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement) {
-        document.body.classList.remove('projector-mode');
-      }
-      updateProjectorButtonLabel();
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadCachedPhotos();
-      initSignatureCanvas();
-
-      const photoInput = document.getElementById('photoBatchInput');
-      photoInput.addEventListener('change', e => { handleBatchPhotos(e.target.files); e.target.value = ''; });
-      const dz = document.getElementById('photoDropZone');
-      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
-      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-      dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); handleBatchPhotos(e.dataTransfer.files); });
-
-      const folderInput = document.getElementById('pptFolderInput');
-      document.getElementById('pptBtnPickFolder').addEventListener('click', () => { folderInput.value = ''; folderInput.click(); });
-      folderInput.addEventListener('change', e => {
-        const picked = Array.from(e.target.files || []);
-        localBlobMap.forEach(url => URL.revokeObjectURL(url));
-        localBlobMap.clear();
-        const parsed = [];
-        for (const file of picked) {
-          if (file.name.startsWith('~$')) continue;
-          const m = file.name.match(/\.([^.]+)$/);
-          const ext = m ? m[1].toLowerCase() : '';
-          if (!ALLOWED_EXTS.has(ext)) continue;
-          parsed.push({ name: nfc(file.name), rel: nfc(file.webkitRelativePath || file.name), ext, file, source: 'local' });
-        }
-        localFiles = parsed;
-        refreshFileStatusTags();
-        if (parsed.length) {
-          const hasPpt = parsed.some(f => f.ext === 'pptx' || f.ext === 'ppt');
-          showToast(`폴더에서 ${parsed.length}개 자료를 연결했습니다.` + (hasPpt && !launcherConnected ? ' (PPTX는 발표실행기.bat을 함께 켜주세요)' : ''));
-        } else {
-          showToast('선택한 폴더에서 지원 파일(PDF, PPT, MP4 등)을 찾지 못했습니다.', true);
-        }
-      });
-      document.getElementById('pptBtnRefresh').addEventListener('click', () => {
-        pollLauncher().then(() => {
-          showToast(launcherConnected ? `PC 발표실행기와 연결되었습니다. (${launcherFiles.length}개 파일)` : '발표실행기.bat이 감지되지 않았습니다. 폴더 내 실행기를 켜주세요.', !launcherConnected);
-        });
-      });
-      document.getElementById('pptBtnFiles').addEventListener('click', () => openFileListModal(''));
-      document.getElementById('pptBtnResetDone').addEventListener('click', () => {
-        localStorage.removeItem(DONE_KEY);
-        renderDrawStage();
-        showToast('발표완료 표시를 모두 초기화했습니다.');
-      });
-
-      renderHome();
-      loadFromServer(false);
-      setInterval(() => loadFromServer(true), 4000);
-      setInterval(pollLauncher, 4000);
-    });
-  </script>
-</body>
-</html>
+            <div
